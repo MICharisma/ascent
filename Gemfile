@@ -30,6 +30,8 @@ if ENV["ENGAGEMENTS_PATH"]
 else
   gem "engagements", git: "https://github.com/MICharisma/engagements.git", ref: "ba0dd1a6476e16b4b20a923055ea998b2e1ab48a"
 end
+gem "shout_outs", git: "https://github.com/MICharisma/AthleteAce.git",
+  ref: "5a6ed18113b6d9c7e6597561c27165122397dccf", glob: "engines/shout_outs/*.gemspec"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]

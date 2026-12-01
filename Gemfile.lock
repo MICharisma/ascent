@@ -1,4 +1,15 @@
 GIT
+  remote: https://github.com/MICharisma/AthleteAce.git
+  revision: 5a6ed18113b6d9c7e6597561c27165122397dccf
+  ref: 5a6ed18113b6d9c7e6597561c27165122397dccf
+  glob: engines/shout_outs/*.gemspec
+  specs:
+    shout_outs (0.1.0)
+      pagy (>= 43, < 44)
+      rails (>= 8.1, < 9)
+      turbo-rails
+
+GIT
   remote: https://github.com/MICharisma/engagements.git
   revision: ba0dd1a6476e16b4b20a923055ea998b2e1ab48a
   ref: ba0dd1a6476e16b4b20a923055ea998b2e1ab48a
@@ -672,6 +683,7 @@ DEPENDENCIES
   selenium-webdriver
   shared-ratings!
   shoulda
+  shout_outs!
   simplecov
   simplecov-html
   solid_cable
