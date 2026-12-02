@@ -47,6 +47,7 @@ class Views::Components::Navigation < Views::ApplicationView
   def render_default_navigation
     add_section("Reference") do |section|
       section.link("Overview", root_path, :layout_dashboard)
+      section.link("Shout-outs", feed_path, :megaphone)
       section.link("About Approval Voting", approval_voting_path, :circle_check_big)
       section.link("Glossary", glossary_path, :book_open)
       section.link("Seed data FAQ", faq_path, :git_pull_request)

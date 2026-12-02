@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   post "inquiries" => "inquiries#create", as: :inquiries
 
   mount Engagements::Engine => "/saved", as: :engagements
+  ShoutOuts::Routes.draw(self)
   concern :dimension_rated do
     resources :dimension_ratings, only: :create
     delete "dimension_ratings", to: "dimension_ratings#destroy"
