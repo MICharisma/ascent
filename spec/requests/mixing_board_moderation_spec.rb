@@ -1,0 +1,148 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe "MixingBoard moderation integration", type: :request do
+  let(:author) { create(:voter) }
+  let(:reporter) { create(:voter) }
+  let(:moderator) { create(:voter, role: "moderator") }
+  let(:admin) { create(:voter, role: "admin") }
+  let(:citizen) { create(:citizen, first_name: "Elena", last_name: "Rivera", fictional: false) }
+
+  def create_pending_shout_out(creator:, message: "Community shout-out!")
+    sign_in creator
+    post shout_out_drafts_path, params: {
+      shout_out_draft: {
+        target_keys: [ "Citizen:#{citizen.id}" ],
+        message: message,
+        blast: "plain",
+        boom: "still"
+      }
+    }
+    draft = ShoutOutDraft.last
+    post shout_outs_path, params: { draft_id: draft.id, draft_revision: draft.lock_version }
+    sign_out creator
+    ShoutOut.last
+  end
+
+  it "runs ShoutOut review queue, report filing, report resolution, and signal emission end-to-end" do
+    shout_out = create_pending_shout_out(creator: author)
+    expect(shout_out.moderation_status).to eq("pending")
+    expect(shout_out.moderation_decisions.last.disposition).to eq("submitted")
+
+    # Non-moderators cannot access queue or approve
+    sign_in reporter
+    get moderation_queue_path
+    expect(response).to redirect_to(root_path)
+    patch moderation_review_path(subject_type: "ShoutOut", id: shout_out.id),
+      params: { review_action: "approve", revision: 1, status: "pending" }, as: :json
+    expect(response).to redirect_to(root_path)
+    sign_out reporter
+
+    # Moderator sees pending shout-out in queue and approves it
+    sign_in moderator
+    get moderation_queue_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Community shout-out!")
+
+    # Stale revision returns 409 Conflict
+    patch moderation_review_path(subject_type: "ShoutOut", id: shout_out.id),
+      params: { review_action: "approve", revision: 99, status: "pending" }, as: :json
+    expect(response).to have_http_status(:conflict)
+
+    patch moderation_review_path(subject_type: "ShoutOut", id: shout_out.id),
+      params: { review_action: "approve", revision: 1, status: "pending" }, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(shout_out.reload.moderation_status).to eq("approved")
+    sign_out moderator
+
+    # Live shout-out appears on /feed and accepts reports into MixingBoard::Report
+    get feed_path
+    expect(response.body).to include("Community shout-out!")
+
+    sign_in reporter
+    post shout_out_shout_out_reports_path(shout_out),
+      params: { shout_out_report: { reason: "Spam", note: "Repeated link" } }
+    expect(response).to redirect_to(feed_path)
+    report = shout_out.moderation_reports.open.sole
+    sign_out reporter
+
+    # Moderator sees report queue and hides the shout-out
+    sign_in moderator
+    get moderation_reports_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("1 open report(s)")
+
+    patch moderation_report_resolution_path(subject_type: "ShoutOut", id: shout_out.id),
+      params: {
+        report_action: "hide",
+        revision: 1,
+        last_report_id: report.id,
+        disposition: "hide_policy",
+        internal_reason: "Confirmed spam"
+      }, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(shout_out.reload.moderation_status).to eq("hidden")
+    expect(report.reload.resolution).to eq("hidden")
+    expect(shout_out.moderation_signals.pluck(:role).sort).to include("author", "reporter", "reviewer")
+  end
+
+  it "enforces escalation and admin-only resolution" do
+    shout_out = create_pending_shout_out(creator: author, message: "Escalated shout-out")
+
+    sign_in moderator
+    post moderation_escalate_path(subject_type: "ShoutOut", id: shout_out.id),
+      params: { reason: "Needs admin call", revision: 1, status: "pending", request_key: "asc-esc-1" }, as: :json
+    expect(response).to have_http_status(:created)
+    escalation = MixingBoard::Escalation.open.find_by!(subject: shout_out)
+    sign_out moderator
+
+    sign_in admin
+    get moderation_escalations_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Needs admin call")
+
+    patch moderation_escalation_path(escalation),
+      params: { resolution: "approve", lock_version: escalation.lock_version, internal_reason: "Safe to publish" }, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(shout_out.reload.moderation_status).to eq("approved")
+    expect(escalation.reload.resolution).to eq("approve")
+  end
+
+  it "audits Channel approvals and rejections in MixingBoard" do
+    channel = Channel.create!(platform: "youtube", handle: "@elena_rivera", review_status: "pending")
+    channel.approve!(moderator)
+
+    decision = MixingBoard::Decision.find_by!(subject: channel, action: "approve")
+    expect(decision.to_status).to eq("approved")
+    expect(MixingBoard::Signal.where(subject: channel, actor: moderator, role: "reviewer")).to exist
+  end
+
+  it "respects voter.profile_hidden on PublicMountain and allows reporting registered subjects" do
+    race = create(:race, :active)
+    candidacy = create(:candidacy, race: race, status: "active", citizen: citizen)
+    mountain = Mountain.new(voter: author, race: race)
+    mountain.publish!(ratings: { candidacy.id => 360 }, baseline: 280)
+    publication = mountain.share!
+
+    author.update!(profile_hidden: true)
+
+    get public_mountain_path(publication)
+    expect(response).to redirect_to(new_voter_session_path)
+
+    sign_in reporter
+    get public_mountain_path(publication)
+    expect(response).to redirect_to(root_path)
+
+    post moderation_reports_path,
+      params: { subject_type: "PublicMountain", subject_id: publication.id, reason: "Other", note: "Misleading title" },
+      as: :json
+    expect(response).to have_http_status(:created)
+    expect(MixingBoard::Report.open.where(subject: publication, reporter: reporter)).to exist
+    sign_out reporter
+
+    sign_in moderator
+    get public_mountain_path(publication)
+    expect(response).to have_http_status(:ok)
+  end
+end

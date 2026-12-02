@@ -1,5 +1,5 @@
-class PublicMountainPolicy < ApplicationPolicy
+class PublicMountainPolicy < ApplicationRecordPolicy
   def show?
-    true
+    record.voter.publicly_visible_to?(voter) || moderator?
   end
 end

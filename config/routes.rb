@@ -58,6 +58,14 @@ Rails.application.routes.draw do
     patch :hide_profile, on: :member
   end
   resources :channels, only: %i[index update]
+  get "moderation", to: "moderation_queue#index", as: :moderation_queue
+  get "moderation/reports", to: "moderation_reports#index", as: :moderation_reports
+  post "moderation/reports", to: "moderation_reports#create"
+  patch "moderation/reports/:subject_type/:id", to: "moderation_reports#update", as: :moderation_report_resolution
+  get "moderation/escalations", to: "moderation_escalations#index", as: :moderation_escalations
+  patch "moderation/escalations/:id", to: "moderation_escalations#update", as: :moderation_escalation
+  patch "moderation/:subject_type/:id", to: "moderation_queue#update", as: :moderation_review
+  post "moderation/:subject_type/:id/escalate", to: "moderation_queue#escalate", as: :moderation_escalate
   resources :residences
   resources :candidacies
   resources :citizens, concerns: :dimension_rated

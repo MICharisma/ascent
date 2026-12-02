@@ -59,6 +59,11 @@ class Views::Components::Navigation < Views::ApplicationView
     if current_voter&.can_review?
       add_section("Moderation") do |section|
         section.link("Channel reviews", channels_path, :circle_check_big)
+        if current_voter&.can_moderate?
+          section.link("Review queue", moderation_queue_path, :shield_check)
+          section.link("Reported content", moderation_reports_path, :flag)
+        end
+        section.link("Escalations", moderation_escalations_path, :shield_alert) if current_voter&.admin?
       end
     end
   end

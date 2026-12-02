@@ -24,11 +24,19 @@ class Channel < ApplicationRecord
   scope :rejected, -> { where(review_status: "rejected") }
 
   def approve!(reviewer)
-    update!(official: true, review_status: "approved", reviewed_by: reviewer, reviewed_at: Time.current)
+    transaction do
+      previous = review_status
+      update!(official: true, review_status: "approved", reviewed_by: reviewer, reviewed_at: Time.current)
+      record_channel_decision!(reviewer: reviewer, action: "approve", from_status: previous, to_status: "approved", disposition: "clean_approve")
+    end
   end
 
   def reject!(reviewer)
-    update!(official: false, review_status: "rejected", reviewed_by: reviewer, reviewed_at: Time.current)
+    transaction do
+      previous = review_status
+      update!(official: false, review_status: "rejected", reviewed_by: reviewer, reviewed_at: Time.current)
+      record_channel_decision!(reviewer: reviewer, action: "reject", from_status: previous, to_status: "rejected", disposition: "reject_quality")
+    end
   end
 
   def name
@@ -37,5 +45,25 @@ class Channel < ApplicationRecord
 
   def platform_label
     PLATFORM_LABELS.fetch(platform)
+  end
+
+  private
+
+  def record_channel_decision!(reviewer:, action:, from_status:, to_status:, disposition:)
+    decision = MixingBoard::Decision.create!(
+      subject: self,
+      actor: reviewer,
+      actor_kind: "human",
+      decision_mode: "human",
+      action: action,
+      from_status: from_status,
+      to_status: to_status,
+      revision: 1,
+      disposition: disposition,
+      severity: "none",
+      snapshot: attributes.slice("platform", "handle", "url", "owner_type", "owner_id", "official"),
+      created_at: reviewed_at || Time.current
+    )
+    MixingBoard::Signals.emit_for_decision!(decision: decision, subject: self, owner: nil, open_reports: [])
   end
 end

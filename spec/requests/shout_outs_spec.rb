@@ -72,7 +72,7 @@ RSpec.describe "ShoutOuts integration", type: :request do
 
       post shout_out_shout_out_reports_path(shout_out), params: { shout_out_report: { reason: "Off-topic", note: "Needs review" } }
       expect(response).to redirect_to(feed_path)
-      expect(shout_out.shout_out_reports.where(reporter: voter, reason: "Off-topic")).to exist
+      expect(shout_out.moderation_reports.where(reporter: voter, reason: "Off-topic")).to exist
     end
   end
 end

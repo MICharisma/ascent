@@ -42,6 +42,12 @@ GIT
     postshiba (0.1.0)
 
 PATH
+  remote: ../../MixingBoard/mixing_board
+  specs:
+    mixing_board (0.1.0)
+      rails (>= 8.1, < 9)
+
+PATH
   remote: engines/shout_outs
   specs:
     shout_outs (0.1.0)
@@ -657,6 +663,7 @@ DEPENDENCIES
   jbuilder
   kamal
   literal
+  mixing_board!
   omniauth-google-oauth2 (~> 1.2)
   omniauth-rails_csrf_protection (~> 2.0)
   pagy
