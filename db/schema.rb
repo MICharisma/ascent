@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_015916) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_173563) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -488,6 +488,40 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_015916) do
     t.check_constraint "parent_id <> id", name: "jurisdictions_cannot_parent_themselves"
   end
 
+  create_table "listed_items", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "list_id"
+    t.text "designation"
+    t.text "expression"
+    t.string "content_type"
+    t.uuid "content_id"
+    t.integer "ordering"
+    t.integer "privacy"
+    t.uuid "replacing"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "embed_url"
+    t.index ["content_type", "content_id"], name: "index_listed_items_on_content"
+    t.index ["list_id"], name: "index_listed_items_on_list_id"
+  end
+
+  create_table "lists", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name"
+    t.string "slug", null: false
+    t.text "description"
+    t.integer "mode"
+    t.integer "privacy"
+    t.string "owner_type"
+    t.uuid "owner_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "subject_type"
+    t.uuid "subject_id"
+    t.boolean "standalone", default: false, null: false
+    t.index ["owner_type", "owner_id"], name: "index_lists_on_owner"
+    t.index ["slug"], name: "index_lists_on_slug", unique: true
+    t.index ["subject_type", "subject_id"], name: "index_lists_on_subject"
+  end
+
   create_table "moderation_annotations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "subject_type", null: false
     t.uuid "subject_id", null: false
@@ -757,6 +791,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_015916) do
     t.index ["state_id", "name"], name: "index_organizations_on_state_id_and_name", unique: true
     t.index ["state_id"], name: "index_organizations_on_state_id"
     t.check_constraint "type::text <> 'Party'::text OR state_id IS NOT NULL", name: "parties_have_a_state"
+  end
+
+  create_table "owner_lists", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "owner_type", null: false
+    t.uuid "owner_id", null: false
+    t.uuid "list_id", null: false
+    t.boolean "in_bookbag", default: false, null: false
+    t.integer "bookbag_position"
+    t.datetime "last_used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["list_id"], name: "index_owner_lists_on_list_id"
+    t.index ["owner_type", "owner_id", "in_bookbag", "bookbag_position"], name: "index_owner_lists_bookbag"
+    t.index ["owner_type", "owner_id", "last_used_at"], name: "index_owner_lists_last_used"
+    t.index ["owner_type", "owner_id", "list_id"], name: "index_owner_lists_uniqueness", unique: true
+    t.index ["owner_type", "owner_id"], name: "index_owner_lists_on_owner"
   end
 
   create_table "policies", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1320,6 +1370,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_015916) do
   add_foreign_key "issues", "topics"
   add_foreign_key "jurisdiction_boundaries", "jurisdictions"
   add_foreign_key "jurisdictions", "jurisdictions", column: "parent_id"
+  add_foreign_key "listed_items", "lists"
   add_foreign_key "moderation_annotations", "moderation_decisions", column: "source_decision_id", on_delete: :restrict
   add_foreign_key "moderation_appeals", "moderation_decisions", column: "resolution_decision_id", on_delete: :nullify
   add_foreign_key "moderation_appeals", "moderation_decisions", column: "target_decision_id", on_delete: :restrict
@@ -1343,6 +1394,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_015916) do
   add_foreign_key "official_results", "candidacies", on_delete: :cascade
   add_foreign_key "official_results", "races", on_delete: :cascade
   add_foreign_key "organizations", "states"
+  add_foreign_key "owner_lists", "lists"
   add_foreign_key "policies", "approaches"
   add_foreign_key "policies", "area_of_concerns"
   add_foreign_key "policies", "governing_bodies"

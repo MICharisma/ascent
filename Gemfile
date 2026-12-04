@@ -40,6 +40,12 @@ if ENV["MIXING_BOARD_PATH"] && !ENV["MIXING_BOARD_PATH"].empty?
 else
   gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "dbe129a5a684649857496dd75ae0d8fc5f38b898"
 end
+
+if ENV["TIER_LISTS_PATH"] && !ENV["TIER_LISTS_PATH"].empty?
+  gem "tier_lists", path: ENV.fetch("TIER_LISTS_PATH")
+else
+  gem "tier_lists", git: "https://github.com/MICharisma/tier_lists.git", ref: "a9dc0b5d8b078f54fede7a02b67350c5a1b1ec1c"
+end
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]

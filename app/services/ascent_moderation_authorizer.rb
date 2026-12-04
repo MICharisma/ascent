@@ -14,7 +14,7 @@ class AscentModerationAuthorizer
   end
 
   def self.owner_of(subject)
-    subject.try(:created_by) || subject.try(:voter) || subject.try(:creator)
+    subject.try(:owner) || subject.try(:created_by) || subject.try(:voter) || subject.try(:creator)
   end
 
   def self.trusted_creator?(voter, _subject = nil)

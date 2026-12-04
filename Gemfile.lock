@@ -54,6 +54,14 @@ GIT
       turbo-rails
 
 GIT
+  remote: https://github.com/MICharisma/tier_lists.git
+  revision: a9dc0b5d8b078f54fede7a02b67350c5a1b1ec1c
+  ref: a9dc0b5d8b078f54fede7a02b67350c5a1b1ec1c
+  specs:
+    tier_lists (0.1.0)
+      rails (>= 8.1)
+
+GIT
   remote: https://github.com/postshiba/postshiba-ruby.git
   revision: 9c2c5f3585c196f663495b7e2adcd5b9341fdf55
   specs:
@@ -701,6 +709,7 @@ DEPENDENCIES
   superform
   tailwindcss-rails
   thruster
+  tier_lists!
   turbo-rails
   tzinfo-data
   web-console

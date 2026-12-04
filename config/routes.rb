@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   post "inquiries" => "inquiries#create", as: :inquiries
 
   mount Engagements::Engine => "/saved", as: :engagements
+  mount TierLists::Engine => "/slates", as: :tier_lists
   ShoutOuts::Routes.draw(self)
   concern :dimension_rated do
     resources :dimension_ratings, only: :create

@@ -154,6 +154,36 @@ class ModerationQueueController < ApplicationController
         raise ArgumentError, "Unknown review action for Channel"
       end
       MixingBoard::Decision.where(subject: subject).order(created_at: :desc).first
+    elsif subject.is_a?(TierLists::List) || subject.is_a?(TierLists::ListedItem)
+      action_str = action.to_s
+      raise ArgumentError, "Unknown review action for #{subject.class.name}" unless %w[approve reject].include?(action_str)
+      raise ArgumentError, "Give a reason when rejecting content." if action_str == "reject" && reason.blank?
+
+      MixingBoard::Decision.transaction do
+        subject.lock!
+        owner = MixingBoard::ActorIdentity.owner_of(subject)
+        raise MixingBoard::Unauthorized, "Moderators cannot review their own submissions." if MixingBoard::ActorIdentity.same?(owner, current_voter)
+
+        subject.apply_moderation_action!(action_str)
+        to_status = action_str == "approve" ? "approved" : "rejected"
+        recorded = MixingBoard::Decision.create!(
+          subject: subject,
+          actor: current_voter,
+          actor_kind: "human",
+          decision_mode: "human",
+          action: action_str,
+          from_status: "pending",
+          to_status: to_status,
+          revision: 1,
+          disposition: action_str == "approve" ? "clean_approve" : "reject_policy",
+          severity: action_str == "reject" ? "medium" : "none",
+          internal_reason: reason.presence || "Moderation decision",
+          snapshot: MixingBoard::ActorIdentity.snapshot_of(subject),
+          created_at: Time.current
+        )
+        MixingBoard::Signals.emit_for_decision!(decision: recorded, subject: subject, owner: owner)
+        recorded
+      end
     else
       MixingBoard::Review.call(
         record: subject,

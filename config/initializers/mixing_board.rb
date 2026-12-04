@@ -53,4 +53,20 @@ MixingBoard.configure do |config|
     reportable: true,
     appealable: false,
     promotable: false
+
+  config.register_subject "TierLists::List",
+    category: :list,
+    status_column: :privacy,
+    pending_values: %w[unreviewed unreviewed_secret],
+    reportable: true,
+    appealable: false,
+    promotable: false
+
+  config.register_subject "TierLists::ListedItem",
+    category: :list,
+    status_column: :privacy,
+    pending_values: %w[unreviewed unreviewed_secret],
+    reportable: true,
+    appealable: false,
+    promotable: false
 end
