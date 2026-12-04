@@ -44,18 +44,20 @@ GIT
       net-http (~> 0.4)
 
 GIT
-  remote: https://github.com/postshiba/postshiba-ruby.git
-  revision: 9c2c5f3585c196f663495b7e2adcd5b9341fdf55
-  specs:
-    postshiba (0.1.0)
-
-PATH
-  remote: engines/shout_outs
+  remote: https://github.com/MICharisma/shout_outs.git
+  revision: c952e887534c02b6aacb7705575007b1abf32c24
+  ref: c952e887534c02b6aacb7705575007b1abf32c24
   specs:
     shout_outs (0.1.0)
       pagy (>= 43, < 44)
       rails (>= 8.1, < 9)
       turbo-rails
+
+GIT
+  remote: https://github.com/postshiba/postshiba-ruby.git
+  revision: 9c2c5f3585c196f663495b7e2adcd5b9341fdf55
+  specs:
+    postshiba (0.1.0)
 
 GEM
   remote: https://rubygems.org/

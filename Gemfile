@@ -30,7 +30,11 @@ if ENV["ENGAGEMENTS_PATH"]
 else
   gem "engagements", git: "https://github.com/MICharisma/engagements.git", ref: "ba0dd1a6476e16b4b20a923055ea998b2e1ab48a"
 end
-gem "shout_outs", path: ENV.fetch("SHOUT_OUTS_PATH", "engines/shout_outs")
+if ENV["SHOUT_OUTS_PATH"] && !ENV["SHOUT_OUTS_PATH"].empty?
+  gem "shout_outs", path: ENV.fetch("SHOUT_OUTS_PATH")
+else
+  gem "shout_outs", git: "https://github.com/MICharisma/shout_outs.git", ref: "c952e887534c02b6aacb7705575007b1abf32c24"
+end
 if ENV["MIXING_BOARD_PATH"] && !ENV["MIXING_BOARD_PATH"].empty?
   gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH")
 else
