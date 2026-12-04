@@ -21,8 +21,12 @@
 }
 
 .nav-links {
-  @apply flex items-center justify-center flex-wrap;
+  @apply flex items-center justify-between;
   @apply w-full;
+}
+
+.nav-menus {
+  @apply flex items-center justify-center flex-wrap flex-1;
 }
 
 .nav-auth {
@@ -31,6 +35,10 @@
 
 .devise-links {
   @apply flex items-center;
+}
+
+.nav-auth-dropdown-trigger {
+  @apply inline-flex items-center cursor-pointer;
 }
 
 /* Dropdown Layout */
@@ -53,6 +61,16 @@
 .nav-group[data-dropdown-open="true"] .nav-group-content {
   @apply opacity-100 visible;
   @apply transform -translate-x-1/2 translate-y-0;
+}
+
+.nav-group--end .nav-group-content {
+  left: auto;
+  right: 0;
+  transform: translateX(0) translateY(-0.5rem);
+}
+
+.nav-group--end[data-dropdown-open="true"] .nav-group-content {
+  transform: translateX(0) translateY(0);
 }
 
 .nav-group[data-dropdown-open="true"] .nav-group-arrow {
@@ -78,6 +96,10 @@
   }
 
   .nav-links {
+    @apply flex-col items-stretch;
+  }
+
+  .nav-menus {
     @apply justify-start;
   }
 
@@ -103,6 +125,11 @@
 
   .nav-group[data-dropdown-open="true"] .nav-group-content {
     @apply transform translate-x-0 translate-y-0;
+  }
+
+  .nav-group--end .nav-group-content {
+    left: 0;
+    right: auto;
   }
 }
 

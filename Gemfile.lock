@@ -8,6 +8,14 @@ GIT
       turbo-rails
 
 GIT
+  remote: https://github.com/MICharisma/mixing_board.git
+  revision: dbe129a5a684649857496dd75ae0d8fc5f38b898
+  ref: dbe129a5a684649857496dd75ae0d8fc5f38b898
+  specs:
+    mixing_board (0.1.0)
+      rails (>= 8.1, < 9)
+
+GIT
   remote: https://github.com/MICharisma/rizz-integration.git
   revision: 2069a5225f708927b5b05ea032e10be6c71e17ae
   ref: 2069a5225f708927b5b05ea032e10be6c71e17ae
@@ -40,12 +48,6 @@ GIT
   revision: 9c2c5f3585c196f663495b7e2adcd5b9341fdf55
   specs:
     postshiba (0.1.0)
-
-PATH
-  remote: ../../MixingBoard/mixing_board
-  specs:
-    mixing_board (0.1.0)
-      rails (>= 8.1, < 9)
 
 PATH
   remote: engines/shout_outs

@@ -3,62 +3,119 @@
 class ModerationQueueController < ApplicationController
   skip_before_action :authorize_action_policy_resource!
 
+  helper_method :queue_context, :can_resolve_escalations?
+
   def index
     authorize! :moderation, to: :index?, with: ModerationPolicy
-    @items = MixingBoard::Queue.call(actor: current_voter)
-    render Views::ModerationQueue::IndexView.new(items: @items)
+    @selected_type = params[:item_type].presence
+    @counts = MixingBoard::Queue.counts(actor: current_voter)
+    @items = MixingBoard::Queue.call(actor: current_voter, types: @selected_type)
+  end
+
+  def show
+    authorize! :moderation, to: :review?, with: ModerationPolicy
+    @selected_type = params[:item_type].presence
+    @item = resolve_subject!
+    queue_items = MixingBoard::Queue.call(actor: current_voter, types: @selected_type)
+    @previous_item, @next_item = MixingBoard::Queue.neighbors(queue_items, @item)
+    @decisions = MixingBoard::Decision.where(subject: @item).order(created_at: :desc).limit(20)
+    @escalation = MixingBoard::Escalation.open.find_by(subject: @item)
+    owner = MixingBoard::ActorIdentity.owner_of(@item)
+    @can_decide = @escalation.nil? && !MixingBoard::ActorIdentity.same?(owner, current_voter)
   end
 
   def update
     authorize! :moderation, to: :review?, with: ModerationPolicy
+    @selected_type = params[:item_type].presence
     subject = resolve_subject!
-    decision = MixingBoard::Review.call(
-      record: subject,
-      actor: current_voter,
-      action: params.require(:review_action),
-      revision: params.require(:revision).to_i,
-      status: params.require(:status),
-      disposition: params[:disposition].presence,
-      severity: params[:severity].presence,
-      internal_reason: params[:internal_reason].presence,
-      author_feedback: params[:author_feedback].presence,
-      request_key: params[:request_key].presence
-    )
+    action = params[:decision].presence || params.require(:review_action)
+    reason = params[:reason].presence || params[:internal_reason].presence
+
+    next_item = nil
+    if params[:return_to] == "next"
+      queue_items = MixingBoard::Queue.call(actor: current_voter, types: @selected_type)
+      _, next_item = MixingBoard::Queue.neighbors(queue_items, subject)
+    end
+
+    decision = record_decision!(subject: subject, action: action, reason: reason)
+    remaining_items = MixingBoard::Queue.call(actor: current_voter, types: @selected_type)
+    next_item ||= remaining_items.first if params[:return_to] == "next"
 
     respond_to do |format|
-      format.html { redirect_to moderation_queue_path, notice: "Decision recorded (#{decision.to_status}).", status: :see_other }
+      if params[:return_to] == "queue"
+        format.turbo_stream do
+          streams = [
+            turbo_stream.remove(helpers.mixing_board_row_dom_id(subject)),
+            turbo_stream.update("moderation-queue-summary", "#{helpers.pluralize(remaining_items.size, 'submission')} · pending")
+          ]
+          if remaining_items.empty?
+            streams << turbo_stream.update(
+              "moderation-queue-list",
+              '<div class="mb-panel"><h2>Nothing waiting here.</h2><p class="mb-caption">Submissions appear here when they need your attention.</p></div>'.html_safe
+            )
+          end
+          render turbo_stream: streams
+        end
+      end
+      format.html do
+        if params[:return_to] == "next"
+          if next_item
+            redirect_to moderation_item_path(subject_type: next_item.class.name, id: next_item.id, **queue_context),
+              notice: "Approved. Showing next submission.", status: :see_other
+          else
+            redirect_to moderation_queue_path(**queue_context), notice: "Approved. Queue is clear.", status: :see_other
+          end
+        else
+          redirect_to moderation_queue_path(**queue_context),
+            notice: "Decision recorded (#{decision.to_status}).", status: :see_other
+        end
+      end
       format.json { render json: { decision_id: decision.id, status: decision.to_status, disposition: decision.disposition }, status: :ok }
     end
   rescue MixingBoard::Conflict => error
-    render_error(error.message, status: :conflict, fallback: moderation_queue_path)
+    render_error(error.message, status: :conflict, fallback: error_fallback_path(subject))
   rescue MixingBoard::Unauthorized => error
-    render_error(error.message, status: :forbidden, fallback: moderation_queue_path)
+    render_error(error.message, status: :forbidden, fallback: error_fallback_path(subject))
   rescue MixingBoard::UnknownSubject, ArgumentError => error
-    render_error(error.message, status: :unprocessable_content, fallback: moderation_queue_path)
+    render_error(error.message, status: :unprocessable_content, fallback: error_fallback_path(subject))
   end
 
   def escalate
     authorize! :moderation, to: :escalate?, with: ModerationPolicy
+    @selected_type = params[:item_type].presence
     subject = resolve_subject!
+    queue_items = MixingBoard::Queue.call(actor: current_voter, types: @selected_type)
+    _, next_item = MixingBoard::Queue.neighbors(queue_items, subject)
+
     escalation = MixingBoard::Escalate.call(
       subject: subject,
       actor: current_voter,
       reason: params.require(:reason),
       request_key: params[:request_key].presence || SecureRandom.uuid_v7,
-      revision: params.require(:revision).to_i,
-      status: params.require(:status)
+      revision: params.fetch(:revision, 1).to_i,
+      status: params.fetch(:status, MixingBoard::ActorIdentity.status_of(subject)).to_s,
+      subject_label: MixingBoard::Display.for(subject)[:title]
     )
 
+    next_item ||= MixingBoard::Queue.call(actor: current_voter, types: @selected_type).first
+
     respond_to do |format|
-      format.html { redirect_to moderation_queue_path, notice: "Escalated to administrators.", status: :see_other }
+      format.html do
+        if next_item
+          redirect_to moderation_item_path(subject_type: next_item.class.name, id: next_item.id, **queue_context),
+            notice: "Escalated to administrators.", status: :see_other
+        else
+          redirect_to moderation_queue_path(**queue_context), notice: "Escalated to administrators.", status: :see_other
+        end
+      end
       format.json { render json: { escalation_id: escalation.id }, status: :created }
     end
   rescue MixingBoard::Conflict => error
-    render_error(error.message, status: :conflict, fallback: moderation_queue_path)
+    render_error(error.message, status: :conflict, fallback: error_fallback_path(subject))
   rescue MixingBoard::Unauthorized => error
-    render_error(error.message, status: :forbidden, fallback: moderation_queue_path)
+    render_error(error.message, status: :forbidden, fallback: error_fallback_path(subject))
   rescue MixingBoard::UnknownSubject, ArgumentError => error
-    render_error(error.message, status: :unprocessable_content, fallback: moderation_queue_path)
+    render_error(error.message, status: :unprocessable_content, fallback: error_fallback_path(subject))
   end
 
   private
@@ -66,6 +123,51 @@ class ModerationQueueController < ApplicationController
   def resolve_subject!
     klass = MixingBoard.subject_class(params[:subject_type])
     klass.find(params[:id])
+  end
+
+  def queue_context
+    { item_type: @selected_type }.compact
+  end
+
+  def can_resolve_escalations?
+    allowed_to?(:resolve_escalation?, :moderation, with: ModerationPolicy)
+  end
+
+  def error_fallback_path(subject)
+    if subject && (params[:return_to] == "next" || request.referer&.include?("/moderation/"))
+      return moderation_item_path(subject_type: subject.class.name, id: subject.id, **queue_context)
+    end
+
+    moderation_queue_path(**queue_context)
+  rescue ActionController::UrlGenerationError
+    moderation_queue_path(**queue_context)
+  end
+
+  def record_decision!(subject:, action:, reason:)
+    if subject.is_a?(Channel)
+      case action.to_s
+      when "approve" then subject.approve!(current_voter)
+      when "reject"
+        raise ArgumentError, "Give a reason for this decision." if reason.blank?
+        subject.reject!(current_voter)
+      else
+        raise ArgumentError, "Unknown review action for Channel"
+      end
+      MixingBoard::Decision.where(subject: subject).order(created_at: :desc).first
+    else
+      MixingBoard::Review.call(
+        record: subject,
+        actor: current_voter,
+        action: action,
+        revision: params.require(:revision).to_i,
+        status: params.require(:status),
+        disposition: params[:disposition].presence,
+        severity: params[:severity].presence,
+        internal_reason: reason,
+        author_feedback: params[:author_feedback].presence,
+        request_key: params[:request_key].presence
+      )
+    end
   end
 
   def render_error(message, status:, fallback:)

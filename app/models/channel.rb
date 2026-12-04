@@ -47,6 +47,20 @@ class Channel < ApplicationRecord
     PLATFORM_LABELS.fetch(platform)
   end
 
+  def admin_display
+    {
+      type_label: "Channel",
+      title: name,
+      subtitle: owner&.try(:name),
+      fields: {
+        "Platform" => platform_label,
+        "Handle" => handle,
+        "URL" => url,
+        "Owner" => owner&.try(:name)
+      }.compact_blank
+    }
+  end
+
   private
 
   def record_channel_decision!(reviewer:, action:, from_status:, to_status:, disposition:)

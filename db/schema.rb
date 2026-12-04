@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_102233) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_015916) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -517,6 +517,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_102233) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["subject_type", "subject_id"], name: "one_open_appeal_per_subject", unique: true, where: "((status)::text = 'open'::text)"
+  end
+
+  create_table "moderation_authorizations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "actor_type", null: false
+    t.uuid "actor_id", null: false
+    t.string "actor_kind", default: "human", null: false
+    t.string "status", default: "pending", null: false
+    t.string "capabilities", default: [], null: false, array: true
+    t.jsonb "scope", default: {}, null: false
+    t.string "nominated_by_type"
+    t.uuid "nominated_by_id"
+    t.datetime "nominated_at"
+    t.text "nomination_reason"
+    t.string "decided_by_type"
+    t.uuid "decided_by_id"
+    t.datetime "decided_at"
+    t.text "decision_reason"
+    t.datetime "starts_at"
+    t.datetime "expires_at"
+    t.string "revoked_by_type"
+    t.uuid "revoked_by_id"
+    t.datetime "revoked_at"
+    t.text "revocation_reason"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_type", "actor_id", "status"], name: "idx_moderation_authorizations_actor_status"
+    t.index ["actor_type", "actor_id"], name: "idx_moderation_authorizations_one_active_per_actor", unique: true, where: "((status)::text = 'active'::text)"
+    t.index ["actor_type", "actor_id"], name: "idx_moderation_authorizations_one_pending_per_actor", unique: true, where: "((status)::text = 'pending'::text)"
+    t.index ["status", "created_at"], name: "idx_moderation_authorizations_status_created"
   end
 
   create_table "moderation_decisions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

@@ -1,0 +1,11 @@
+<%= render "mixing_board/moderation/detail",
+  item: @item,
+  queue_path: moderation_queue_path(**queue_context),
+  decision_path: moderation_review_path(subject_type: @item.class.name, id: @item.id, **queue_context),
+  escalate_path: moderation_escalate_path(subject_type: @item.class.name, id: @item.id, **queue_context),
+  escalation: @escalation,
+  previous_path: @previous_item ? moderation_item_path(subject_type: @previous_item.class.name, id: @previous_item.id, **queue_context) : nil,
+  next_path: @next_item ? moderation_item_path(subject_type: @next_item.class.name, id: @next_item.id, **queue_context) : nil,
+  decisions: @decisions,
+  can_decide: @can_decide,
+  can_approve: @can_decide && MixingBoard.configuration.subject_for(@item.class)&.pending_values&.include?(mixing_board_status_for(@item)) %>

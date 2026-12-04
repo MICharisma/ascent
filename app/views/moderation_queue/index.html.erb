@@ -1,0 +1,11 @@
+<% header_links = [ [ "Reported content", moderation_reports_path ] ] %>
+<% header_links << [ "Escalations", moderation_escalations_path ] if can_resolve_escalations? %>
+<%= render "mixing_board/moderation/queue",
+  items: @items,
+  counts: @counts,
+  selected_type: @selected_type,
+  title: "Moderation queue",
+  header_links: header_links,
+  queue_path: ->(type) { moderation_queue_path(**({ item_type: type }.compact)) },
+  item_path_proc: ->(item) { moderation_item_path(subject_type: item.class.name, id: item.id, **queue_context) },
+  approve_path_proc: ->(item) { moderation_review_path(subject_type: item.class.name, id: item.id, **queue_context) } %>

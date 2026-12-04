@@ -29,7 +29,9 @@ class Views::Components::Navigation < Views::ApplicationView
 
         div(class: "nav-links", id: "site-menu") do
           primary_links
-          @sections.each { render_nav_section it }
+          div(class: "nav-menus") do
+            @sections.each { render_nav_section it }
+          end
         end
       end
     end
@@ -56,16 +58,6 @@ class Views::Components::Navigation < Views::ApplicationView
       section.link("Inquiries", new_inquiry_path, :mail)
     end
     render_data_navigation
-    if current_voter&.can_review?
-      add_section("Moderation") do |section|
-        section.link("Channel reviews", channels_path, :circle_check_big)
-        if current_voter&.can_moderate?
-          section.link("Review queue", moderation_queue_path, :shield_check)
-          section.link("Reported content", moderation_reports_path, :flag)
-        end
-        section.link("Escalations", moderation_escalations_path, :shield_alert) if current_voter&.admin?
-      end
-    end
   end
 
   def render_data_navigation
@@ -117,9 +109,9 @@ class Views::Components::Navigation < Views::ApplicationView
 
   def primary_links
     div(class: "nav-primary") do
-      link_to(ballot_path, class: nav_link_class(ballot_path, "nav-primary-link")) { link_content "My ballot", :clipboard_check }
+      link_to(ballot_path, class: nav_link_class(ballot_path, "nav-primary-link"), aria: { current: ("page" if current_page?(ballot_path)) }) { link_content "My ballot", :clipboard_check }
       link_to(ballot_path(anchor: "elsewhere"), class: "nav-primary-link") { link_content "Explore races", :compass }
-      link_to(new_mock_election_path, class: nav_link_class(new_mock_election_path, "nav-primary-link")) { link_content "Mock election", :flask_conical }
+      link_to(new_mock_election_path, class: nav_link_class(new_mock_election_path, "nav-primary-link"), aria: { current: ("page" if current_page?(new_mock_election_path)) }) { link_content "Mock election", :flask_conical }
     end
   end
 
@@ -135,12 +127,13 @@ class Views::Components::Navigation < Views::ApplicationView
 
   def render_nav_section(section)
     div(class: "nav-group", data: { controller: "dropdown" }) do
-      div(class: "nav-group-header", data: { action: "click->dropdown#toggle" }) do
+      button(type: "button", class: "nav-group-header", aria: { expanded: "false" },
+        data: { action: "click->dropdown#toggle", dropdown_target: "trigger" }) do
         span { section.title }
         span(class: "nav-group-arrow") { icon(:chevron_down) }
       end
       div(class: "nav-group-content", data: { dropdown_target: "menu" }) do
-        section.links.each { |link| link_to(link[:path], class: nav_link_class(link[:path])) { link_content link[:text], link[:icon] } }
+        section.links.each { |link| link_to(link[:path], class: nav_link_class(link[:path]), aria: { current: ("page" if current_page?(link[:path])) }) { link_content link[:text], link[:icon] } }
       end
     end
   end

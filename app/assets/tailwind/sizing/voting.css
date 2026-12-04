@@ -1,11 +1,11 @@
 /* Voting flow spacing and size. Touch targets stay at least 44px. */
 
 .nav-primary {
-  @apply gap-1;
+  @apply gap-0.5;
 }
 
 .nav-primary-link {
-  @apply px-3.5 py-2.5 rounded-full;
+  @apply px-2.5 py-1 rounded-md text-sm leading-tight;
 }
 
 .pill-button {

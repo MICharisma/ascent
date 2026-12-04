@@ -145,4 +145,52 @@ RSpec.describe "MixingBoard moderation integration", type: :request do
     get public_mountain_path(publication)
     expect(response).to have_http_status(:ok)
   end
+
+  it "renders shared MixingBoard queue/detail views, Turbo Stream quick Approve, return_to: next, Escalate, and TableAuthorizer grants" do
+    first_so = create_pending_shout_out(creator: author, message: "First Ascent shout-out")
+    second_so = create_pending_shout_out(creator: author, message: "Second Ascent shout-out")
+    channel = Channel.create!(platform: "youtube", handle: "@elena_rivera", url: "https://youtube.com/@elena_rivera", review_status: "pending")
+
+    table_mod = create(:voter)
+    MixingBoard::GrantAuthorization.call(
+      actor: table_mod,
+      capabilities: %w[review moderate],
+      reason: "Community steward",
+      bootstrap: true
+    )
+
+    sign_in table_mod
+    get moderation_queue_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("mb-type-badge", "mb-card-link", "mb-content-lead", "Shout-Out", "Channel")
+    expect(response.body).to include("First Ascent shout-out", "Second Ascent shout-out", "@elena_rivera")
+
+    # Quick Approve removes card via Turbo Stream
+    patch moderation_review_path(subject_type: "ShoutOut", id: first_so.id),
+      params: { decision: "approve", revision: 1, status: "pending", return_to: "queue" },
+      headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    expect(response).to have_http_status(:ok)
+    expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+    expect(response.body).to include(%(target="mixing_board_row_shoutout_#{first_so.id}"))
+    expect(first_so.reload.moderation_status).to eq("approved")
+
+    # Detail page shows content-first panel, top-right Approve, and Escalate form
+    get moderation_item_path(subject_type: "ShoutOut", id: second_so.id)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("mb-panel-header", "mb-content-lead--detail", "Second Ascent shout-out", %(value="next"), moderation_escalate_path(subject_type: "ShoutOut", id: second_so.id))
+
+    # Top-right Approve redirects 303 to next item (Channel), even under Turbo Accept header
+    patch moderation_review_path(subject_type: "ShoutOut", id: second_so.id),
+      params: { decision: "approve", revision: 1, status: "pending", return_to: "next" },
+      headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
+    expect(response).to have_http_status(:see_other)
+    expect(response).to redirect_to(moderation_item_path(subject_type: "Channel", id: channel.id))
+    expect(second_so.reload.moderation_status).to eq("approved")
+
+    # Escalate Channel from detail page
+    post moderation_escalate_path(subject_type: "Channel", id: channel.id),
+      params: { reason: "Verify campaign ownership", revision: 1, status: "pending", request_key: "asc-chan-esc-1" }
+    expect(response).to redirect_to(moderation_queue_path)
+    expect(MixingBoard::Escalation.open.where(subject: channel)).to exist
+  end
 end

@@ -13,34 +13,38 @@
 }
 
 .nav-links {
-  @apply gap-3;
+  @apply gap-4;
+}
+
+.nav-menus {
+  @apply gap-1.5;
 }
 
 /* Dropdown Spacing */
 .nav-group {
-  @apply mx-1;
+  @apply mx-0;
 }
 
 .nav-group-header {
-  @apply px-4 py-2.5;
-  @apply gap-2;
-  @apply rounded-full;
+  @apply px-2.5 py-1.5;
+  @apply gap-1;
+  @apply rounded-md;
 }
 
 .nav-group-content {
-  @apply mt-2 p-2;
-  @apply min-w-56;
-  @apply shadow-lg rounded-2xl;
+  @apply mt-1.5 p-1.5;
+  @apply min-w-44;
+  @apply shadow-lg rounded-lg;
 }
 
 .nav-group-content .nav-link {
-  @apply px-3 py-2;
-  @apply w-full rounded-xl;
+  @apply px-2.5 py-1.5;
+  @apply w-full rounded-md text-sm;
 }
 
 .nav-link {
-  @apply px-4 py-2;
-  @apply rounded-xl;
+  @apply px-3 py-1.5;
+  @apply rounded-md;
 }
 
 .brand-link {
@@ -53,6 +57,10 @@
 
 .nav-auth-link {
   @apply rounded-full px-3 py-2;
+}
+
+.nav-auth-dropdown-trigger {
+  @apply gap-1;
 }
 
 .voter-greeting {
@@ -69,7 +77,7 @@
   }
 
   .nav-group-header {
-    @apply px-3 py-2;
+    @apply px-2 py-1.5;
   }
 
   .brand-link {
@@ -90,8 +98,12 @@
     @apply gap-2;
   }
 
+  .nav-menus {
+    @apply gap-1;
+  }
+
   .nav-group-header {
-    @apply px-3 py-2 text-sm;
+    @apply px-2 py-1 text-xs;
   }
 
   .brand-link {
@@ -113,7 +125,7 @@
   }
 
   .nav-group-header {
-    @apply px-2.5 py-1.5 text-xs;
+    @apply px-2 py-1 text-xs;
   }
 
   .devise-links {

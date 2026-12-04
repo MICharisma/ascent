@@ -35,6 +35,12 @@
   transform: translateY(-1px);
 }
 
+.nav-group-header:focus-visible,
+.nav-auth-link:focus-visible {
+  outline: 2px solid var(--brand-rope, #ea580c);
+  outline-offset: 2px;
+}
+
 .nav-group-content {
   @apply transition-all duration-200 ease-out;
 }

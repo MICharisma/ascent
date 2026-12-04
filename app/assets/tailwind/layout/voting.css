@@ -1,7 +1,7 @@
 /* Voting flow layout: My ballot, the mountain, results and mock elections. */
 
 .nav-primary {
-  @apply flex flex-wrap items-center;
+  @apply flex flex-col items-stretch flex-shrink-0;
 }
 
 .pill-button {

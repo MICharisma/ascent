@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 Rails.application.config.to_prepare do
-  MixingBoard.configuration.authorize_adapter = AscentModerationAuthorizer
+  MixingBoard.configuration.authorize_adapter = MixingBoard::TableAuthorizer.new(
+    fallback: AscentModerationAuthorizer
+  )
 end
 
 MixingBoard.configure do |config|

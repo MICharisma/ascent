@@ -16,7 +16,7 @@
 }
 
 .nav-group-header {
-  @apply font-['Bricolage_Grotesque'] text-sm font-semibold uppercase tracking-[0.18em];
+  @apply font-['Bricolage_Grotesque'] text-xs font-semibold uppercase tracking-[0.06em];
   @apply no-underline;
 }
 
