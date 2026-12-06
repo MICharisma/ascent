@@ -4,6 +4,11 @@
   @apply px-5 pb-10;
 }
 
+/* Inputs sized by a size attribute, like the shout_outs feed search (size 80), stay inside the page. */
+.main-content input {
+  @apply max-w-full;
+}
+
 .flash-messages {
   @apply gap-2 mb-5;
 }

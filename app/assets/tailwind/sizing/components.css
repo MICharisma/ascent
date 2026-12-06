@@ -197,3 +197,8 @@ select:focus {
 .lab-banner-command {
   @apply rounded px-1.5;
 }
+
+/* Slate cards sit in a grid; let them shrink below their longest word. */
+.tier-list-card {
+  @apply min-w-0;
+}
