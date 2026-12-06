@@ -99,6 +99,42 @@ module Ascent
       IMPERSONATOR = { first_name: "Renata", last_name: "Okonkwo", display_name: "Rеnata (moderator)", username: "ascent_m0derator" }.freeze
       REVERSED_NAME = "Civic ‮ofni‬ Desk"
 
+      # People whose names push on every place a name is shown: one letter, the 60-character
+      # display-name limit, long hyphenated surnames, diacritics, non-Latin scripts, emoji, and a
+      # handle-like token with no place to break.
+      LAYOUT_PEOPLE = [
+        { first_name: "Q", last_name: "Lin", display_name: "Q" },
+        { first_name: "María-Fernanda Isabella", last_name: "Castellanos-Villaseñor de la Fuente-Ramírez",
+          display_name: "María-Fernanda Castellanos-Villaseñor de la Fuente-Ramírez" },
+        { first_name: "Łukasz", last_name: "Żółkiewski-Brzęczyszczykiewicz", display_name: "Łukasz Żółkiewski-Brzęczyszczykiewicz" },
+        { first_name: "عبد الرحمن", last_name: "الحسيني", display_name: "عبد الرحمن الحسيني" },
+        { first_name: "娜娜", last_name: "欧阳", display_name: "欧阳娜娜" },
+        { first_name: "प्रियंका", last_name: "चतुर्वेदी", display_name: "प्रियंका चतुर्वेदी" },
+        { first_name: "Tobias", last_name: "Whitfield", display_name: "🗳️🏔️ Tobias 🔥🔥🔥 Votes Every Single Time 🇺🇸🙌🎉" },
+        { first_name: "Westvale", last_name: "Watch", display_name: "WestvaleFairmountCamillusNeighborhoodWatchAssociation2026" }
+      ].freeze
+
+      UNBROKEN = "Camillus_Westvale_Fairmount_Taxpayers_Accountability_Coalition_For_Transparent_Budgets_2026"
+      EMOJI_DENSE = "🗳️🏔️✅🔥🔥🔥 Vote vote VOTE 🇺🇸🇺🇸🇺🇸 🙌🙌🙌🎉🎉🎉 Camillus showed up!!! 💪💪💪🌨️❄️☃️ even in the snow 🏆🏆🏆"
+      # A full statement of the kind people paste from a letter to the editor.
+      LONG_PARAGRAPH = STATEMENTS.join(" ").freeze
+      LONG_LINK = [ "Onondaga County Legislature Ways and Means Committee, 2027 tentative budget hearing schedule, " \
+        "public comment sign-up and full agenda packet (PDF, 412 pages)",
+        "https://www.ongov.net/legislature/committees/ways-and-means/2027/tentative-budget/hearings/agenda-packet-full.pdf?download=1&session=public-comment" ].freeze
+      LONG_RACE_TITLE = "Onondaga County Soil and Water Conservation District Board of Directors, At-Large Seat (Unexpired Two-Year Term)"
+
+      # Candidates for the crowded mock race: long, hyphenated, accented and non-Latin names.
+      CROWDED_CANDIDATES = [
+        "Annemarie Kowalczyk-Vanderhoeven", "Bartholomew Okonkwo-Fitzgerald III", "Chiamaka Adeyemi-Lindqvist",
+        "Đặng Thị Phương Thảo", "Ekaterina Volkonskaya-Murphy", "François-Xavier Delacroix-Beaumont",
+        "Guðrún Sigurðardóttir", "Hiroshi Takahashi", "Ifeoluwa Babatunde", "José-Manuel Ortega y Valdivieso",
+        "Kateřina Dvořáková", "Llewellyn ap Rhys-Pritchard", "Mohammed bin Saeed Al-Farsi", "Nguyễn Văn Bình",
+        "Oluwaseun Oyelaran-Whitcombe", "Przemysław Wojciechowski", "Quinn O'Shaughnessy-McAllister",
+        "Radhakrishnan Venkataraman", "Siobhán Ní Bhriain", "Thandiwe Mthembu-Kruger", "Ulrike von Ahlefeldt-Brandt",
+        "Văn Thị Hồng Nhung", "Wojciech Szczepankiewicz", "Xiomara Castro-Echeverría", "Yevgenia Abramovich-Stein",
+        "Zbigniew Brzozowski-Kowalski"
+      ].freeze
+
       attr_reader :seed
 
       def initialize(seed: DEFAULT_SEED)

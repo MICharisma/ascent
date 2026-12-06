@@ -81,6 +81,29 @@ RSpec.describe "Lab scenarios", :oaken do
     end
   end
 
+  describe "cases/layout_stress" do
+    before { load_oaken_scenario "cases/layout_stress", seed: 99_003 }
+
+    let(:people) { Voter.where("email LIKE 'lab.layout%@example.test'") }
+
+    it "seeds names from one letter to the display-name limit, in several scripts" do
+      names = people.pluck(:display_name)
+      expect(names).to include("Q", "欧阳娜娜", "عبد الرحمن الحسيني")
+      expect(names.map(&:length).max).to be >= 55
+    end
+
+    it "publishes slates with none, one and more than 25 items" do
+      sizes = TierLists::List.where(owner: people).published.map { it.listed_items.published.count }
+      expect(sizes).to contain_exactly(0, 1, be >= 25)
+    end
+
+    it "fills a mock race with 26 candidates under a long office title" do
+      race = Race.joins(office: :position).find_by!(positions: { title: Ascent::Lab::Corpus::LONG_RACE_TITLE })
+      expect(race.candidacies.count).to eq(26)
+      expect(VoterRaceBaseline.where(race: race).count).to eq(3)
+    end
+  end
+
   describe Ascent::Lab::Corpus do
     it "gives the same cast and copy for a seed and a different cast for another seed" do
       expect(described_class.new(seed: 101).person(0)).to eq(described_class.new(seed: 101).person(0))
