@@ -1,6 +1,6 @@
 class VoterStatement < ApplicationRecord
   include OrderedVoterContent
 
-  normalizes :body, with: -> { it.strip }
+  normalizes :body, with: -> { PlainText::NORMALIZER.call(it).strip }
   validates :body, presence: true
 end

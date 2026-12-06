@@ -12,3 +12,8 @@ Rails.application.config.to_prepare do
     "Stance" => ShoutOutTargets::StanceHandler
   }.freeze
 end
+
+Rails.application.config.to_prepare do
+  ShoutOutDraft.normalizes :message, with: PlainText::NORMALIZER
+  ShoutOut.normalizes :message, with: PlainText::NORMALIZER
+end

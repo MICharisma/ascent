@@ -25,7 +25,7 @@ class MockElection
   def save!
     validate!
     ActiveRecord::Base.transaction do
-      @election = Election.create!(name: name, description: description, election_date: election_date, jurisdiction: jurisdiction,
+      @election = Election.create!(name: plain(name), description: description && plain(description), election_date: election_date, jurisdiction: jurisdiction,
                                    year: year, kind: "general", status: "upcoming", is_mock: true, is_historical: false, creator: creator)
       races.each { create_race!(**it.to_h.symbolize_keys) }
     end
@@ -40,14 +40,18 @@ class MockElection
   end
 
   def create_race!(title:, candidates:)
-    office = Office.create!(position: Position.find_or_create_by!(title: title), jurisdiction: jurisdiction, is_active: false)
+    office = Office.create!(position: Position.find_or_create_by!(title: plain(title)), jurisdiction: jurisdiction, is_active: false)
     race = election.races.create!(office: office, status: "upcoming")
     candidates.compact_blank.each { race.candidacies.create!(citizen: fictional_citizen(it), status: "active") }
   end
 
   def fictional_citizen(full_name)
-    *given, last = full_name.split
+    *given, last = plain(full_name).split
     Citizen.create!(first_name: given.join(" ").presence, last_name: last, fictional: true)
+  end
+
+  def plain(text)
+    PlainText::NORMALIZER.call(text)
   end
 
   def races_have_titles_and_candidates

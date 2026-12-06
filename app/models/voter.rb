@@ -44,7 +44,8 @@ class Voter < ApplicationRecord
   validates :uid, uniqueness: { scope: :provider }, allow_nil: true
 
   normalizes :username, with: ->(value) { value.to_s.strip.downcase.presence }
-  normalizes :display_name, with: ->(value) { value.to_s.gsub(/[[:cntrl:]]/, "").strip.presence }
+  normalizes :display_name, with: ->(value) { PlainText::NORMALIZER.call(value.to_s.gsub(/[[:cntrl:]]/, "")).strip.presence }
+  normalizes :first_name, :last_name, with: PlainText::NORMALIZER
 
   validates :username,
             length: { in: 3..24 },

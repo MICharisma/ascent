@@ -79,6 +79,7 @@ module TierListsMainAppRouteFallback
 end
 
 Rails.application.config.to_prepare do
+  TierLists::List.normalizes :name, :description, with: PlainText::NORMALIZER
   TierLists::ApplicationController.skip_before_action :authorize_action_policy_resource!
   TierLists::ApplicationController.skip_verify_authorized
   TierLists::ApplicationController.helper(TierListsMainAppRouteFallback)

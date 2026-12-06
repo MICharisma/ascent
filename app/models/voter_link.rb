@@ -1,7 +1,8 @@
 class VoterLink < ApplicationRecord
   include OrderedVoterContent
 
-  normalizes :label, :url, with: -> { it.strip }
+  normalizes :label, with: -> { PlainText::NORMALIZER.call(it).strip }
+  normalizes :url, with: -> { it.strip }
   validates :label, :url, presence: true
   validate :http_url
 
