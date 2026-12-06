@@ -339,6 +339,7 @@ GEM
       racc (~> 1.4)
     nokogiri (1.19.7-x86_64-linux-musl)
       racc (~> 1.4)
+    oaken (1.0.0)
     oauth2 (2.1.0)
       anonymous_loader (~> 0.1, >= 0.1.5)
       auth-sanitizer (~> 0.2, >= 0.2.5)
@@ -676,6 +677,7 @@ DEPENDENCIES
   kamal
   literal
   mixing_board!
+  oaken (~> 1.0)
   omniauth-google-oauth2 (~> 1.2)
   omniauth-rails_csrf_protection (~> 2.0)
   pagy

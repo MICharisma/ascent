@@ -267,3 +267,14 @@ select.error {
 .candidacy-ratings-empty {
   color: var(--text-muted);
 }
+
+/* Lab database banner (development only) */
+.lab-banner {
+  background-color: var(--lab-banner-bg);
+  border-color: var(--lab-banner-border);
+  color: var(--lab-banner-text);
+}
+
+.lab-banner-command {
+  background-color: var(--lab-banner-command-bg);
+}

@@ -1,0 +1,48 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "optparse"
+require_relative "../config/boot"
+require "rails"
+require_relative "../lib/ascent/lab/manager"
+
+root = File.expand_path("..", __dir__)
+command = ARGV.shift || "help"
+options = {}
+OptionParser.new do |opts|
+  opts.on("--seed SEED", Integer, "SCENARIO_SEED for a repeatable case") { options[:seed] = it }
+  opts.on("--name NAME", String, "Database suffix, ascent_lab_<name>") { options[:name] = it }
+  opts.on("--from DATABASE", String, "Clone an existing database as the template instead of seeding one") { options[:from] = it }
+end.parse!(ARGV)
+
+manager = Ascent::Lab::Manager.new(root: root)
+usage = ->(text) { abort "Usage: bin/lab #{text}" }
+
+begin
+  case command
+  when "status" then manager.status
+  when "template" then manager.build_template(from: options[:from])
+  when "create" then manager.create(ARGV.shift || usage.("create <profile> [--seed N] [--name NAME]"), seed: options[:seed], name: options[:name])
+  when "refresh" then manager.refresh(ARGV.shift || usage.("refresh <profile> [--seed N] [--name NAME]"), seed: options[:seed], name: options[:name])
+  when "use" then manager.use(ARGV.shift || usage.("use <profile|default>"))
+  when "drop" then manager.drop(ARGV.shift || usage.("drop <name>"))
+  when "help", "-h", "--help"
+    puts <<~HELP
+      Ascent lab: disposable scenario databases cloned from a seeded template
+
+        bin/lab status                       List the default, template and lab databases
+        bin/lab template [--from DATABASE]   Rebuild the template from the schema and reference seeds
+                                             (about ten minutes), or clone DATABASE instead
+        bin/lab create <profile> [--seed N]  Clone the template and load the profile's Oaken case
+        bin/lab refresh <profile> [--seed N] Drop and recreate a lab database
+        bin/lab use <profile|default>        Point the app and CLI at a lab database and restart
+        bin/lab drop <name>                  Drop ascent_lab_<name>
+
+      Profiles: #{Ascent::Lab::Manager.profiles(root).join(", ")}
+    HELP
+  else
+    abort "Unknown command #{command.inspect}. Run `bin/lab help`."
+  end
+rescue Ascent::Lab::Manager::SafetyError, Ascent::Lab::Manager::CommandError => e
+  abort e.message
+end

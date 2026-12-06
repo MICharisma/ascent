@@ -123,3 +123,16 @@
 .candidacy-ratings-empty {
   @apply font-['Bricolage_Grotesque'] text-sm;
 }
+
+/* Lab database banner (development only) */
+.lab-banner {
+  @apply text-xs;
+}
+
+.lab-banner-profile {
+  @apply font-semibold;
+}
+
+.lab-banner-command {
+  @apply font-mono;
+}

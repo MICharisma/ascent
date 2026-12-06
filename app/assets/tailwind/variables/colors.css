@@ -66,6 +66,12 @@
   --flash-alert-border: var(--brand-rope);
   --flash-alert-text: var(--brand-rope-deep);
 
+  /* Lab database banner colors */
+  --lab-banner-bg: var(--brand-rope-wash);
+  --lab-banner-border: var(--brand-rope);
+  --lab-banner-text: var(--brand-rope-deep);
+  --lab-banner-command-bg: var(--brand-snow);
+
   /* Link colors */
   --link-color: var(--brand-link);
   --link-hover: var(--brand-rope-deep);

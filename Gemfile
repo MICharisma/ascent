@@ -104,6 +104,7 @@ group :development, :test do
   gem "rspec-rails"
   gem "shoulda"
   gem "faker"
+  gem "oaken", "~> 1.0"
   gem "rails-controller-testing"
 
   # gem 'claude-on-rails'

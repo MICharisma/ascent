@@ -188,3 +188,12 @@ select:focus {
 .candidacy-ratings {
   @apply mt-4;
 }
+
+/* Lab database banner (development only) */
+.lab-banner {
+  @apply gap-x-3 gap-y-1 px-5 py-1.5 border-t;
+}
+
+.lab-banner-command {
+  @apply rounded px-1.5;
+}

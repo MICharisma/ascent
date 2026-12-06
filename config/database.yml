@@ -22,7 +22,8 @@ default: &default
 
 development:
   <<: *default
-  database: ascent_development
+  # bin/lab switches to an ascent_lab_* scenario database by writing its name to tmp/lab_database.
+  database: <%= ENV["ASCENT_DEV_DATABASE"].presence || (File.read(File.expand_path("../tmp/lab_database", __dir__)).strip.presence rescue nil) || "ascent_development" %>
 
   # The specified database role being used to connect to PostgreSQL.
   # To create additional roles in PostgreSQL see `$ createuser --help`.

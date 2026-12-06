@@ -48,6 +48,9 @@ Read `docs/testing.md` before writing or changing a spec. It covers which layer 
 - `bin/rails db:migrate` - Run migrations
 - `bin/rails db:seed` - Seed database
 
+### Scenario lab
+`bin/lab` keeps disposable scenario databases beside `ascent_development`. `bin/lab template` loads the schema and reference seeds into `ascent_template_reference` once (about ten minutes); `bin/lab create happy_path` clones it in seconds and loads `db/oaken/cases/happy_path.rb`; `bin/lab use happy_path` points ascent.test and the CLI at the clone, and `bin/lab use default` switches back. Lab accounts are `lab.steward@example.test`, `lab.admin@example.test` and `lab.voter1@example.test` through `lab.voter3@example.test`, with the password in `db/oaken/base.rb`. Specs tagged `:oaken` load a case with `load_oaken_scenario "cases/happy_path"`.
+
 ## Architecture Overview
 
 ### Core Technology Stack

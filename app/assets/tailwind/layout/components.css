@@ -179,3 +179,12 @@ select {
 .candidacy-ratings {
   @apply block;
 }
+
+/* Lab database banner (development only) */
+.lab-banner {
+  @apply fixed bottom-0 inset-x-0 z-50 flex flex-wrap items-center;
+}
+
+.lab-banner-command {
+  @apply ml-auto;
+}
