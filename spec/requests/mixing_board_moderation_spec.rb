@@ -193,4 +193,70 @@ RSpec.describe "MixingBoard moderation integration", type: :request do
     expect(response).to redirect_to(moderation_queue_path)
     expect(MixingBoard::Escalation.open.where(subject: channel)).to exist
   end
+
+  it "supports bulk review across ShoutOut, Channel, and TierLists records" do
+    shout_out = create_pending_shout_out(creator: author, message: "Bulk shout-out")
+    channel = Channel.create!(platform: "youtube", handle: "@bulk_channel", review_status: "pending")
+    slate = TierLists::List.create!(owner: author, name: "Bulk Slate", privacy: :unreviewed)
+    listed_item = slate.listed_items.create!(designation: "Elena Rivera", privacy: :unreviewed)
+    own_slate = TierLists::List.create!(owner: moderator, name: "Moderator Own Slate", privacy: :unreviewed)
+
+    sign_in moderator
+    post moderation_bulk_path, params: {
+      decision: "reject",
+      selected_items: [ MixingBoard::BulkReview.selection_token(slate) ],
+      reason: "   "
+    }
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(slate.reload).to be_unreviewed
+
+    post moderation_bulk_path, params: {
+      decision: "approve",
+      selected_items: [
+        MixingBoard::BulkReview.selection_token(shout_out),
+        MixingBoard::BulkReview.selection_token(channel),
+        MixingBoard::BulkReview.selection_token(slate),
+        MixingBoard::BulkReview.selection_token(listed_item),
+        MixingBoard::BulkReview.selection_token(own_slate)
+      ]
+    }
+    expect(response).to redirect_to(moderation_queue_path)
+    expect(shout_out.reload.moderation_status).to eq("approved")
+    expect(channel.reload.review_status).to eq("approved")
+    expect(slate.reload).to be_published
+    expect(listed_item.reload).to be_published
+    expect(own_slate.reload).to be_unreviewed
+
+    reject_channel = Channel.create!(platform: "instagram", handle: "@reject_chan", review_status: "pending")
+    reject_slate = TierLists::List.create!(owner: author, name: "Reject Slate", privacy: :unreviewed)
+    post moderation_bulk_path, params: {
+      decision: "reject",
+      selected_items: [
+        MixingBoard::BulkReview.selection_token(reject_channel),
+        MixingBoard::BulkReview.selection_token(reject_slate)
+      ],
+      reason: "Off-topic campaign spam"
+    }
+    expect(response).to redirect_to(moderation_queue_path)
+    expect(reject_channel.reload.review_status).to eq("rejected")
+    expect(reject_slate.reload).to be_rejected
+    expect(MixingBoard::Decision.where(subject: reject_channel, action: "reject").sole.internal_reason).to eq("Off-topic campaign spam")
+    expect(MixingBoard::Decision.where(subject: reject_slate, action: "reject").sole.internal_reason).to eq("Off-topic campaign spam")
+  end
+
+  it "paginates /moderation and wires Stimulus controllers, collapse animation, and alpine theme" do
+    26.times do |idx|
+      Channel.create!(platform: "youtube", handle: "@paged_channel_#{idx}", review_status: "pending")
+    end
+
+    sign_in moderator
+    get moderation_queue_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("mixing-board-queue", "mixing-board-bulk-selection", 'id="mb-bulk-form"', "mb-row--collapsing", "Next page", "mixing_board_theme")
+    expect(Nokogiri::HTML(response.body).css("[data-mb-queue-row]").size).to eq(25)
+
+    get moderation_queue_path(page: 2)
+    expect(response).to have_http_status(:ok)
+    expect(Nokogiri::HTML(response.body).css("[data-mb-queue-row]").size).to eq(1)
+  end
 end

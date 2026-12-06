@@ -1,0 +1,31 @@
+/* Ascent alpine theme skin for MixingBoard moderation surfaces.
+   Propshaft serves this alongside MixingBoard's inline :where(.mb-moderation) tokens. */
+
+.mb-moderation {
+  --mb-surface: var(--brand-snow, #ffffff);
+  --mb-surface-hover: var(--brand-contour, #e4e8e0);
+  --mb-input-bg: var(--brand-snow, #ffffff);
+  --mb-border: var(--brand-mist, #d6dbd2);
+  --mb-border-hover: var(--brand-basalt, #15201b);
+  --mb-text: var(--brand-basalt, #15201b);
+  --mb-muted: var(--brand-moss, #57645c);
+  --mb-accent: var(--brand-basalt, #15201b);
+  --mb-accent-text: var(--brand-snow, #ffffff);
+  --mb-badge-bg: var(--brand-contour, #e4e8e0);
+  --mb-badge-text: var(--brand-slate, #3a4740);
+  --mb-approve-bg: var(--brand-summit-wash, #eaf7c2);
+  --mb-approve-border: var(--brand-summit-deep, #4a6600);
+  --mb-approve-btn: var(--brand-summit-deep, #4a6600);
+  --mb-approve-btn-text: var(--brand-snow, #ffffff);
+  --mb-sticky-top: calc(var(--nav-clearance, 4.5rem) + 0.75rem);
+  --mb-font-display: var(--font-display, "Bricolage Grotesque"), system-ui, sans-serif;
+  --mb-font-mono: var(--font-metric, "Martian Mono"), ui-monospace, monospace;
+}
+
+.mb-moderation .mb-reason:focus,
+.mb-moderation .mb-input:focus,
+.mb-moderation .mb-bulk-reason:focus {
+  outline: 2px solid var(--brand-rope, #e05a12);
+  outline-offset: 1px;
+  border-color: var(--brand-rope, #e05a12);
+}

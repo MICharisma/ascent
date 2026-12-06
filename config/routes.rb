@@ -65,6 +65,7 @@ Rails.application.routes.draw do
   patch "moderation/reports/:subject_type/:id", to: "moderation_reports#update", as: :moderation_report_resolution
   get "moderation/escalations", to: "moderation_escalations#index", as: :moderation_escalations
   patch "moderation/escalations/:id", to: "moderation_escalations#update", as: :moderation_escalation
+  post "moderation/bulk", to: "moderation_queue#bulk", as: :moderation_bulk
   get "moderation/:subject_type/:id", to: "moderation_queue#show", as: :moderation_item
   patch "moderation/:subject_type/:id", to: "moderation_queue#update", as: :moderation_review
   post "moderation/:subject_type/:id/escalate", to: "moderation_queue#escalate", as: :moderation_escalate

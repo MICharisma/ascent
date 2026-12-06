@@ -15,7 +15,10 @@ MixingBoard.configure do |config|
   config.register_subject "ShoutOut",
     category: :short_post,
     content_fields: [ :message, :target_name ],
+    owner_column: :created_by_id,
+    queue_includes: [ :created_by, { target_links: :target } ],
     queue_scope: ->(scope) { scope.where.not(funding_status: "unfunded") },
+    queueable: true,
     reportable: true,
     appealable: true,
     promotable: true,
@@ -24,12 +27,15 @@ MixingBoard.configure do |config|
   config.register_subject "Channel",
     category: :identity_claim,
     status_column: :review_status,
+    queue_includes: [ :owner ],
+    queueable: true,
     reportable: false,
     appealable: false,
     promotable: false
 
   config.register_subject "PublicMountain",
     category: :list,
+    queueable: false,
     reportable: true,
     appealable: true,
     promotable: true,
@@ -37,6 +43,7 @@ MixingBoard.configure do |config|
 
   config.register_subject "Election",
     category: :other,
+    queueable: false,
     reportable: true,
     appealable: false,
     promotable: false,
@@ -44,12 +51,14 @@ MixingBoard.configure do |config|
 
   config.register_subject "VoterLink",
     category: :profile,
+    queueable: false,
     reportable: true,
     appealable: false,
     promotable: false
 
   config.register_subject "VoterStatement",
     category: :profile,
+    queueable: false,
     reportable: true,
     appealable: false,
     promotable: false
@@ -58,6 +67,9 @@ MixingBoard.configure do |config|
     category: :list,
     status_column: :privacy,
     pending_values: %w[unreviewed unreviewed_secret],
+    owner_column: :owner_id,
+    queue_includes: [ :owner ],
+    queueable: true,
     reportable: true,
     appealable: false,
     promotable: false
@@ -66,6 +78,8 @@ MixingBoard.configure do |config|
     category: :list,
     status_column: :privacy,
     pending_values: %w[unreviewed unreviewed_secret],
+    queue_includes: [ { list: :owner } ],
+    queueable: true,
     reportable: true,
     appealable: false,
     promotable: false
