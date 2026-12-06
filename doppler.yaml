@@ -1,0 +1,3 @@
+setup:
+  project: ascent
+  config: dev
