@@ -24,6 +24,15 @@ RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y curl fonts-dejavu-core libgeos-c1t64 libjemalloc2 libvips postgresql-client && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
+# Install Doppler CLI for runtime secret injection (active when DOPPLER_TOKEN is set)
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y apt-transport-https ca-certificates gnupg && \
+    curl -sLf --retry 3 --tlsv1.2 --proto "=https" 'https://packages.doppler.com/public/cli/gpg.DE2A7741A397C129.key' | gpg --batch --dearmor -o /usr/share/keyrings/doppler-archive-keyring.gpg && \
+    echo "deb [signed-by=/usr/share/keyrings/doppler-archive-keyring.gpg] https://packages.doppler.com/public/cli/deb/debian any-version main" > /etc/apt/sources.list.d/doppler-cli.list && \
+    apt-get update -qq && \
+    apt-get install --no-install-recommends -y doppler && \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
 # Set production environment
 ENV RAILS_ENV="production" \
     BUNDLE_DEPLOYMENT="1" \

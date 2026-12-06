@@ -6,6 +6,23 @@ if [ -z "${LD_PRELOAD+x}" ]; then
     export LD_PRELOAD
 fi
 
+# Wrap execution with Doppler runtime secret injection when DOPPLER_TOKEN is set.
+# Railway infra/reference vars stay preserved; fallback writes an encrypted snapshot
+# to /rails/storage when writable so restarts survive a Doppler API blip.
+if [ -n "${DOPPLER_TOKEN:-}" ] && [ -z "${DOPPLER_CONFIG:-}" ] && command -v doppler >/dev/null 2>&1; then
+  FALLBACK_ARGS=(--no-fallback)
+  if [ -d /rails/storage ] && [ -w /rails/storage ]; then
+    FALLBACK_ARGS=(--fallback=/rails/storage/.doppler-fallback.json --no-exit-on-write-failure)
+  fi
+  echo "[entrypoint] doppler run active" >&2
+  exec doppler run \
+    --no-check-version \
+    --no-liveness-ping \
+    --preserve-env="PORT,HTTP_PORT,RAILS_ENV,DATABASE_URL,CACHE_DATABASE_URL,QUEUE_DATABASE_URL,CABLE_DATABASE_URL,RAILWAY_RUN_UID,SOLID_QUEUE_IN_PUMA,SKIP_SEEDS,RAILS_SERVE_STATIC_FILES,RAILS_LOG_LEVEL,ACTIVE_JOB_QUEUE_ADAPTER,AWS_EC2_METADATA_DISABLED" \
+    "${FALLBACK_ARGS[@]}" \
+    -- "$0" "$@"
+fi
+
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   ./bin/rails db:prepare
