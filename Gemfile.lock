@@ -45,8 +45,8 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/shout_outs.git
-  revision: c952e887534c02b6aacb7705575007b1abf32c24
-  ref: c952e887534c02b6aacb7705575007b1abf32c24
+  revision: f5722331283f954603ad696a32c6f19652162859
+  ref: f5722331283f954603ad696a32c6f19652162859
   specs:
     shout_outs (0.1.0)
       pagy (>= 43, < 44)

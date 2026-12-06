@@ -137,12 +137,6 @@
   @apply font-mono;
 }
 
-/* Shout-out author names: the shout_outs gem wraps messages and targets but not the byline, so a
-   long unbroken display name would push the feed sideways on a phone. */
-.shout-out-byline {
-  overflow-wrap: anywhere;
-}
-
 /* Slate names and notes from the tier_lists gem can be one unbroken token. */
 .tier-list-card-title,
 .tier-list-card-desc,
