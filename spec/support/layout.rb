@@ -28,6 +28,19 @@ end
 
 require "capybara/rspec"
 
+# Capybara 3.40 resets a Chrome session by clearing storage for the origin "*", which Chrome 158
+# rejects as an invalid URL. Clear the cookies and the app server's own origin instead.
+module ChromeStorageReset
+  def execute_cdp(command, **params)
+    return super unless command == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+    super("Network.clearBrowserCookies")
+    server = Capybara.current_session.server
+    super(command, **params, origin: server.base_url) if server
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend ChromeStorageReset
+
 Capybara.server = :puma, { Silent: true }
 
 RSpec.configure do |config|
