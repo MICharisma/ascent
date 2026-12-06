@@ -9,19 +9,7 @@
 
 seed "base"
 
-HOME_ELECTION = "Camillus General Election 2026" unless defined?(HOME_ELECTION)
-
 residents = [ voters.resident1, voters.resident2, voters.resident3 ]
-
-# The reference seeds supply Camillus; a test database without them gets a small stand-in town.
-home_election = Election.find_by(name: HOME_ELECTION) || begin
-  election = FactoryBot.create(:election, election_date: Date.new(2026, 11, 3), status: "upcoming")
-  3.times do
-    race = FactoryBot.create(:race, :active, election: election)
-    3.times { FactoryBot.create(:candidacy, race: race) }
-  end
-  election
-end
 
 section :residences do
   residents.each do |voter|
@@ -53,7 +41,6 @@ section :profiles do
   end
 end
 
-real_candidates = home_election.candidacies.includes(:citizen).map(&:citizen).reject(&:fictional?).uniq
 issues = Issue.order(:title).first(3).presence || Array.new(3) { FactoryBot.create(:issue) }
 
 section :shout_outs do
@@ -92,6 +79,6 @@ section :existing_scenarios do
   %i[mountain_scenario crowded_primary_mountain knife_edge_mountain enthusiastic_mountain selective_mountain polarized_mountain]
     .each { FactoryBot.create(it) }
 
-  # Channels the scenarios add arrive pending review; the steward clears them.
+  # The Civic Forum profiles add channels pending review; the steward clears them.
   Channel.where(review_status: "pending").find_each { approve it }
 end

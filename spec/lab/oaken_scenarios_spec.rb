@@ -30,6 +30,57 @@ RSpec.describe "Lab scenarios", :oaken do
     end
   end
 
+  describe "cases/adversarial", type: :request do
+    before { load_oaken_scenario "cases/adversarial", seed: 88_002 }
+
+    let(:steward) { Voter.find_by!(email: "lab.steward@example.test") }
+    let(:resident) { Voter.find_by!(email: "lab.voter1@example.test") }
+    let(:hostile_messages) { Ascent::Lab::Corpus::HOSTILE_SHOUT_OUTS.values }
+
+    it "fills the moderation queue with hostile work, some of it overdue" do
+      queue = MixingBoard::Queue.call(actor: steward)
+      expect(queue.grep(ShoutOut).size).to be >= 6
+      expect(queue.grep(Channel).size).to eq(2)
+      expect(queue.grep(TierLists::List).size).to eq(2)
+      expect(ShoutOut.where(moderation_status: "pending").where(created_at: ...48.hours.ago)).to exist
+    end
+
+    it "leaves open reports and an escalation for the admins" do
+      expect(MixingBoard::Report.open.count).to eq(4)
+      expect(MixingBoard::Escalation.open.count).to eq(1)
+    end
+
+    it "keeps pending posts off the public feed" do
+      get feed_path
+      expect(response.parsed_body.text).not_to include(*hostile_messages.map { it.first(30) })
+    end
+
+    it "shows hostile statements, links and queued posts as text, not markup" do
+      influencer = Voter.find_by!(username: "camillus_insider")
+      get influencer_path(influencer.invite_token)
+      expect(response.body).not_to include("<img src=x")
+      expect(response.parsed_body.text).to include("<img src=x onerror")
+
+      sign_in steward
+      get moderation_queue_path
+      expect(response.body).not_to include("<script>fetch(")
+    end
+
+    it "hides a hidden profile and a secret slate from other voters" do
+      sign_in resident
+      expect(Voter.visible_to(resident)).not_to include(Voter.find_by!(username: "msz_private"))
+
+      get tier_lists.lists_path
+      expect(response.parsed_body.text).not_to include("Secret opposition file")
+    end
+
+    it "keeps direction controls and word splitters out of what voters wrote" do
+      hidden = /[\u200B\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/
+      written = ShoutOut.pluck(:message) + Voter.pluck(:display_name).compact + VoterStatement.pluck(:body)
+      expect(written.grep(hidden)).to be_empty
+    end
+  end
+
   describe Ascent::Lab::Corpus do
     it "gives the same cast and copy for a seed and a different cast for another seed" do
       expect(described_class.new(seed: 101).person(0)).to eq(described_class.new(seed: 101).person(0))

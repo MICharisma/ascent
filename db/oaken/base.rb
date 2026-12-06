@@ -8,11 +8,30 @@ require Rails.root.join("lib/ascent/lab/corpus")
 
 LAB_PASSWORD = "LabPassword!2026" unless defined?(LAB_PASSWORD)
 
+@lab_home_election = nil
 @lab_corpus = Ascent::Lab::Corpus.new(seed: ENV.fetch("SCENARIO_SEED", Ascent::Lab::Corpus::DEFAULT_SEED))
 Faker::Config.random = Random.new(@lab_corpus.seed)
 FactoryBot.find_definitions unless FactoryBot.factories.registered?(:voter)
 
 def corpus = @lab_corpus
+
+# Where the lab residents live. The reference seeds supply Camillus, NY; a test database without
+# them gets a small stand-in town.
+def home_election
+  @lab_home_election ||= Election.find_by(name: "Camillus General Election 2026") || begin
+    election = FactoryBot.create(:election, election_date: Date.new(2026, 11, 3), status: "upcoming")
+    3.times do
+      race = FactoryBot.create(:race, :active, election: election)
+      3.times { FactoryBot.create(:candidacy, race: race) }
+    end
+    election
+  end
+end
+
+# Real (not fictional) people running in the home election, who can receive shout-outs.
+def real_candidates
+  home_election.candidacies.includes(:citizen).map(&:citizen).reject(&:fictional?).uniq
+end
 
 def lab_voter(label, email:, first_name:, last_name:, **attributes)
   voters.create label, unique_by: :email, email: email, first_name: first_name, last_name: last_name,
@@ -48,6 +67,12 @@ section :staff do
     username: "lab_steward", display_name: "Renata (moderator)", role: "moderator"
   lab_voter :admin, email: "lab.admin@example.test", first_name: "Gordon", last_name: "Whitlock",
     username: "lab_admin", role: "admin"
+end
+
+section :seeded_channels do
+  # The reference seeds import candidates' social channels as pending, and they would bury each
+  # case's own work in the queue. The steward approves them first.
+  Channel.where(review_status: "pending").find_each { approve it }
 end
 
 section :residents do
