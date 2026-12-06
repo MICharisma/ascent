@@ -43,6 +43,15 @@ RSpec.describe "TierLists integration in Ascent", type: :request do
     expect(list.reload.privacy).to eq("published")
   end
 
+  it "creates a Slate whose name has underscores" do
+    sign_in voter
+    post tier_lists.lists_path, params: { list: { name: "Camillus_School_Board picks", privacy: "unreviewed" } }
+
+    list = TierLists::List.find_by!(name: "Camillus_School_Board picks")
+    expect(list.slug).to eq("camillus-school-board-picks")
+    expect(response).to redirect_to(tier_lists.list_path(list))
+  end
+
   it "registers all 8 targeted civic content sources" do
     citizen = create(:citizen, first_name: "Maya", last_name: "Lin", fictional: false)
     race = create(:race)

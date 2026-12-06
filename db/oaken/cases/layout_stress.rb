@@ -38,8 +38,7 @@ section :slates do
   everyone += Array.new([ 26 - everyone.size, 0 ].max) { FactoryBot.create(:citizen, fictional: false) }
 
   [ [ "Q", "", [] ],
-    # tier_lists can't slug a name with underscores yet, so this one runs the words together.
-    [ layout::UNBROKEN.delete("_"), layout::UNBROKEN, everyone.first(1) ],
+    [ layout::UNBROKEN, layout::UNBROKEN, everyone.first(1) ],
     [ "Every real candidate on the Camillus ballot, ranked", layout::LONG_PARAGRAPH, everyone.first(30) ] ]
     .each_with_index do |(name, description, citizens), index|
       slate = TierLists::List.create!(name: name, description: description, owner: people[index], privacy: :unreviewed)
