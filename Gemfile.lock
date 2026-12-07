@@ -9,8 +9,8 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/loud_speaking_module.git
-  revision: f2c479bc6209fc33de7e2b93ccb30b3301e7d25c
-  ref: f2c479bc6209fc33de7e2b93ccb30b3301e7d25c
+  revision: ce437602f97a3434f3959313449f2257de13eef0
+  ref: ce437602f97a3434f3959313449f2257de13eef0
   specs:
     loud_speaking_module (0.1.0)
       activesupport (>= 8.1)
@@ -25,22 +25,22 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/rizz-integration.git
-  revision: 3c593178668b18df6e700e5a181f5b52197ac27d
-  ref: 3c593178668b18df6e700e5a181f5b52197ac27d
-  glob: packages/shared-ratings/*.gemspec
-  specs:
-    shared-ratings (0.1.0)
-      loud_speaking_module
-      ruby_llm (~> 1.16.0)
-
-GIT
-  remote: https://github.com/MICharisma/rizz-integration.git
   revision: 72ce12caf426f699d2f995bb6781eb0fd3c98fcb
   ref: 72ce12caf426f699d2f995bb6781eb0fd3c98fcb
   glob: packages/rizz-auth/*.gemspec
   specs:
     rizz-auth (0.1.0)
       jwt (>= 2.9, < 4)
+
+GIT
+  remote: https://github.com/MICharisma/rizz-integration.git
+  revision: e05d91e0f1274c6c69c524a16567c953abfb7e2c
+  ref: e05d91e0f1274c6c69c524a16567c953abfb7e2c
+  glob: packages/shared-ratings/*.gemspec
+  specs:
+    shared-ratings (0.1.0)
+      loud_speaking_module
+      ruby_llm (~> 1.16.0)
 
 GIT
   remote: https://github.com/MICharisma/rizz.git

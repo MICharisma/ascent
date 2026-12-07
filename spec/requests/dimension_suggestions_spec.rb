@@ -77,6 +77,18 @@ RSpec.describe "Dimension suggestions", type: :request do
     LoudSpeakingModule.reset_configuration!
   end
 
+  it "meters each provider use for the voter" do
+    metered = []
+    LoudSpeakingModule.configure { |config| config.meter = ->(usage) { metered << usage } }
+    provide %w[ascent.policy.fairness]
+
+    suggest(policy_dimension_rating_suggestions_path(policy))
+
+    expect(metered.sole.to_h.values_at(:actor, :feature, :error)).to eq([ voter, :rating_suggestions, nil ])
+  ensure
+    LoudSpeakingModule.reset_configuration!
+  end
+
   it "rechecks qualities the voter rated while the provider was answering" do
     Rails.configuration.x.shared_ratings.suggestion_provider = lambda do |**|
       create(:dimension_rating, :well_known_candidate, voter: voter, rated: citizen)

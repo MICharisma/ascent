@@ -11,7 +11,7 @@ gem "activerecord-postgis-adapter", "~> 11.1"
 if ENV["SHARED_RATINGS_PATH"]
   gem "shared-ratings", path: ENV.fetch("SHARED_RATINGS_PATH"), require: [ "shared-ratings", "shared_ratings/engine" ]
 else
-  gem "shared-ratings", git: "https://github.com/MICharisma/rizz-integration.git", ref: "3c593178668b18df6e700e5a181f5b52197ac27d", glob: "packages/shared-ratings/*.gemspec", require: [ "shared-ratings", "shared_ratings/engine" ]
+  gem "shared-ratings", git: "https://github.com/MICharisma/rizz-integration.git", ref: "e05d91e0f1274c6c69c524a16567c953abfb7e2c", glob: "packages/shared-ratings/*.gemspec", require: [ "shared-ratings", "shared_ratings/engine" ]
 end
 if ENV["RIZZ_AUTH_PATH"] && !ENV["RIZZ_AUTH_PATH"].empty?
   gem "rizz-auth", path: ENV.fetch("RIZZ_AUTH_PATH")
@@ -44,7 +44,7 @@ end
 if ENV["LOUD_SPEAKING_MODULE_PATH"] && !ENV["LOUD_SPEAKING_MODULE_PATH"].empty?
   gem "loud_speaking_module", path: ENV.fetch("LOUD_SPEAKING_MODULE_PATH")
 else
-  gem "loud_speaking_module", git: "https://github.com/MICharisma/loud_speaking_module.git", ref: "f2c479bc6209fc33de7e2b93ccb30b3301e7d25c"
+  gem "loud_speaking_module", git: "https://github.com/MICharisma/loud_speaking_module.git", ref: "ce437602f97a3434f3959313449f2257de13eef0"
 end
 
 if ENV["TIER_LISTS_PATH"] && !ENV["TIER_LISTS_PATH"].empty?
