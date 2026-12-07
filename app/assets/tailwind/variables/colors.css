@@ -183,4 +183,9 @@ html:root {
   --tier-ink-muted-light: var(--brand-slate);
   --tier-ink-dim-light: var(--brand-moss);
   --tier-accent-light: var(--brand-summit-deep);
+  --tier-primary: var(--brand-basalt);
+  --tier-primary-hover: var(--brand-slate);
+  --tier-on-primary: var(--brand-snow);
+  --tier-badge: var(--brand-summit);
+  --tier-on-badge: var(--brand-basalt);
 }
