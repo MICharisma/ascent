@@ -43,6 +43,16 @@ RSpec.describe "TierLists integration in Ascent", type: :request do
     expect(list.reload.privacy).to eq("published")
   end
 
+  it "links Ascent's navigation from a slate to Ascent's own pages" do
+    slate = TierLists::List.create!(name: "Housing picks", owner: voter, privacy: :published)
+
+    get tier_lists.list_path(slate)
+
+    nav_hrefs = response.parsed_body.css("a.nav-link").map { it["href"] }
+    expect(nav_hrefs).to include("/approaches", "/feed")
+    expect(nav_hrefs.grep(%r{\A/slates/})).to be_empty
+  end
+
   it "creates a Slate whose name has underscores" do
     sign_in voter
     post tier_lists.lists_path, params: { list: { name: "Camillus_School_Board picks", privacy: "unreviewed" } }

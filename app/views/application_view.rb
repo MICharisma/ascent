@@ -29,9 +29,11 @@ class Views::ApplicationView < Phlex::HTML
     auto_include_namespace_module subclass
   end
 
+  # A page a mounted engine serves, such as a slate or the Saved page, keeps its mount point as the
+  # script name; Ascent's own links drop it, so the nav's Approaches is /approaches, not /slates/approaches.
   def url_options(...)
     options = super
-    view_context.controller.is_a?(Engagements::ApplicationController) ? options.merge(script_name: "") : options
+    view_context.controller._routes.equal?(Rails.application.routes) ? options : options.merge(script_name: "")
   end
 
   private
