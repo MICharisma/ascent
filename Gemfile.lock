@@ -9,8 +9,8 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/loud_speaking_module.git
-  revision: ce437602f97a3434f3959313449f2257de13eef0
-  ref: ce437602f97a3434f3959313449f2257de13eef0
+  revision: b53799bf43d7795dd871ffdcfd311b60e6ea8320
+  ref: b53799bf43d7795dd871ffdcfd311b60e6ea8320
   specs:
     loud_speaking_module (0.1.0)
       activesupport (>= 8.1)
@@ -25,22 +25,22 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/rizz-integration.git
+  revision: 15da5663eae1644a807d2dda21f2aaed69e9db06
+  ref: 15da5663eae1644a807d2dda21f2aaed69e9db06
+  glob: packages/shared-ratings/*.gemspec
+  specs:
+    shared-ratings (0.1.0)
+      loud_speaking_module
+      ruby_llm (~> 2.2)
+
+GIT
+  remote: https://github.com/MICharisma/rizz-integration.git
   revision: 72ce12caf426f699d2f995bb6781eb0fd3c98fcb
   ref: 72ce12caf426f699d2f995bb6781eb0fd3c98fcb
   glob: packages/rizz-auth/*.gemspec
   specs:
     rizz-auth (0.1.0)
       jwt (>= 2.9, < 4)
-
-GIT
-  remote: https://github.com/MICharisma/rizz-integration.git
-  revision: e05d91e0f1274c6c69c524a16567c953abfb7e2c
-  ref: e05d91e0f1274c6c69c524a16567c953abfb7e2c
-  glob: packages/shared-ratings/*.gemspec
-  specs:
-    shared-ratings (0.1.0)
-      loud_speaking_module
-      ruby_llm (~> 1.16.0)
 
 GIT
   remote: https://github.com/MICharisma/rizz.git
@@ -226,7 +226,6 @@ GEM
     erubi (1.13.1)
     et-orbi (1.4.2)
       tzinfo
-    event_stream_parser (1.0.1)
     factory_bot (6.6.0)
       activesupport (>= 6.1.0)
     factory_bot_rails (6.5.1)
@@ -550,22 +549,23 @@ GEM
     ruby-vips (2.3.0)
       ffi (~> 1.12)
       logger
-    ruby_llm (1.16.0)
+    ruby_llm (2.2.3)
       base64
-      event_stream_parser (~> 1)
-      faraday (>= 1.10.0)
+      faraday (>= 1.10.0, != 2.0.0)
       faraday-multipart (>= 1)
       faraday-net_http (>= 1)
       faraday-retry (>= 1)
-      marcel (~> 1)
-      ruby_llm-schema (~> 0)
+      json (< 4)
+      logger
+      marcel (>= 1.0, < 3)
+      schematist (~> 1.1)
       zeitwerk (~> 2)
-    ruby_llm-schema (0.4.0)
     rubyzip (3.7.0)
     safely_block (1.0.0)
     scenic (1.9.0)
       activerecord (>= 4.0.0)
       railties (>= 4.0.0)
+    schematist (1.1.0)
     securerandom (0.4.1)
     selenium-webdriver (4.52.0)
       base64 (~> 0.2)
