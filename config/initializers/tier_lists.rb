@@ -7,6 +7,15 @@ TierLists.configure do |config|
   config.authenticate_owner = ->(controller) { controller.authenticate_voter! }
   config.moderator_resolver = ->(controller) { MixingBoard.configuration.authorize_adapter&.can_moderate?(controller.current_voter, nil) }
   config.default_owner = -> { Voter.first }
+  # A slate's owner gets one-click tibs for the newest things they've saved, favorited or followed.
+  config.shelf_label = "From your saved items"
+  config.shelf_resolver = ->(voter) {
+    sections = Views::Engagements::IndexView::SECTIONS
+    Engagements::Engagement.where(actor: voter, kind: %w[bookmark favorite follow], engageable_type: TierLists.content_sources.keys)
+      .recent_first.limit(60).includes(:engageable)
+      .group_by(&:kind).sort_by { |kind, _| sections.keys.index(kind) }
+      .to_h { |kind, engagements| [ sections.fetch(kind), engagements.map(&:engageable) ] }
+  }
   config.default_item_classes = %w[
     Citizen Race Issue Stance Approach Topic Organization Party
     Candidacy Policy Communication PublicMountain Voter Municipality TierLists::List ShoutOut Election Channel State

@@ -157,4 +157,59 @@ RSpec.describe "TierLists integration in Ascent", type: :request do
       expect(page.at_css("#listed_item_#{item.id} a.tier-entity-link")["href"]).to eq("/influencers/#{influencer.invite_token}")
     end
   end
+
+  describe "the shelf of what a slate's owner has saved, favorited or followed" do
+    let(:owner) { create(:voter) }
+    let(:slate) { TierLists::List.create!(name: "Housing picks", owner: owner, privacy: :published) }
+    let(:state) { create(:state, name: "New York", code: "NY") }
+    let(:policy) { create(:policy, title: "Inclusionary Zoning Ordinance") }
+    let(:office) { create(:office) }
+
+    before do
+      create(:engagement, actor: owner, engageable: policy, kind: :bookmark)
+      create(:engagement, actor: owner, engageable: state, kind: :follow)
+      create(:engagement, actor: owner, engageable: office, kind: :follow)
+    end
+
+    def tib_labels
+      response.parsed_body.css(".tier-shelf .tier-tib").map { it["aria-label"] }
+    end
+
+    it "offers the owner a tib for each record a slate can list, with a filter per kind" do
+      sign_in owner
+      get tier_lists.list_path(slate)
+
+      expect(tib_labels).to contain_exactly("Add Inclusionary Zoning Ordinance", "Add New York")
+      expect(response.parsed_body.css(".tier-shelf-filter").map(&:text)).to eq(%w[All Saved Following])
+    end
+
+    it "marks a record already on the slate as added" do
+      slate.listed_items.create!(content: state, designation: "New York", privacy: :published)
+      sign_in owner
+      get tier_lists.list_path(slate)
+
+      added = response.parsed_body.at_css(".tier-tib.is-added")
+      expect(added["aria-label"]).to eq("New York, already in this slate")
+      expect(added["disabled"]).to be_present
+    end
+
+    it "shows no shelf to anyone else" do
+      visitor = create(:voter)
+      create(:engagement, actor: visitor, engageable: policy, kind: :bookmark)
+      sign_in visitor
+      get tier_lists.list_path(slate)
+
+      expect(response.parsed_body.at_css(".tier-shelf")).to be_nil
+    end
+
+    it "adds a video by click so it plays in the slate" do
+      video = create(:communication, title: "Debate closing statement", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ")
+      sign_in owner
+
+      post tier_lists.items_builder_path, params: { list_id: slate.id, content_type: "Communication", content_id: video.id }, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(slate.listed_items.find_by!(content: video).embed_url).to eq(video.embed_url)
+    end
+  end
 end

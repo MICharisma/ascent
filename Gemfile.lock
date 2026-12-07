@@ -55,8 +55,8 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/tier_lists.git
-  revision: eb2f1d70ad6a159ee2b24f127fe9ffea5a9fd9c9
-  ref: eb2f1d70ad6a159ee2b24f127fe9ffea5a9fd9c9
+  revision: a9b55977828d6a3227ae305c5d6b6aa21db80b59
+  ref: a9b55977828d6a3227ae305c5d6b6aa21db80b59
   specs:
     tier_lists (0.1.0)
       rails (>= 8.1)

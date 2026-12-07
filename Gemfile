@@ -44,7 +44,7 @@ end
 if ENV["TIER_LISTS_PATH"] && !ENV["TIER_LISTS_PATH"].empty?
   gem "tier_lists", path: ENV.fetch("TIER_LISTS_PATH")
 else
-  gem "tier_lists", git: "https://github.com/MICharisma/tier_lists.git", ref: "eb2f1d70ad6a159ee2b24f127fe9ffea5a9fd9c9"
+  gem "tier_lists", git: "https://github.com/MICharisma/tier_lists.git", ref: "a9b55977828d6a3227ae305c5d6b6aa21db80b59"
 end
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
