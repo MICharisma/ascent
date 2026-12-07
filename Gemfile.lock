@@ -8,6 +8,14 @@ GIT
       turbo-rails
 
 GIT
+  remote: https://github.com/MICharisma/loud_speaking_module.git
+  revision: f2c479bc6209fc33de7e2b93ccb30b3301e7d25c
+  ref: f2c479bc6209fc33de7e2b93ccb30b3301e7d25c
+  specs:
+    loud_speaking_module (0.1.0)
+      activesupport (>= 8.1)
+
+GIT
   remote: https://github.com/MICharisma/mixing_board.git
   revision: 20e3e9d82e37ba2698a6f22ca66cefb8394c1878
   ref: 20e3e9d82e37ba2698a6f22ca66cefb8394c1878
@@ -55,10 +63,11 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/tier_lists.git
-  revision: bd2ade3789b85d0de5601ef905d6a2971b68bda6
-  ref: bd2ade3789b85d0de5601ef905d6a2971b68bda6
+  revision: ed95c9ae6e6cf851b1b640b2714516c96ed4f0ae
+  ref: ed95c9ae6e6cf851b1b640b2714516c96ed4f0ae
   specs:
     tier_lists (0.1.0)
+      loud_speaking_module
       rails (>= 8.1)
 
 GIT
@@ -676,6 +685,7 @@ DEPENDENCIES
   jbuilder
   kamal
   literal
+  loud_speaking_module!
   mixing_board!
   oaken (~> 1.0)
   omniauth-google-oauth2 (~> 1.2)

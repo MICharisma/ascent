@@ -291,6 +291,20 @@ RSpec.describe "TierLists integration in Ascent", type: :request do
         post tier_lists.lists_builder_path, params: { name: "" }, as: :json
         expect(TierLists::List.owned_by(voter).pluck(:name)).to include("#{voter.first_name}'s picks")
       end
+
+      it "keeps renaming to itself for a voter who turned AI off" do
+        LoudSpeakingModule.configure { it.preference = ->(actor:, **) { actor == voter ? :off : nil } }
+        sign_in voter
+
+        get tier_lists.builder_path, as: :json
+        expect(response.parsed_body).to include("can_rename" => false, "name_suggestion" => "#{voter.first_name}'s picks")
+
+        post tier_lists.rename_builder_path, params: { list_id: slate.id }, as: :json
+        expect(response).to have_http_status(:not_found)
+        expect(slate.reload.name).to eq("Housing picks")
+      ensure
+        LoudSpeakingModule.reset_configuration!
+      end
     end
 
     it "offers no renaming when Ascent names nothing" do
