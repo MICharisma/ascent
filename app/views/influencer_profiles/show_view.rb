@@ -20,6 +20,7 @@ class Views::InfluencerProfiles::ShowView < Views::ApplicationView
         item = @invalid_item if @invalid_item&.class == model && @invalid_item.id == item.id
         article(class: "influencer-content-item", id: dom_id(item)) do
           span(class: "row-badge") { "Inactive" } unless item.active?
+          span(class: "row-badge") { "Hidden by moderators" } if item.hidden_by_moderators?
           VoterContentForm(item: item)
           div(class: "place-actions") do
             button_to "Move up", polymorphic_path([ :move, item ]), method: :patch, params: { direction: "up" },

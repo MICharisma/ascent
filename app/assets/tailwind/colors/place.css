@@ -102,3 +102,8 @@
 .place-race-link {
   color: var(--brand-basalt);
 }
+
+.mb-report-toggle,
+.mb-report--sent {
+  color: var(--brand-moss);
+}

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -1221,6 +1221,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_000001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "voter_id", null: false
+    t.string "moderation_status", default: "approved", null: false
+    t.integer "moderation_revision", default: 1, null: false
     t.index ["voter_id", "position", "id"], name: "index_voter_links_on_voter_id_and_position_and_id"
   end
 
@@ -1289,6 +1291,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_000001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "voter_id", null: false
+    t.string "moderation_status", default: "approved", null: false
+    t.integer "moderation_revision", default: 1, null: false
     t.index ["voter_id", "position", "id"], name: "index_voter_statements_on_voter_id_and_position_and_id"
   end
 

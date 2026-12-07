@@ -168,3 +168,17 @@
 .place-town-finder-input {
   @apply flex-1 min-w-0;
 }
+
+/* An influencer's link or statement keeps its list number, with the reader's Report disclosure under it. */
+.influencer-content-entry .mb-report {
+  @apply block;
+}
+
+.mb-report-form,
+.mb-report-field {
+  @apply flex flex-col;
+}
+
+.mb-report-submit {
+  @apply self-start;
+}

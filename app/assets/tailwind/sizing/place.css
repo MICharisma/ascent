@@ -184,3 +184,15 @@
 .influencer-content-list {
   @apply list-decimal pl-5 mt-4 space-y-4;
 }
+
+.influencer-content-entry .mb-report {
+  @apply mt-1;
+}
+
+.mb-report-form {
+  @apply gap-3 mt-2 w-full max-w-md;
+}
+
+.mb-report-field {
+  @apply gap-1;
+}

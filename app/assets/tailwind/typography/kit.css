@@ -42,3 +42,13 @@
 .stat-tile-value {
   font-variant-numeric: tabular-nums;
 }
+
+.report-content,
+.report-fields dd {
+  @apply whitespace-pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.report-fields dt {
+  @apply font-semibold;
+}

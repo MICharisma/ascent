@@ -9,6 +9,17 @@ RSpec.describe "Ordered voter content", type: :model do
         model == VoterLink ? { label: "Community #{index}", url: "https://example.com/community/#{index}" } : { body: "Community priority #{index}" }
       end
 
+      it "advances the moderation revision when the text changes but not when the item moves" do
+        first = model.create!(voter: voter, **content_attributes(model, 1))
+        model.create!(voter: voter, **content_attributes(model, 2))
+
+        first.move!("down")
+        expect(first.reload.moderation_revision).to eq(1)
+
+        first.update!(content_attributes(model, 3))
+        expect(first.reload.moderation_revision).to eq(2)
+      end
+
       it "appends new items and keeps each voter's order separate" do
         first = model.create!(voter: voter, **content_attributes(model, 1))
         second = model.create!(voter: voter, **content_attributes(model, 2))

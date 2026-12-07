@@ -36,3 +36,11 @@
   outline: 3px solid var(--brand-rope);
   outline-offset: 2px;
 }
+
+.mb-report-toggle {
+  @apply cursor-pointer;
+}
+
+.mb-report-toggle:hover {
+  @apply underline;
+}

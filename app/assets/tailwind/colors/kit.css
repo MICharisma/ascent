@@ -80,3 +80,7 @@
   color: var(--brand-gravel);
   border-color: var(--brand-contour);
 }
+
+.report-content {
+  border-color: var(--brand-mist);
+}

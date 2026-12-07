@@ -136,3 +136,12 @@
     @apply justify-between;
   }
 }
+
+/* Reported content: what was reported, quoted, with any other fields beneath. */
+.report-row .row-badge {
+  @apply self-start;
+}
+
+.report-fields {
+  @apply grid grid-cols-[auto_1fr];
+}

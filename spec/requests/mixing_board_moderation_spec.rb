@@ -71,7 +71,7 @@ RSpec.describe "MixingBoard moderation integration", type: :request do
     sign_in moderator
     get moderation_reports_path
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("1 open report(s)")
+    expect(response.body).to include("1 open report (")
 
     patch moderation_report_resolution_path(subject_type: "ShoutOut", id: shout_out.id),
       params: {

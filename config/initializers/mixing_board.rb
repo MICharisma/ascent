@@ -8,6 +8,7 @@ end
 
 MixingBoard.configure do |config|
   config.default_attribution = "Ascent Moderation"
+  config.report_reasons = %w[Harassment Spam Misinformation Impersonation Off-topic Other]
   config.event_handler = ->(event, actor, **properties) {
     Ahoy::Event.track(event, user: actor, **properties) if defined?(Ahoy::Event) && Ahoy::Event.respond_to?(:track)
   }
@@ -51,6 +52,7 @@ MixingBoard.configure do |config|
 
   config.register_subject "VoterLink",
     category: :profile,
+    content_fields: [ :label, :url ],
     queueable: false,
     reportable: true,
     appealable: false,
@@ -58,6 +60,7 @@ MixingBoard.configure do |config|
 
   config.register_subject "VoterStatement",
     category: :profile,
+    content_fields: [ :body ],
     queueable: false,
     reportable: true,
     appealable: false,

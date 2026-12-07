@@ -76,3 +76,8 @@
 .place-race-link {
   @apply no-underline;
 }
+
+.mb-report-toggle,
+.mb-report--sent {
+  @apply text-sm;
+}

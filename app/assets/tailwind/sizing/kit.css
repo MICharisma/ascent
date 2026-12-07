@@ -132,3 +132,11 @@
 .index-results > :first-child {
   scroll-margin-top: calc(var(--nav-clearance, 0px) + 1rem);
 }
+
+.report-content {
+  @apply my-1 pl-3 border-l-2;
+}
+
+.report-fields {
+  @apply gap-x-3 gap-y-1;
+}

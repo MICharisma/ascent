@@ -202,4 +202,67 @@ RSpec.describe "Influencers", type: :request do
     expect(response.body).to include("No invites yet")
     expect(page.css("#invites-list .list-row")).to be_empty
   end
+
+  context "when readers report what an influencer wrote" do
+    let(:statement) { public_influencer.voter_statements.create!(body: "Endorsed by the Onondaga County Board of Elections.") }
+    let(:moderator) { create(:moderator_voter) }
+
+    def report_form_for(item)
+      page.css(".mb-report-form").find { it.at_css("input[name='subject_id']")["value"] == item.id }
+    end
+
+    def report(item, by:)
+      sign_in by
+      post moderation_reports_path, params: { subject_type: item.class.name, subject_id: item.id, reason: "Misinformation" }
+    end
+
+    it "offers each signed-in reader a report form for every statement and link" do
+      link = public_influencer.voter_links.create!(label: "Check your registration", url: "https://example.com/register")
+      statement
+      sign_in invitee
+      get public_path
+
+      expect(report_form_for(statement)["action"]).to eq(moderation_reports_path)
+      expect(report_form_for(link).at_css("input[name='subject_type']")["value"]).to eq("VoterLink")
+      expect(report_form_for(statement).css("select[name='reason'] option").map(&:text)).to include("Misinformation", "Impersonation")
+    end
+
+    it "shows Reported instead of the form once the reader has reported it" do
+      report statement, by: invitee
+      get public_path
+
+      expect(report_form_for(statement)).to be_nil
+      expect(page.at_css("#influencer-statements .mb-report--sent").text).to eq("Reported")
+    end
+
+    it "offers no report form to the influencer or to signed-out visitors" do
+      statement
+      get public_path
+      expect(page.css(".mb-report-form")).to be_empty
+
+      sign_in public_influencer
+      get public_path
+      expect(page.css(".mb-report-form")).to be_empty
+    end
+
+    it "shows moderators the reported text and keeps a hidden statement off the page after its author edits it" do
+      report statement, by: invitee
+      sign_in moderator
+      get moderation_reports_path
+      row = page.css(".report-row").find { it.text.include?("Profile statement") }
+      expect(row.at_css(".report-content").text).to eq(statement.body)
+
+      hide_form = row.css("form").find { it.at_css("input[name='report_action'][value='hide']") }
+      patch hide_form["action"], params: hide_form.css("input[type='hidden']").to_h { [ it["name"], it["value"] ] }
+      expect(statement.reload).to be_hidden_by_moderators
+
+      sign_in public_influencer
+      patch voter_statement_path(statement), params: { voter_statement: { body: "Endorsed by my neighbors.", active: "1" } }
+      get influencer_profile_path
+      expect(page.at_css("##{ActionView::RecordIdentifier.dom_id(statement)} .row-badge").text).to eq("Hidden by moderators")
+
+      get public_path
+      expect(page.at_css("#influencer-statements").text).to include("No statements yet.")
+    end
+  end
 end
