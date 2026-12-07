@@ -26,4 +26,24 @@ RSpec.describe "Issue library manifest" do
     expect(education.reload.entity_code).to eq("TOPIC-EDUCATION")
     expect(Topic.where(title: "Education").count).to eq(1)
   end
+
+  # A topic's name is unique, so a second code for it has to be declared as an alias.
+  it "refuses a second code for a topic name already in use" do
+    importer.call([ path ])
+    second = Rails.root.join("tmp", "issue_library_spec", "second_code.yml")
+    FileUtils.mkdir_p(second.dirname)
+    second.write(<<~YAML)
+      format: micharisma-seeds/v1
+      namespace: MIC
+      catalog: ASC
+      records:
+        - type: Topic
+          code: TOPIC-SCHOOLS
+          attributes: {title: Education}
+    YAML
+
+    expect { Seeds::LibraryImporter.new.call([ second.to_s ]) }
+      .to raise_error(Seeds::LibraryImporter::Error, /names the same Topic as TOPIC-EDUCATION; use that code or list TOPIC-SCHOOLS in its aliases/)
+    expect(Topic.where(title: "Education").count).to eq(1)
+  end
 end

@@ -1,5 +1,8 @@
 FactoryBot.define do
+  # A topic's title is unique, so building one with a title already in use returns that topic, as the
+  # seeders do: two issues built with the default topic share "Public Safety".
   factory :topic do
+    initialize_with { Topic.find_or_initialize_by(title: title) }
     title { "Public Safety" }
     description { "Community safety, crime prevention, and emergency response policies that protect residents and maintain public order in our neighborhoods." }
     trait :education do

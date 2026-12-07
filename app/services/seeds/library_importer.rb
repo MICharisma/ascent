@@ -527,7 +527,9 @@ module Seeds
       @unique_natural_keys ||= {}
       @unique_natural_keys.fetch(model) do
         columns = NATURAL_KEYS.fetch(model).map { |key| model.reflect_on_association(key.to_sym)&.foreign_key&.to_s || key }
-        @unique_natural_keys[model] = model.connection.indexes(model.table_name).any? { |index| index.unique && index.columns.sort == columns.sort }
+        # An expression index, such as a topic's lower(title), names no columns; its model's uniqueness validation stands for it.
+        @unique_natural_keys[model] = model.connection.indexes(model.table_name).any? { |index| index.unique && Array(index.columns).sort == columns.sort } ||
+          columns.one? && model.validators_on(columns.first).any?(ActiveRecord::Validations::UniquenessValidator)
       end
     end
 

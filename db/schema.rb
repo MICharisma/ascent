@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -1210,6 +1210,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
     t.string "entity_code"
     t.string "title"
     t.datetime "updated_at", null: false
+    t.index "lower((title)::text)", name: "index_topics_on_lower_title", unique: true
     t.index ["entity_code"], name: "index_topics_on_entity_code", unique: true
   end
 

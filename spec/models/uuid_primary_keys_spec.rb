@@ -6,9 +6,9 @@ require Rails.root.join("db/migrate/20261119120000_convert_primary_keys_and_refe
 RSpec.describe "UUIDv7 primary keys" do
   it "mints RFC 9562 UUIDv7s on ApplicationRecord models and honors client-supplied IDs" do
     first = create(:topic)
-    second = create(:topic)
+    second = create(:education_topic)
     preset_id = SecureRandom.uuid_v7
-    preset = create(:topic, id: preset_id)
+    preset = create(:healthcare_topic, id: preset_id)
 
     expect(first.id).to match(ApplicationRecord::UUID_FORMAT)
     expect(first.id[14]).to eq("7")
