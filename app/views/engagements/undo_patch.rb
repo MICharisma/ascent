@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Views::Engagements::UndoPatch < Views::ApplicationView
+  include Views::EngageableLinks
+
   prop :record, ActiveRecord::Base
   prop :kind, String
 
@@ -11,14 +13,14 @@ class Views::Engagements::UndoPatch < Views::ApplicationView
       span(class: "saved-type") { @record.model_name.human }
       p(class: "saved-undo-message") do
         plain "Removed "
-        link_to @record.name, @record, class: "link saved-undo-name"
+        link_to @record.engageable_label, engageable_path(@record), class: "link saved-undo-name"
         plain " from #{section_title}."
       end
       button_to Engagements::Engine.routes.url_helpers.engagements_path,
         params: { engageable_type: @record.class.polymorphic_name, engageable_id: @record.id, kind: @kind },
         class: "saved-undo-button",
         form_class: "saved-undo-form",
-        aria: { label: "Undo removing #{@record.name} from #{section_title}" } do
+        aria: { label: "Undo removing #{@record.engageable_label} from #{section_title}" } do
         icon(:undo_2)
         span { "Undo" }
       end

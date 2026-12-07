@@ -29,3 +29,8 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    models:
+      tier_lists/list:
+        one: Slate
+        other: Slates

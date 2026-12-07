@@ -1,4 +1,5 @@
 class Office < ApplicationRecord
+  include Engagements::Engageable
   belongs_to :position
   belongs_to :jurisdiction
   belongs_to :governing_body, optional: true

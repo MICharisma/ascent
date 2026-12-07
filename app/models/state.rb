@@ -1,4 +1,5 @@
 class State < ApplicationRecord
+  include Engagements::Engageable
   include JurisdictionOwner
   include AdoptsRizzCode
 

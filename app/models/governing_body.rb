@@ -1,4 +1,5 @@
 class GoverningBody < ApplicationRecord
+  include Engagements::Engageable
   include GovernmentBranch
 
   belongs_to :governance_type

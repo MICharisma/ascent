@@ -2,6 +2,7 @@
 # newspaper. A nonpartisan primary's nomination comes from a placeholder Organization standing for
 # that primary, such as California's top-two primary.
 class Organization < ApplicationRecord
+  include Engagements::Engageable
   KINDS = %w[union advocacy business media civic nonpartisan_primary other].freeze
 
   belongs_to :state, optional: true

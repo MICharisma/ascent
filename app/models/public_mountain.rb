@@ -1,4 +1,5 @@
 class PublicMountain < ApplicationRecord
+  include Engagements::Engageable
   belongs_to :voter
   belongs_to :race
 

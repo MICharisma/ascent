@@ -1,4 +1,5 @@
 class Policy < ApplicationRecord
+  include Engagements::Engageable
   include Titled
   include DimensionRated
 

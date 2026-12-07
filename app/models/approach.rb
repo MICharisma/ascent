@@ -1,4 +1,5 @@
 class Approach < ApplicationRecord
+  include Engagements::Engageable
   include Titled
   belongs_to :issue
   has_many :stances

@@ -4,6 +4,7 @@ class Views::PublicMountains::ShowView < Views::ApplicationView
   def view_template
     section(class: "public-mountain") do
       h1(class: "display-title") { @public_mountain.title }
+      ActionBar(record: @public_mountain)
       p { @public_mountain.description }
       img(src: public_mountain_path(@public_mountain, format: :png, v: @public_mountain.updated_at.to_f),
         alt: @public_mountain.description, width: 1200, height: 630, class: "public-mountain-preview")

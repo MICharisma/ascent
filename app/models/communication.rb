@@ -1,6 +1,7 @@
 # Something a campaign published or said: a video, post, ad, speech, debate clip, interview,
 # platform page, or mailer. Ascent keeps links, a short summary, and quotes, never the media itself.
 class Communication < ApplicationRecord
+  include Engagements::Engageable
   KINDS = %w[video post ad speech debate interview platform press_release mailer other].freeze
   AVAILABILITY = %w[available edited removed].freeze
   WEB_ADDRESS = %r{\Ahttps?://\S+\z}

@@ -28,7 +28,7 @@ end
 if ENV["ENGAGEMENTS_PATH"]
   gem "engagements", path: ENV.fetch("ENGAGEMENTS_PATH")
 else
-  gem "engagements", git: "https://github.com/MICharisma/engagements.git", ref: "ba0dd1a6476e16b4b20a923055ea998b2e1ab48a"
+  gem "engagements", git: "https://github.com/MICharisma/engagements.git", ref: "51e683a8174e665a65727c94ab2f05e0529e8285"
 end
 if ENV["SHOUT_OUTS_PATH"] && !ENV["SHOUT_OUTS_PATH"].empty?
   gem "shout_outs", path: ENV.fetch("SHOUT_OUTS_PATH")
@@ -44,7 +44,7 @@ end
 if ENV["TIER_LISTS_PATH"] && !ENV["TIER_LISTS_PATH"].empty?
   gem "tier_lists", path: ENV.fetch("TIER_LISTS_PATH")
 else
-  gem "tier_lists", git: "https://github.com/MICharisma/tier_lists.git", ref: "9c3b11965279c7174ea2e05d27132cbc569c9b74"
+  gem "tier_lists", git: "https://github.com/MICharisma/tier_lists.git", ref: "eb2f1d70ad6a159ee2b24f127fe9ffea5a9fd9c9"
 end
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"

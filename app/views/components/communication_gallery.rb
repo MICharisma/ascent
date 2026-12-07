@@ -14,6 +14,10 @@ class Views::Components::CommunicationGallery < Views::ApplicationView
 
   private
 
+  def engagements
+    @engagements ||= Engagements::Summary.new(@communications.to_a, current_voter)
+  end
+
   def communication_card(communication)
     article(class: "communication-card") do
       if communication.embed_url
@@ -38,6 +42,7 @@ class Views::Components::CommunicationGallery < Views::ApplicationView
         if communication.archived_url.present?
           a(href: communication.archived_url, class: "text-link", target: "_blank", rel: "noopener noreferrer") { "Archived copy" }
         end
+        ActionBar(record: communication, summary: engagements)
       end
     end
   end

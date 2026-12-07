@@ -5,7 +5,7 @@ class Views::Influencers::ShowView < Views::ApplicationView
   def view_template
     div(class: "index-page") do
       PageHeader(title: @influencer.full_name, eyebrow: "Influencer", trail: [ [ "Invites leaderboard", invites_path ] ],
-        lede: pluralize(@influencer.invites.count, "connected voter"))
+        lede: pluralize(@influencer.invites.count, "connected voter"), record: @influencer)
       links = @influencer.voter_links.visible.to_a
       details(class: "place-section influencer-disclosure", id: "influencer-links") do
         summary(class: "card-title") { "Links (#{links.size})" }

@@ -1,7 +1,13 @@
 # frozen_string_literal: true
 
 Engagements.configure do |config|
+  # These offer every kind. The models below offer only the kinds that suit them; a Party is stored as
+  # an Organization, so it shares Organization's kinds.
   config.engageable_types = %w[Candidacy Race Issue Stance Citizen Municipality Election]
+  config.register_kind :bookmark, types: %w[Policy PublicMountain TierLists::List Communication Approach]
+  config.register_kind :favorite, types: %w[Organization PublicMountain TierLists::List Topic Communication Approach]
+  config.register_kind :follow, types: %w[Policy Office Organization PublicMountain TierLists::List Voter Topic GoverningBody State]
+  config.register_kind :hide, types: %w[Organization Voter]
   config.actor_resolver = ->(controller) { controller.current_voter }
   config.sign_in_path = ->(view) { view.main_app.new_voter_session_path }
 
@@ -25,6 +31,8 @@ Engagements.configure do |config|
 end
 
 Rails.application.config.to_prepare do
+  TierLists::List.include Engagements::Engageable
+
   Engagements::EngagementsController.class_eval do
     private
 

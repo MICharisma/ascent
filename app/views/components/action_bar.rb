@@ -3,6 +3,8 @@
 # The buttons a visitor uses on a record: save, favorite, follow, hide, and share.
 # Lists pass one EngagementSummary for every row so the page loads marks and counts once.
 class Views::Components::ActionBar < Views::ApplicationView
+  include Views::EngageableLinks
+
   ACTIONS = {
     bookmark: { label: "Save", marked_label: "Saved", icon_name: :bookmark, marked_icon_name: :bookmark_check },
     favorite: { label: "Favorite", marked_label: "Favorited", icon_name: :heart, marked_icon_name: :heart },
@@ -18,13 +20,17 @@ class Views::Components::ActionBar < Views::ApplicationView
     engagement_bar = dom_id(@record, :action_bar)
     nav(class: "action-bar", id: @bar_id || engagement_bar,
       data: { engagement_bar: engagement_bar },
-      aria: { label: "Actions for #{@record.name}" }) do
-      ACTIONS.each { |kind, look| engagement_action(kind, **look) }
+      aria: { label: "Actions for #{@record.engageable_label}" }) do
+      offered_actions.each { |kind, look| engagement_action(kind, **look) }
       share_action
     end
   end
 
   private
+
+  def offered_actions
+    ACTIONS.slice(*Engagements.kinds_for(@record.class.polymorphic_name).map(&:to_sym))
+  end
 
   def engagement_action(kind, label:, marked_label:, icon_name:, marked_icon_name:)
     if current_voter
@@ -61,7 +67,7 @@ class Views::Components::ActionBar < Views::ApplicationView
 
   def share_action
     button(type: "button", class: "action-button action-share",
-      data: { controller: "share", action: "share#share", share_url_value: polymorphic_url(@record), share_title_value: @record.name,
+      data: { controller: "share", action: "share#share", share_url_value: engageable_url(@record), share_title_value: @record.engageable_label,
         share_target_type_value: @record.model_name.singular, share_target_id_value: @record.id }) do
       icon(:share_2)
       span(class: "action-label") { "Share" }

@@ -4,10 +4,17 @@ RSpec.describe Engagements::Engagement, type: :model do
   let(:voter) { create(:voter, first_name: "Priya", last_name: "Raman", email: "priya.raman@example.com") }
 
   it "only marks the kinds of records visitors can engage with" do
-    engagement = build(:engagement, actor: voter, engageable: create(:topic))
+    engagement = build(:engagement, actor: voter, engageable: create(:county), kind: :follow)
 
     expect(engagement).not_to be_valid
-    expect(engagement.errors[:engageable_type]).to be_present
+    expect(engagement.errors[:kind]).to be_present
+  end
+
+  it "offers a record only the kinds configured for its model" do
+    topic = create(:topic)
+
+    expect(build(:engagement, actor: voter, engageable: topic, kind: :favorite)).to be_valid
+    expect(build(:engagement, actor: voter, engageable: topic, kind: :bookmark)).not_to be_valid
   end
 
   it "keeps a voter to one mark of each kind per record" do

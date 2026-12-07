@@ -55,12 +55,36 @@ RSpec.describe "Engagements", type: :request do
     it "refuses records visitors cannot engage with and unknown kinds" do
       sign_in lansing_voter
 
-      post "/saved", params: { engageable_type: "Voter", engageable_id: flint_voter.id, kind: "bookmark" }, headers: turbo_stream
+      post "/saved", params: { engageable_type: "County", engageable_id: create(:county).id, kind: "bookmark" }, headers: turbo_stream
       expect(response).to have_http_status(:not_found)
 
       mark housing_issue, :endorse
       expect(response).to have_http_status(:unprocessable_content)
       expect(Engagements::Engagement.count).to eq(0)
+    end
+
+    it "offers each kind of record only the buttons configured for it" do
+      office = create(:state_office)
+      sign_in lansing_voter
+
+      get office_path(office)
+      expect(response.parsed_body.css("nav.action-bar .action-label").map(&:text)).to eq(%w[Follow Share])
+
+      mark office, :favorite
+      expect(response).to have_http_status(:unprocessable_content)
+
+      mark office, :follow
+      expect(lansing_voter.engagements.follow.where(engageable: office)).to exist
+    end
+
+    it "lets voters follow an influencer, whose own saved marks stay theirs" do
+      sign_in lansing_voter
+
+      mark flint_voter, :follow
+
+      expect(flint_voter.received_engagements.follow.pluck(:actor_id)).to eq([ lansing_voter.id ])
+      expect(flint_voter.engagements).to be_empty
+      expect(lansing_voter.engagements.follow.where(engageable: flint_voter)).to exist
     end
   end
 
@@ -129,6 +153,19 @@ RSpec.describe "Engagements", type: :request do
       expect(response.body).to include(%(href="/saved"))
       expect(response.body).to include(%(data-share-url-value="http://www.example.com/candidacies/#{candidacy.id}"))
       expect(response.body).not_to include("/saved/saved", "/saved/candidacies", "/saved/voters")
+    end
+
+    it "names and links a slate as the slates engine shows it" do
+      slate = TierLists::List.create!(owner: flint_voter, name: "Transit plans worth reading", privacy: :published)
+      create(:engagement, actor: lansing_voter, engageable: slate, kind: :favorite)
+
+      sign_in lansing_voter
+      get engagements_path
+
+      row = response.parsed_body.css(".saved-item").find { it.text.include?("Transit plans worth reading") }
+      expect(row.at_css(".saved-type").text).to eq("Slate")
+      expect(row.at_css(".saved-name")["href"]).to eq("/slates/#{slate.to_param}")
+      expect(row.css(".action-label").map(&:text)).to eq(%w[Save Favorited Follow Share])
     end
 
     it "is only for signed-in voters" do
