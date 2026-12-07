@@ -11,8 +11,13 @@ Engagements.configure do |config|
   config.actor_resolver = ->(controller) { controller.current_voter }
   config.sign_in_path = ->(view) { view.main_app.new_voter_session_path }
 
-  config.action_bar_renderer = ->(_view, record, summary) {
-    Views::Components::ActionBar.new(record: record, summary: summary)
+  # A press on a list row's compact button answers with that button, closed; anywhere else, the full bar.
+  config.action_bar_renderer = ->(view, record, summary) {
+    if view.params[:variant] == "radial"
+      view.render(partial: "engagements/engagements/radial_bar", locals: { record: record, summary: summary, actor: view.current_voter })
+    else
+      Views::Components::ActionBar.new(record: record, summary: summary)
+    end
   }
 
   config.index_renderer = ->(_view, engagements:, summary:, **) {

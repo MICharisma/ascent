@@ -108,14 +108,15 @@ RSpec.describe "Engagements", type: :request do
       expect(response.parsed_body.css(".compact-engage")).to be_empty
     end
 
-    it "answers a press with the compact button, still open, rather than the full bar" do
+    it "answers a press with the compact button, closed, rather than the full bar" do
       sign_in lansing_voter
 
       post "/saved", params: { engageable_type: "Issue", engageable_id: housing_issue.id, kind: "favorite", variant: "radial" }, headers: turbo_stream
 
       stream = Nokogiri::HTML.fragment(response.body).at_css("turbo-stream[action='replace'][targets]")
-      compact = stream.at_css("template details.engagements-radial[open]")
-      expect(compact.at_css(".engagements-radial-item.is-marked")["aria-label"]).to eq("Favorited")
+      compact = stream.at_css("template details.engagements-radial")
+      expect(compact["open"]).to be_nil
+      expect(compact.at_css(".engagements-radial-indicator--favorite")["class"]).to include("is-active")
       expect(stream.at_css("nav.action-bar")).to be_nil
     end
   end
