@@ -15,7 +15,7 @@ class DimensionSuggestions
   end
 
   def call
-    result = SharedRatings::Suggestions.new(provider: self.class.provider)
+    result = SharedRatings::Suggestions.new(provider: self.class.provider, actor: @voter)
       .call(candidates: candidates, subject: subject, preferences: preferences, defaults: eligible.map(&:key))
     current = eligible.index_by(&:key)
     { suggestions: result.keys.filter_map { { key: it, label: DimensionRated.quality_name(current[it]) } if current.key?(it) }, source: result.source }

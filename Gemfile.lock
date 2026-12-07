@@ -25,11 +25,12 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/rizz-integration.git
-  revision: 2069a5225f708927b5b05ea032e10be6c71e17ae
-  ref: 2069a5225f708927b5b05ea032e10be6c71e17ae
+  revision: 3c593178668b18df6e700e5a181f5b52197ac27d
+  ref: 3c593178668b18df6e700e5a181f5b52197ac27d
   glob: packages/shared-ratings/*.gemspec
   specs:
     shared-ratings (0.1.0)
+      loud_speaking_module
       ruby_llm (~> 1.16.0)
 
 GIT

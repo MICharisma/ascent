@@ -67,6 +67,16 @@ RSpec.describe "Dimension suggestions", type: :request do
     )
   end
 
+  it "gives a voter who turned AI off the curated order without asking the provider" do
+    LoudSpeakingModule.configure { |config| config.preference = ->(actor:, feature:) { actor == voter ? :off : nil } }
+    provide %w[ascent.policy.fairness]
+
+    expect(suggest(policy_dimension_rating_suggestions_path(policy))).to include("source" => "curated")
+    expect(received).to be_empty
+  ensure
+    LoudSpeakingModule.reset_configuration!
+  end
+
   it "rechecks qualities the voter rated while the provider was answering" do
     Rails.configuration.x.shared_ratings.suggestion_provider = lambda do |**|
       create(:dimension_rating, :well_known_candidate, voter: voter, rated: citizen)
