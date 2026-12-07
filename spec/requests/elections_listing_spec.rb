@@ -40,7 +40,7 @@ RSpec.describe "Elections listing", type: :request do
 
     get elections_path
 
-    expect(response.body).to include("Where you live", "1 of 1 seat saved", "Your ballot", "1 of 1 saved", "Following")
+    expect(response.body).to include("Where you live", "1 of 1 seat saved", "Your ballot", "1 of 1 saved", 'aria-label="Following"')
 
     get elections_path(near: "1")
 

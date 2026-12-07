@@ -34,6 +34,8 @@
 }
 
 .list-row-title:focus-visible,
+.compact-engage .engagements-radial-trigger:focus-visible,
+.compact-engage .engagements-radial-item:focus-visible,
 .pagination-step:focus-visible,
 .pagination-page:focus-visible,
 .filter-select:focus-visible {

@@ -15,6 +15,8 @@ class ApplicationController < ActionController::Base
   # Make current_voter available as a helper method in views
   helper_method :current_voter
   helper_method :current_user
+  # The engagements gem's compact button is a partial that needs the gem's helpers.
+  helper Engagements::EngagementsHelper
 
   before_action :configure_permitted_parameters, if: :devise_controller?
 

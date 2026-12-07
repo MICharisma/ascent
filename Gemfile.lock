@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/MICharisma/engagements.git
-  revision: 51e683a8174e665a65727c94ab2f05e0529e8285
-  ref: 51e683a8174e665a65727c94ab2f05e0529e8285
+  revision: a3bd1f0e5e239f6791f031c5d434349eaae22504
+  ref: a3bd1f0e5e239f6791f031c5d434349eaae22504
   specs:
     engagements (0.1.0)
       rails (>= 8.1)

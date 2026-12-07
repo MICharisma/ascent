@@ -63,6 +63,11 @@
   @apply relative z-[1] flex flex-wrap items-center justify-end;
 }
 
+/* The compact engagement button sits above the row's stretched link so it opens on its own. */
+.compact-engage {
+  @apply relative z-[1] flex shrink-0 items-center;
+}
+
 .related-list {
   @apply flex flex-col;
 }
@@ -109,6 +114,15 @@
 
   .list-row-badges {
     @apply order-last basis-full justify-start;
+  }
+
+  /* Open, the compact engagement button takes its own line under the title, with the chevron kept beside it. */
+  .compact-engage:has(.engagements-radial[open]) {
+    @apply order-1 basis-full;
+  }
+
+  .compact-engage .engagements-radial {
+    @apply flex-wrap;
   }
 
   .pagination-pages,

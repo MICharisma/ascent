@@ -3,6 +3,7 @@
 # One record in a list: its icon, its title as the link, a line or two about it, chips, and a chevron.
 # The whole row opens the record; anything the block draws in the trailing slot stays clickable on its own.
 #   ListRow(record: race, title: race.office.name, meta: "Nov 3, 2026 · 4 candidates") { StatusChip(status: race.status) }
+# On an IndexPage, a record visitors can save or follow also gets the compact engagement button.
 class Views::Components::ListRow < Views::ApplicationView
   prop :record, ActiveRecord::Base
   prop :title, String
@@ -20,7 +21,18 @@ class Views::Components::ListRow < Views::ApplicationView
         span(class: "list-row-detail") { @detail } if @detail
       end
       div(class: "list-row-badges", &badges) if badges
+      CompactEngageButton(record: @record, summary: engagements) if engageable?
       span(class: "list-row-chevron") { icon(:chevron_right) }
     end
+  end
+
+  private
+
+  def engagements
+    context[:engagements]
+  end
+
+  def engageable?
+    engagements && Engagements.kinds_for(@record.class.polymorphic_name).any?
   end
 end

@@ -84,3 +84,17 @@
 .report-content {
   border-color: var(--brand-mist);
 }
+
+/* The engagements gem's compact button, in the colors of the action bar */
+.compact-engage .engagements-radial {
+  --rule: var(--action-border);
+  --surface: var(--action-bg);
+  --text: var(--action-text);
+  --accent: var(--brand-ink);
+}
+
+.compact-engage .engagements-radial-item.is-marked {
+  background-color: var(--action-marked-bg);
+  border-color: var(--action-marked-border);
+  color: var(--action-marked-text);
+}

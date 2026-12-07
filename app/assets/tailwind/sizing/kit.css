@@ -67,6 +67,14 @@
   @apply gap-1.5;
 }
 
+.compact-engage .engagements-radial-trigger {
+  @apply w-9 h-9;
+}
+
+.compact-engage .engagements-radial-item {
+  @apply min-h-9;
+}
+
 .list-row-chevron .icon {
   @apply w-5 h-5;
 }

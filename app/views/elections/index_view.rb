@@ -167,6 +167,7 @@ class Views::Elections::IndexView < Views::ApplicationView
         span(class: "election-row-ballot") { ballot_preview(election) }
       end
       div(class: "election-row-badges") { badges(election) }
+      CompactEngageButton(record: election, summary: engagements)
     end
   end
 
@@ -183,7 +184,6 @@ class Views::Elections::IndexView < Views::ApplicationView
     span(class: "row-badge row-badge-#{election.mode}") { election.mode == "mock" ? "Mock" : "Historical" } unless election.mode == "real"
     span(class: "row-badge row-badge-yours") { "Your ballot" } if yours?(election)
     progress_badge(election)
-    span(class: "row-badge row-badge-following") { "Following" } if engagements.marked?(election, :follow)
     StatusChip(status: election.status) unless election.open_to_rating?
   end
 

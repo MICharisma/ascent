@@ -38,8 +38,19 @@ class Views::Components::IndexPage < Views::ApplicationView
 
   def results(&row)
     p(class: "index-count", role: "status") { "#{delimited(@pagy&.count || @records.size)} #{@noun.pluralize(@pagy&.count || @records.size)}" }
-    ul(class: "list-rows", data: { controller: "reveal" }) { @records.each(&row) }
+    ul(class: "list-rows", data: { controller: "reveal" }) { with_engagements { @records.each(&row) } }
     Pagination(pagy: @pagy, noun: @noun.pluralize, frame: @frame)
+  end
+
+  # Rows of records visitors can save or follow show the compact engagement button; one summary loads
+  # the marks and counts for the whole page.
+  def with_engagements
+    return yield unless @records.model.include?(Engagements::Engageable)
+
+    context[:engagements] = Engagements::Summary.new(@records.to_a, current_voter)
+    yield
+  ensure
+    context.delete(:engagements)
   end
 
   def empty_state

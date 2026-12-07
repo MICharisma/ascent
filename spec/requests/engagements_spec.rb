@@ -88,6 +88,38 @@ RSpec.describe "Engagements", type: :request do
     end
   end
 
+  describe "the compact button on index rows" do
+    it "gives each row of a list the kinds its model offers" do
+      office = create(:state_office)
+      sign_in lansing_voter
+
+      get offices_path
+
+      row = response.parsed_body.at_css("#list_item_office_#{office.id}")
+      expect(row.css(".compact-engage .engagements-radial-item").map { it["aria-label"] }).to eq(%w[Follow])
+    end
+
+    it "leaves rows alone on lists of records visitors cannot engage with" do
+      create(:county)
+
+      get counties_path
+
+      expect(response.parsed_body.css(".list-row")).to be_present
+      expect(response.parsed_body.css(".compact-engage")).to be_empty
+    end
+
+    it "answers a press with the compact button, still open, rather than the full bar" do
+      sign_in lansing_voter
+
+      post "/saved", params: { engageable_type: "Issue", engageable_id: housing_issue.id, kind: "favorite", variant: "radial" }, headers: turbo_stream
+
+      stream = Nokogiri::HTML.fragment(response.body).at_css("turbo-stream[action='replace'][targets]")
+      compact = stream.at_css("template details.engagements-radial[open]")
+      expect(compact.at_css(".engagements-radial-item.is-marked")["aria-label"]).to eq("Favorited")
+      expect(stream.at_css("nav.action-bar")).to be_nil
+    end
+  end
+
   describe "removing a mark" do
     let!(:favorite) { create(:engagement, actor: lansing_voter, engageable: housing_issue, kind: :favorite) }
 

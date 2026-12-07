@@ -102,11 +102,6 @@
   color: var(--brand-basalt);
 }
 
-.row-badge-following {
-  border-color: var(--brand-basalt);
-  color: var(--brand-basalt);
-}
-
 .row-badge-mock {
   background: repeating-linear-gradient(135deg, var(--brand-snow) 0 6px, var(--brand-contour) 6px 12px);
   border-color: var(--brand-basalt);

@@ -28,7 +28,7 @@ end
 if ENV["ENGAGEMENTS_PATH"]
   gem "engagements", path: ENV.fetch("ENGAGEMENTS_PATH")
 else
-  gem "engagements", git: "https://github.com/MICharisma/engagements.git", ref: "51e683a8174e665a65727c94ab2f05e0529e8285"
+  gem "engagements", git: "https://github.com/MICharisma/engagements.git", ref: "a3bd1f0e5e239f6791f031c5d434349eaae22504"
 end
 if ENV["SHOUT_OUTS_PATH"] && !ENV["SHOUT_OUTS_PATH"].empty?
   gem "shout_outs", path: ENV.fetch("SHOUT_OUTS_PATH")
