@@ -303,7 +303,7 @@ RSpec.describe "TierLists integration in Ascent", type: :request do
         expect(response).to have_http_status(:not_found)
         expect(slate.reload.name).to eq("Housing picks")
       ensure
-        LoudSpeakingModule.reset_configuration!
+        LoudSpeakingModule.configuration.preference = nil
       end
     end
 

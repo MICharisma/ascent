@@ -74,19 +74,20 @@ RSpec.describe "Dimension suggestions", type: :request do
     expect(suggest(policy_dimension_rating_suggestions_path(policy))).to include("source" => "curated")
     expect(received).to be_empty
   ensure
-    LoudSpeakingModule.reset_configuration!
+    LoudSpeakingModule.configuration.preference = nil
   end
 
-  it "meters each provider use for the voter" do
-    metered = []
-    LoudSpeakingModule.configure { |config| config.meter = ->(usage) { metered << usage } }
+  it "stores each provider use as an AI use for the voter, failures included" do
     provide %w[ascent.policy.fairness]
-
     suggest(policy_dimension_rating_suggestions_path(policy))
+    Rails.configuration.x.shared_ratings.suggestion_provider = ->(**) { raise SharedRatings::LLMProvider::Unavailable, "timeout" }
+    suggest(citizen_dimension_rating_suggestions_path(citizen))
 
-    expect(metered.sole.to_h.values_at(:actor, :feature, :error)).to eq([ voter, :rating_suggestions, nil ])
-  ensure
-    LoudSpeakingModule.reset_configuration!
+    expect(AiUse.order(:created_at).map { [ it.actor, it.feature, it.error ] }).to eq([
+      [ voter, "rating_suggestions", nil ],
+      [ voter, "rating_suggestions", "SharedRatings::LLMProvider::Unavailable" ]
+    ])
+    expect(AiUse.first.latency_ms).to be >= 0
   end
 
   it "rechecks qualities the voter rated while the provider was answering" do

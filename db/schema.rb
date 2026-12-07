@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -85,6 +85,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_130000) do
     t.index ["user_id"], name: "index_ahoy_visits_on_user_id"
     t.index ["visit_token"], name: "index_ahoy_visits_on_visit_token", unique: true
     t.index ["visitor_token", "started_at"], name: "index_ahoy_visits_on_visitor_token_and_started_at"
+  end
+
+  create_table "ai_uses", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "actor_type"
+    t.uuid "actor_id"
+    t.string "feature", null: false
+    t.string "model"
+    t.integer "input_tokens"
+    t.integer "output_tokens"
+    t.integer "latency_ms"
+    t.decimal "estimated_usd", precision: 20, scale: 10
+    t.string "error"
+    t.datetime "created_at", null: false
+    t.index ["actor_type", "actor_id", "created_at"], name: "index_ai_uses_on_actor_and_time"
+    t.index ["feature", "created_at"], name: "index_ai_uses_on_feature_and_created_at"
+    t.check_constraint "input_tokens >= 0 AND output_tokens >= 0 AND latency_ms >= 0", name: "ai_uses_counts_not_negative"
   end
 
   create_table "approaches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
