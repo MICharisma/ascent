@@ -73,6 +73,7 @@
         </div>
       </div>
     </footer>
+    <%= tier_lists_builder_tray unless content_for?(:authentication_page) %>
     <%= render Views::Components::LabBanner.new %>
   </body>
 </html>

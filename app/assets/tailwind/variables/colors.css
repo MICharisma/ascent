@@ -170,3 +170,17 @@
   --entity-issue: var(--brand-slate);
   --entity-issue-bg: var(--brand-contour);
 }
+
+/* Slates gem (tier_lists): its pages, shelf and builder tray take Ascent's palette. The gem's stylesheet
+   loads after this one, so these rules outrank its :root defaults by specificity. */
+html:root {
+  --tier-surface-light: var(--brand-snow);
+  --tier-surface-2-light: var(--brand-lichen);
+  --tier-surface-3-light: var(--brand-summit-wash);
+  --tier-border-light: var(--brand-contour);
+  --tier-border-strong-light: var(--brand-mist);
+  --tier-ink-light: var(--brand-basalt);
+  --tier-ink-muted-light: var(--brand-slate);
+  --tier-ink-dim-light: var(--brand-moss);
+  --tier-accent-light: var(--brand-summit-deep);
+}

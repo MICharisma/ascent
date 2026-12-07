@@ -4,6 +4,7 @@
 # The whole row opens the record; anything the block draws in the trailing slot stays clickable on its own.
 #   ListRow(record: race, title: race.office.name, meta: "Nov 3, 2026 · 4 candidates") { StatusChip(status: race.status) }
 # On an IndexPage, a record visitors can save or follow also gets the compact engagement button.
+# A signed-in voter can drag a row a slate can hold into the slate builder tray while a slate is active.
 class Views::Components::ListRow < Views::ApplicationView
   prop :record, ActiveRecord::Base
   prop :title, String
@@ -13,7 +14,7 @@ class Views::Components::ListRow < Views::ApplicationView
   prop :modifier, _Nilable(String)
 
   def view_template(&badges)
-    li(class: [ "list-row", @modifier ].compact.join(" "), id: dom_id(@record, :list_item), data: { reveal_target: "item" }) do
+    li(class: [ "list-row", @modifier ].compact.join(" "), id: dom_id(@record, :list_item), data: { reveal_target: "item", **slate_drag_data }) do
       span(class: "list-row-icon") { entity_icon(@record) }
       div(class: "list-row-main") do
         link_to @title, @path || @record, class: "list-row-title", style: "view-transition-name: #{dom_id(@record, :title)}"
@@ -30,6 +31,12 @@ class Views::Components::ListRow < Views::ApplicationView
 
   def engagements
     context[:engagements]
+  end
+
+  def slate_drag_data
+    return {} unless current_voter && TierLists.content_source_for(@record.class)
+
+    view_context.tier_lists_draggable_data(@record)
   end
 
   def engageable?

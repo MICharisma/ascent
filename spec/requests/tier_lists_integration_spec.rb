@@ -222,4 +222,83 @@ RSpec.describe "TierLists integration in Ascent", type: :request do
       expect(slate.listed_items.find_by!(content: video).embed_url).to eq(video.embed_url)
     end
   end
+
+  describe "the slate builder tray" do
+    let(:policy) { create(:policy, title: "Inclusionary Zoning Ordinance") }
+    let(:slate) { TierLists::List.create!(name: "Housing picks", owner: voter, privacy: :published, mode: :ordered) }
+
+    def tray
+      response.parsed_body.at_css("#tier-builder-root")
+    end
+
+    it "rides along on Ascent's pages for a signed-in voter, with rows a slate can hold ready to drag" do
+      policy
+      sign_in voter
+      get policies_path
+
+      expect(tray["data-tier-builder-url-value"]).to eq(tier_lists.builder_path)
+      row = response.parsed_body.at_css("##{ActionView::RecordIdentifier.dom_id(policy, :list_item)}")
+      expect(row["data-tier-listable-type"]).to eq("Policy")
+      expect(row["data-tier-listable-label"]).to eq("Inclusionary Zoning Ordinance")
+    end
+
+    it "stays off the page for a visitor who isn't signed in" do
+      policy
+      get policies_path
+
+      expect(tray).to be_nil
+      expect(response.parsed_body.at_css("[data-tier-listable-type]")).to be_nil
+    end
+
+    it "reorders a slate and keeps a note written in the tray" do
+      state = create(:state, name: "New York", code: "NY")
+      first = slate.listed_items.create!(content: policy, designation: policy.title, privacy: :published)
+      second = slate.listed_items.create!(content: state, designation: "New York", privacy: :published)
+      sign_in voter
+
+      patch tier_lists.reorder_builder_path, params: { list_id: slate.id, item_ids: [ second.id, first.id ] }, as: :json
+      expect(response.parsed_body.dig("active_list", "items").map { it["designation"] }).to eq([ "New York", "Inclusionary Zoning Ordinance" ])
+
+      patch tier_lists.item_builder_path(first), params: { list_id: slate.id, expression: "Passed 7-2 in March" }, as: :json
+      expect(first.reload.expression).to eq("Passed 7-2 in March")
+    end
+
+    context "when Ascent names slates" do
+      let(:suggester) do
+        Class.new do
+          def suggest_new(owner:) = "#{owner.first_name}'s picks"
+          def rename(list) = "#{list.listed_items.first.designation} and more"
+        end.new
+      end
+
+      around do |example|
+        TierLists.name_suggester = suggester
+        example.run
+      ensure
+        TierLists.name_suggester = nil
+      end
+
+      it "suggests a name for a new slate and renames one from what it holds" do
+        slate.listed_items.create!(content: policy, designation: policy.title, privacy: :published)
+        sign_in voter
+
+        get tier_lists.builder_path, as: :json
+        expect(response.parsed_body).to include("name_suggestion" => "#{voter.first_name}'s picks", "can_rename" => true)
+
+        post tier_lists.rename_builder_path, params: { list_id: slate.id }, as: :json
+        expect(slate.reload.name).to eq("Inclusionary Zoning Ordinance and more")
+
+        post tier_lists.lists_builder_path, params: { name: "" }, as: :json
+        expect(TierLists::List.owned_by(voter).pluck(:name)).to include("#{voter.first_name}'s picks")
+      end
+    end
+
+    it "offers no renaming when Ascent names nothing" do
+      sign_in voter
+
+      post tier_lists.rename_builder_path, params: { list_id: slate.id }, as: :json
+      expect(response).to have_http_status(:not_found)
+      expect(slate.reload.name).to eq("Housing picks")
+    end
+  end
 end
