@@ -1,16 +1,16 @@
-# Sends the names Jev couldn't read with confidence to Rizz's reviewers and
-# takes up their decisions (rake rizz:review_names). Each overflow reading
-# goes to Rizz with the readings code proposed and Jev's pick; a reviewer
-# settles it with one of them on Rizz's review page, or rejects them all.
+# Sends the names Jev couldn't read with confidence to MainCharacter's reviewers and
+# takes up their decisions (rake main_character:review_names). Each overflow reading
+# goes to MainCharacter with the readings code proposed and Jev's pick; a reviewer
+# settles it with one of them on MainCharacter's review page, or rejects them all.
 # A decision on the name as it is still spelled becomes the reading's
 # outcome, and the next sync sends a settled name with its chosen parts.
 # A queued name Jev has since read with confidence is withdrawn from the
 # queue, unless a reviewer already decided it: the reviewer's decision wins.
-# Needs rizz-client, RIZZ_ENDPOINT and RIZZ_API_TOKEN.
-class RizzNameReview
+# Needs main_character-client, MAIN_CHARACTER_ENDPOINT and MAIN_CHARACTER_API_TOKEN.
+class MainCharacterNameReview
   BATCH = 100
 
-  def initialize(client: RizzCitizenSync.client)
+  def initialize(client: MainCharacterCitizenSync.client)
     @client = client
   end
 
@@ -35,7 +35,7 @@ class RizzNameReview
     CitizenNameReading.where(outcome: "jev").where.not(queued_at: nil).find_each do |reading|
       result = begin
         @client.withdraw_name_reading(person_external_id: reading.citizen_id.to_s, name_text: reading.name_text)
-      rescue Rizz::Error => error
+      rescue MainCharacter::Error => error
         raise unless error.status == 404
         {}
       end
@@ -51,8 +51,8 @@ class RizzNameReview
 
   def submit(reading)
     citizen = reading.citizen
-    candidates = Rizz::Ascent::NameReader.candidates(citizen.first_name, citizen.middle_name, citizen.last_name)
-    pick = candidates.index { Rizz::Ascent::NameReader.describe(it) == reading.pick }
+    candidates = MainCharacter::Ascent::NameReader.candidates(citizen.first_name, citizen.middle_name, citizen.last_name)
+    pick = candidates.index { MainCharacter::Ascent::NameReader.describe(it) == reading.pick }
     reading.update!(queued_at: Time.current)
     @client.submit_name_reading(person_external_id: citizen.id.to_s, name_text: reading.name_text, candidates: candidates,
       reason: reading.shape, recorded_as: { first_name: citizen.first_name, middle_name: citizen.middle_name, last_name: citizen.last_name },
@@ -65,7 +65,7 @@ class RizzNameReview
     case decision["status"]
     when "settled"
       parts = decision.fetch("parts")
-      reading.update!(outcome: "settled", parts: parts, pick: Rizz::Ascent::NameReader.describe(parts), reviewed_by: decision["decided_by"])
+      reading.update!(outcome: "settled", parts: parts, pick: MainCharacter::Ascent::NameReader.describe(parts), reviewed_by: decision["decided_by"])
       :settled
     when "rejected"
       reading.update!(outcome: "rejected", parts: nil, pick: "none", reviewed_by: decision["decided_by"])

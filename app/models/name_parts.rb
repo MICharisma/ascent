@@ -1,4 +1,4 @@
-# Reading a name's pieces, as Rizz serves them in display_parts: an ordered
+# Reading a name's pieces, as MainCharacter serves them in display_parts: an ordered
 # list of hashes, each with its text and, for a name piece, a role (given,
 # middle, family, suffix, nickname or other). Pieces without a role are
 # separators: spaces and punctuation. The pieces join back into the name.

@@ -2,7 +2,7 @@ class Candidacy < ApplicationRecord
   include Engagements::Engageable
   include Illustrated
 
-  # Loading a candidacy's citizen loads the names Rizz authorizes with it.
+  # Loading a candidacy's citizen loads the names MainCharacter authorizes with it.
   belongs_to :citizen, -> { with_names }
   belongs_to :race
   has_one :election, through: :race

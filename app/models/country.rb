@@ -1,6 +1,6 @@
 class Country < ApplicationRecord
   include JurisdictionOwner
-  include AdoptsRizzCode
+  include AdoptsMainCharacterCode
 
   has_many :states, dependent: :destroy
   has_many :counties, through: :states

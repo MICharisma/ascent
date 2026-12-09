@@ -2,13 +2,13 @@ require "rails_helper"
 
 RSpec.describe CitizenConsolidation do
   let(:entity_id) { SecureRandom.uuid }
-  let(:code) { "MIC-RZZ-VEGA" }
+  let(:code) { "MIC-MAIN-VEGA" }
   let!(:survivor) { create(:citizen, first_name: "Marisol", middle_name: nil, last_name: "Vega", entity_code: code, username: "vega_ms_2a", username_status: "provisional", email: nil, bio: nil, birth_date: nil) }
   let!(:duplicate) { create(:citizen, first_name: "Marisol", middle_name: nil, last_name: "Vega", entity_code: "CITIZEN-VEGA_MS_3B", username: "vega_ms_3b", username_status: "provisional", email: nil, bio: nil, birth_date: nil) }
 
   before do
-    RizzSync.create!(citizen: survivor, state: "synced", rizz_entity_id: entity_id, rizz_code: code)
-    RizzSync.create!(citizen: duplicate, state: "merge_needed", rizz_entity_id: entity_id, rizz_code: code)
+    MainCharacterSync.create!(citizen: survivor, state: "synced", main_character_entity_id: entity_id, main_character_code: code)
+    MainCharacterSync.create!(citizen: duplicate, state: "merge_needed", main_character_entity_id: entity_id, main_character_code: code)
     EntityCode.create!(namespace: "MIC", catalog: "ASC", code: "CITIZEN-VEGA_MS_2A", canonical_code: code, record: survivor)
     EntityCode.create!(namespace: "MIC", catalog: "ASC", code: duplicate.entity_code, canonical_code: duplicate.entity_code, record: duplicate)
   end
@@ -67,7 +67,7 @@ RSpec.describe CitizenConsolidation do
     duplicate.update!(birth_date: "1981-05-10")
     expect { described_class.preview }.to raise_error(described_class::Conflict, /profile fields/)
     duplicate.update!(birth_date: nil)
-    duplicate.rizz_sync.update!(rizz_code: "MIC-RZZ-SOMEONEELSE")
+    duplicate.main_character_sync.update!(main_character_code: "MIC-MAIN-SOMEONEELSE")
     expect { described_class.preview }.to raise_error(described_class::Conflict, /code differs/)
   end
 

@@ -1,7 +1,7 @@
 require "rails_helper"
 
-RSpec.describe RizzPlaceSync do
-  let(:client) { double "Rizz client" }
+RSpec.describe MainCharacterPlaceSync do
+  let(:client) { double "MainCharacter client" }
   let(:service) { described_class.new client: client }
   let!(:united_states) { create :country, name: "United States", code: "US", entity_code: "COUNTRY-USA" }
   let!(:united_kingdom) { create :country, name: "United Kingdom", code: "UK" }
@@ -20,74 +20,74 @@ RSpec.describe RizzPlaceSync do
   end
 
   before do
-    stub_const "Rizz::Error", Class.new(StandardError) { attr_accessor :status }
-    stub_const "Rizz::Unavailable", Class.new(StandardError)
+    stub_const "MainCharacter::Error", Class.new(StandardError) { attr_accessor :status }
+    stub_const "MainCharacter::Unavailable", Class.new(StandardError)
     allow(client).to receive(:resolve_place) do |namespace:, external_id:|
-      code = places.fetch("#{namespace} #{external_id}") { raise Rizz::Error.new.tap { it.status = 404 } }
+      code = places.fetch("#{namespace} #{external_id}") { raise MainCharacter::Error.new.tap { it.status = 404 } }
       { "entity_id" => code }
     end
     allow(client).to receive(:entity) do |code|
       tier = code.split("-").first
       aliases = code == "SUBDIV-US-VA-RICHMOND_CITY" ? [ "LOC-US-VA-RICHMOND" ] : []
-      { "qualified_code" => "MIC-RZZ-#{code}", "place_tier" => tier, "alias_codes" => aliases }
+      { "qualified_code" => "MIC-MAIN-#{code}", "place_tier" => tier, "alias_codes" => aliases }
     end
     create :jurisdiction, jurisdictionable: richmond_city, census_class: "G4110", census_geoid: "5167000"
     create :jurisdiction, jurisdictionable: alexandria, census_class: "G4110", census_geoid: "5101000"
     create :jurisdiction, jurisdictionable: township, census_class: "G4040", census_geoid: "5103391234"
   end
 
-  it "adopts Rizz codes by ISO code, FIPS and Census place GEOID, keeping Ascent's codes as aliases" do
+  it "adopts MainCharacter codes by ISO code, FIPS and Census place GEOID, keeping Ascent's codes as aliases" do
     outcomes = service.call.index_by(&:record)
 
     expect(outcomes.transform_values(&:state)).to include(united_states => "adopted", united_kingdom => "adopted", virginia => "adopted",
       richmond_county => "adopted", richmond_city_county => "adopted", alexandria => "adopted")
-    expect(united_kingdom.reload.entity_code).to eq "MIC-RZZ-CTRY-GB"
-    expect(richmond_county.reload.entity_code).to eq "MIC-RZZ-SUBDIV-US-VA-RICHMOND_COUNTY"
-    expect(alexandria.reload.entity_code).to eq "MIC-RZZ-LOC-US-VA-ALEXANDRIA"
-    expect(EntityCode.find_by!(catalog: "ASC", code: "COUNTRY-USA")).to have_attributes canonical_code: "MIC-RZZ-CTRY-US", record: united_states
-    expect(EntityCode.find_by!(catalog: "RZZ", code: "DIV-US-VA").record).to eq virginia
+    expect(united_kingdom.reload.entity_code).to eq "MIC-MAIN-CTRY-GB"
+    expect(richmond_county.reload.entity_code).to eq "MIC-MAIN-SUBDIV-US-VA-RICHMOND_COUNTY"
+    expect(alexandria.reload.entity_code).to eq "MIC-MAIN-LOC-US-VA-ALEXANDRIA"
+    expect(EntityCode.find_by!(catalog: "ASC", code: "COUNTRY-USA")).to have_attributes canonical_code: "MIC-MAIN-CTRY-US", record: united_states
+    expect(EntityCode.find_by!(catalog: "MAIN", code: "DIV-US-VA").record).to eq virginia
     expect(outcomes.fetch(township)).to have_attributes state: "missing", detail: "not an incorporated Census place"
     expect(outcomes.fetch(richmond_city).state).to eq "adopted"
-    expect(richmond_city_county.reload.entity_code).to eq "MIC-RZZ-SUBDIV-US-VA-RICHMOND_CITY"
-    expect(richmond_city.reload.entity_code).to eq "MIC-RZZ-LOC-US-VA-RICHMOND"
+    expect(richmond_city_county.reload.entity_code).to eq "MIC-MAIN-SUBDIV-US-VA-RICHMOND_CITY"
+    expect(richmond_city.reload.entity_code).to eq "MIC-MAIN-LOC-US-VA-RICHMOND"
     expect(service.call.map(&:state).tally).to eq("unchanged" => 7, "missing" => 1)
   end
 
-  it "reports a Rizz code that another Ascent record already holds" do
-    other = create :municipality, name: "Richmond", state: virginia, entity_code: "MIC-RZZ-LOC-US-VA-RICHMOND"
-    EntityCode.create! namespace: "MIC", catalog: "RZZ", code: "LOC-US-VA-RICHMOND", canonical_code: other.entity_code, record: other
+  it "reports a MainCharacter code that another Ascent record already holds" do
+    other = create :municipality, name: "Richmond", state: virginia, entity_code: "MIC-MAIN-LOC-US-VA-RICHMOND"
+    EntityCode.create! namespace: "MIC", catalog: "MAIN", code: "LOC-US-VA-RICHMOND", canonical_code: other.entity_code, record: other
 
     outcome = service.call.find { it.record == richmond_city }
 
-    expect(outcome).to have_attributes state: "conflict", detail: "Municipality #{other.id} holds MIC-RZZ-LOC-US-VA-RICHMOND"
+    expect(outcome).to have_attributes state: "conflict", detail: "Municipality #{other.id} holds MIC-MAIN-LOC-US-VA-RICHMOND"
     expect(richmond_city.reload.entity_code).to eq "MUNICIPALITY-USA-VA-RICHMOND"
   end
 
-  it "reports a place Rizz does not know and leaves its code alone" do
+  it "reports a place MainCharacter does not know and leaves its code alone" do
     places.delete "census.tiger:county 51159"
 
     outcome = service.call.find { it.record == richmond_county }
 
-    expect(outcome).to have_attributes state: "missing", detail: "no Rizz place for census.tiger:county 51159"
+    expect(outcome).to have_attributes state: "missing", detail: "no MainCharacter place for census.tiger:county 51159"
     expect(richmond_county.reload.entity_code).to eq "COUNTY-USA-VA-RICHMOND"
   end
 end
 
-RSpec.describe Seeds::LibraryImporter, "after places adopt Rizz codes" do
+RSpec.describe Seeds::LibraryImporter, "after places adopt MainCharacter codes" do
   let(:manifest) { Rails.root.join("spec/fixtures/seed_library/kelles_2024.yml").to_s }
 
   before { Year.create!(year: 2024, is_even_year: true, is_presidential_year: true) }
 
-  it "replays manifests that name places by their Ascent codes without binding Rizz codes in Ascent's catalog" do
+  it "replays manifests that name places by their Ascent codes without binding MainCharacter codes in Ascent's catalog" do
     described_class.new.call [ manifest ]
     new_york = State.find_by! entity_code: "STATE-USA-NY"
-    new_york.adopt_rizz_code! "MIC-RZZ-DIV-US-NY"
-    Country.find_by!(code: "US").adopt_rizz_code! "MIC-RZZ-CTRY-US"
+    new_york.adopt_main_character_code! "MIC-MAIN-DIV-US-NY"
+    Country.find_by!(code: "US").adopt_main_character_code! "MIC-MAIN-CTRY-US"
 
     replay = described_class.new.call [ manifest ]
 
     expect(replay[:created]).to be_empty
-    expect(new_york.reload.entity_code).to eq "MIC-RZZ-DIV-US-NY"
+    expect(new_york.reload.entity_code).to eq "MIC-MAIN-DIV-US-NY"
     expect(EntityCode.where(catalog: "ASC").where("code LIKE 'MIC-%'")).to be_empty
     expect(District.find_by!(entity_code: "DISTRICT-USA-NY-ASSEMBLY-AD_125").jurisdiction.parent.jurisdictionable).to eq new_york
   end

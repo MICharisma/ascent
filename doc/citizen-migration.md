@@ -22,12 +22,12 @@ The simulated-data seeder reads `db/seeds/simulated/data/citizens.yml`. Source b
 
 Regenerate ballot manifests through `Seeds::BallotManifestConverter`, then regenerate the importer contract, published schemas, and entity catalog. The data repository's [schema instructions](../db/seeds/ascent_seed_data/schemas/README.md) and [contribution guide](../db/seeds/ascent_seed_data/CONTRIBUTING.md) describe the owning tools. Full catalog validation and an import replay must pass before the seed phase is complete.
 
-## Rizz boundary
+## MainCharacter boundary
 
-Ascent installs the pinned private `rizz-client` gem through its Gemfile. Its adapter is `Rizz::Ascent::CitizenRecord`; Rizz's general person-import API and `person` identity-binding namespace remain unchanged. `RizzCitizenSync` imports real citizens, adopts their Rizz codes, and retains the Ascent codes as aliases. Fictional citizens are excluded, and Voter accounts are not imported.
+Ascent installs the pinned private `main_character-client` gem through its Gemfile. Its adapter is `MainCharacter::Ascent::CitizenRecord`; MainCharacter's general person-import API and `person` identity-binding namespace remain unchanged. `MainCharacterCitizenSync` imports real citizens, adopts their MainCharacter codes, and retains the Ascent codes as aliases. Fictional citizens are excluded, and Voter accounts are not imported.
 
-After deploying the configured consumer, run `bin/rails rizz:sync_citizens`. It imports citizens and fetches names for those successfully placed. Names whose column shapes Rizz cannot read are held until Ascent supplies a current `CitizenNameReading`. Run `bin/rails rizz:read_overflow` with `TYPESAFE_API_KEY` to propose those readings, then `bin/rails rizz:review_names` to send uncertain readings to Rizz reviewers and retrieve their decisions. Rerun synchronization after readings are settled.
+After deploying the configured consumer, run `bin/rails main_character:sync_citizens`. It imports citizens and fetches names for those successfully placed. Names whose column shapes MainCharacter cannot read are held until Ascent supplies a current `CitizenNameReading`. Run `bin/rails main_character:read_overflow` with `TYPESAFE_API_KEY` to propose those readings, then `bin/rails main_character:review_names` to send uncertain readings to MainCharacter reviewers and retrieve their decisions. Rerun synchronization after readings are settled.
 
-`bin/rails rizz:refresh_names` revalidates the complete name cache. Held names, identity reviews, and possible local duplicates remain recorded in `rizz_syncs` for resolution.
+`bin/rails main_character:refresh_names` revalidates the complete name cache. Held names, identity reviews, and possible local duplicates remain recorded in `main_character_syncs` for resolution.
 
-The sibling Rizz integration workspace exercises persisted Ascent records and its name projection against a separate Rizz HTTP server. See [Railway staging deployment](railway-staging.md) for service configuration and rollout checks.
+The sibling MainCharacter integration workspace exercises persisted Ascent records and its name projection against a separate MainCharacter HTTP server. See [Railway staging deployment](railway-staging.md) for service configuration and rollout checks.

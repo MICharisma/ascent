@@ -1,16 +1,18 @@
-production: &rizz_names
-  rizz_names_poll:
-    class: RizzNamesPollJob
-    schedule: every 5 minutes
-  rizz_names_revalidate:
-    class: RizzNamesRevalidateJob
-    schedule: at 4am every day
-  rizz_onboarding_digests:
+production:
+  <<: &main_character_names
+    main_character_names_poll:
+      class: MainCharacterNamesPollJob
+      schedule: every 5 minutes
+    main_character_names_revalidate:
+      class: MainCharacterNamesRevalidateJob
+      schedule: at 4am every day
+  rizz_onboarding_digests: &rizz_onboarding_digests
     command: "RizzClaimHandoff.purge_spent_drafts!"
     schedule: every 5 minutes
 
 staging:
-  <<: *rizz_names
+  <<: *main_character_names
+  rizz_onboarding_digests: *rizz_onboarding_digests
 
 # production:
 #   periodic_cleanup:

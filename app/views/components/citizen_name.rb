@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 # A citizen's name with the family name carrying the weight; the other pieces
-# stay light. The pieces come from Rizz when the integration is on
-# (Citizen#display_name_parts). A name whose structure Rizz doesn't know is
+# stay light. The pieces come from MainCharacter when the integration is on
+# (Citizen#display_name_parts). A name whose structure MainCharacter doesn't know is
 # shown whole rather than guessing which part is the family name.
 class Views::Components::CitizenName < Views::ApplicationView
   prop :citizen, Citizen

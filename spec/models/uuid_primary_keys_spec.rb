@@ -63,9 +63,9 @@ RSpec.describe "UUIDv7 primary keys" do
 
   it "stores both legacy integer IDs and UUIDs in historical merge redirect columns" do
     citizen = create(:citizen)
-    legacy = CitizenMerge.create!(old_citizen_id: "12345", citizen: citizen, rizz_entity_id: SecureRandom.uuid, performed_by: "test", snapshot: {})
+    legacy = CitizenMerge.create!(old_citizen_id: "12345", citizen: citizen, main_character_entity_id: SecureRandom.uuid, performed_by: "test", snapshot: {})
     modern_id = SecureRandom.uuid_v7
-    modern = CitizenMerge.create!(old_citizen_id: modern_id, citizen: citizen, rizz_entity_id: SecureRandom.uuid, performed_by: "test", snapshot: {})
+    modern = CitizenMerge.create!(old_citizen_id: modern_id, citizen: citizen, main_character_entity_id: SecureRandom.uuid, performed_by: "test", snapshot: {})
 
     expect(CitizenMerge.find_by(old_citizen_id: "12345")).to eq(legacy)
     expect(CitizenMerge.find_by(old_citizen_id: modern_id)).to eq(modern)

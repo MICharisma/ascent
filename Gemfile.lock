@@ -16,6 +16,16 @@ GIT
       activesupport (>= 8.1)
 
 GIT
+  remote: https://github.com/MICharisma/main_character.git
+  revision: 7dbf48939862527b171b65943b789d86a6ee3283
+  branch: rename-main-character
+  glob: clients/main_character-client/*.gemspec
+  specs:
+    main_character-client (0.1.0)
+      json (~> 2.7)
+      net-http (~> 0.4)
+
+GIT
   remote: https://github.com/MICharisma/mixing_board.git
   revision: 20e3e9d82e37ba2698a6f22ca66cefb8394c1878
   ref: 20e3e9d82e37ba2698a6f22ca66cefb8394c1878
@@ -41,16 +51,6 @@ GIT
   specs:
     rizz-auth (0.1.0)
       jwt (>= 2.9, < 4)
-
-GIT
-  remote: https://github.com/MICharisma/rizz.git
-  revision: 5f64cfea8e3e044a1696f36cc77ac55bbc9dfedd
-  ref: 5f64cfea8e3e044a1696f36cc77ac55bbc9dfedd
-  glob: clients/rizz-client/*.gemspec
-  specs:
-    rizz-client (0.1.0)
-      json (~> 2.7)
-      net-http (~> 0.4)
 
 GIT
   remote: https://github.com/MICharisma/shout_outs.git
@@ -687,6 +687,7 @@ DEPENDENCIES
   kamal
   literal
   loud_speaking_module!
+  main_character-client!
   mixing_board!
   oaken (~> 1.0)
   omniauth-google-oauth2 (~> 1.2)
@@ -704,7 +705,6 @@ DEPENDENCIES
   rails-jsdom (~> 0.2.1)
   rgeo-geojson (~> 2.2)
   rizz-auth!
-  rizz-client!
   rspec-rails
   rubocop-rails-omakase
   ruby-lsp (~> 0.26.11)

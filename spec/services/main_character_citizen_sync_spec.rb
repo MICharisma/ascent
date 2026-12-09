@@ -1,11 +1,11 @@
 require "rails_helper"
-require "rizz-client"
+require "main_character-client"
 
-RSpec.describe RizzCitizenSync do
+RSpec.describe MainCharacterCitizenSync do
   let(:citizen) { create(:citizen, first_name: "Marisol", middle_name: nil, last_name: "Vega", username: "vega_ms_2a", username_status: "provisional", entity_code: "CITIZEN-VEGA_MS_2A", fictional: false) }
-  let(:client) { double("Rizz client") }
+  let(:client) { double("MainCharacter client") }
   let(:entity_id) { SecureRandom.uuid }
-  let(:response) { { "entity_id" => entity_id, "version" => 1, "qualified_code" => "MIC-RZZ-VEGA" } }
+  let(:response) { { "entity_id" => entity_id, "version" => 1, "qualified_code" => "MIC-MAIN-VEGA" } }
   let(:sync) { described_class.new(client: client) }
 
   it "gives a restored earlier snapshot a fresh revision and then skips it when unchanged" do
@@ -29,7 +29,7 @@ RSpec.describe RizzCitizenSync do
     requests = []
     allow(client).to receive(:import_person) do |payload, idempotency_key:|
       requests << [ payload.deep_dup, idempotency_key ]
-      raise Rizz::Unavailable, "Response lost" if requests.size == 1
+      raise MainCharacter::Unavailable, "Response lost" if requests.size == 1
       response
     end
     expect(sync.call(citizen).state).to eq("failed")
@@ -38,12 +38,12 @@ RSpec.describe RizzCitizenSync do
   end
 
   it "uses a new transport key when retrying an optimistic version conflict" do
-    RizzSync.create!(citizen: citizen, state: "synced", rizz_entity_id: entity_id, rizz_code: "MIC-RZZ-VEGA", rizz_version: 1, source_revision: "earlier")
+    MainCharacterSync.create!(citizen: citizen, state: "synced", main_character_entity_id: entity_id, main_character_code: "MIC-MAIN-VEGA", main_character_version: 1, source_revision: "earlier")
     requests = []
     allow(client).to receive(:entity).with(entity_id).and_return({ "version" => 2 })
     allow(client).to receive(:import_person) do |payload, idempotency_key:|
       requests << [ payload.deep_dup, idempotency_key ]
-      raise Rizz::Error.new(409, { "error" => "conflict" }) if requests.size == 1
+      raise MainCharacter::Error.new(409, { "error" => "conflict" }) if requests.size == 1
       response.merge("version" => 3)
     end
     expect(sync.call(citizen).state).to eq("synced")
@@ -56,7 +56,7 @@ RSpec.describe RizzCitizenSync do
     imports = []
     allow(client).to receive(:import_person) { |payload, **| imports << payload; response }
     sync.call(citizen)
-    row = citizen.rizz_sync
+    row = citizen.main_character_sync
     row.update!(source_revision: row.source_revision.split(":").first)
     expect { sync.call(citizen) }.not_to change(imports, :size)
   end
@@ -65,7 +65,7 @@ RSpec.describe RizzCitizenSync do
     imports = []
     allow(client).to receive(:import_person) { |payload, **| imports << payload; response }
     sync.call(citizen)
-    row = citizen.rizz_sync
+    row = citizen.main_character_sync
     digest = row.source_revision.split(":").first
     row.update!(state: "failed", source_revision: digest)
     expect(sync.call(citizen.reload).state).to eq("synced")
@@ -74,9 +74,9 @@ RSpec.describe RizzCitizenSync do
   end
 
   it "preserves the legacy request key when an unbound import lost its response" do
-    allow(client).to receive(:import_person).and_raise(Rizz::Unavailable, "Response lost")
+    allow(client).to receive(:import_person).and_raise(MainCharacter::Unavailable, "Response lost")
     sync.call(citizen)
-    row = citizen.rizz_sync
+    row = citizen.main_character_sync
     digest = row.source_revision.split(":").first
     row.update!(source_revision: digest)
     expect(client).to receive(:import_person).with(hash_including("source_revision" => digest), idempotency_key: "citizen-#{citizen.id}-#{digest}").and_return(response)
@@ -84,15 +84,15 @@ RSpec.describe RizzCitizenSync do
   end
 
   it "keeps a pending legacy identity review under its existing revision" do
-    allow(client).to receive(:import_person).and_raise(Rizz::Unavailable, "Response lost")
+    allow(client).to receive(:import_person).and_raise(MainCharacter::Unavailable, "Response lost")
     sync.call(citizen)
-    row = citizen.rizz_sync
+    row = citizen.main_character_sync
     digest = row.source_revision.split(":").first
     review_id = SecureRandom.uuid
     row.update!(state: "review", source_revision: digest, review_id: review_id)
     expect(client).to receive(:import_person).with(hash_including("source_revision" => digest), idempotency_key: "citizen-#{citizen.id}-#{digest}")
       .and_return({ "status" => "review_required", "review_id" => review_id })
     expect(sync.call(citizen.reload).state).to eq("review")
-    expect(citizen.rizz_sync.reload.review_id).to eq(review_id)
+    expect(citizen.main_character_sync.reload.review_id).to eq(review_id)
   end
 end

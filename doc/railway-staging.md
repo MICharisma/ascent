@@ -1,4 +1,4 @@
-# Deploy Ascent staging with Rizz
+# Deploy Ascent staging with MainCharacter
 
 Use the Ascent Railway project's `staging` environment and `begin.ascent.ing`.
 Deploy the reviewed `codex/railway-staging` branch from `MICharisma/ascent` with
@@ -13,16 +13,16 @@ Store these settings in Doppler `ascent/stg` and copy them to the web service:
 
 | Variable | Value |
 |---|---|
-| `BUNDLE_GITHUB__COM` | `x-access-token:<read-only Rizz repository token>` |
-| `RIZZ_ENDPOINT` | `https://rizz.mikeymicrophone.fun` |
-| `RIZZ_SCOPE` | `ascent.staging` |
-| `RIZZ_API_TOKEN` | A separate Ascent staging client credential |
+| `BUNDLE_GITHUB__COM` | `x-access-token:<read-only MainCharacter repository token>` |
+| `MAIN_CHARACTER_ENDPOINT` | `https://rizz.mikeymicrophone.fun` |
+| `MAIN_CHARACTER_SCOPE` | `ascent.staging` |
+| `MAIN_CHARACTER_API_TOKEN` | A separate Ascent staging client credential |
 | `TYPESAFE_API_KEY` | The configured key for Jev name readings |
 | `SKIP_SEEDS` | `1` during deployment |
 
-Provision that client in Rizz using `rizz:provision_client`, with
-`RIZZ_SOURCE_KEY=ascent:people`, `RIZZ_CLIENT_NAME=Ascent staging`, and
-`RIZZ_PUBLIC_FIGURES=1`. Run `rizz:embed_origins` for the same scope with
+Provision that client in MainCharacter using `main_character:provision_client`, with
+`MAIN_CHARACTER_SOURCE_KEY=ascent:people`, `MAIN_CHARACTER_CLIENT_NAME=Ascent staging`, and
+`MAIN_CHARACTER_PUBLIC_FIGURES=1`. Run `main_character:embed_origins` for the same scope with
 `EMBED_ORIGINS=https://begin.ascent.ing`. Keep the identity-authority credential
 separate from the consumer credential.
 
@@ -42,11 +42,11 @@ profile, a candidacy, and the mountain pages. Verify that legacy `PERSON-` codes
 resolve to the same Citizen IDs, and that existing channel owners, Voter
 accounts, and ratings remain intact.
 
-Run `bin/rails rizz:sync_citizens` to import real citizens and cache their names.
+Run `bin/rails main_character:sync_citizens` to import real citizens and cache their names.
 Inspect the reported states: failed imports require repair; held names need a
-current reading through `rizz:read_overflow` and, when uncertain,
-`rizz:review_names`. Rerun synchronization after settling those readings. Identity reviews
+current reading through `main_character:read_overflow` and, when uncertain,
+`main_character:review_names`. Rerun synchronization after settling those readings. Identity reviews
 and possible local duplicates require decisions before those records can finish
-adopting Rizz codes. Verify a synced Citizen's page and code alias after import.
+adopting MainCharacter codes. Verify a synced Citizen's page and code alias after import.
 The recurring jobs poll name changes every five minutes and revalidate names
 at 4am each day.
