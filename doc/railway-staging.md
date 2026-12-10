@@ -1,9 +1,10 @@
 # Deploy Ascent staging with MainCharacter
 
 Use the Ascent Railway project's `staging` environment and `begin.ascent.ing`.
-Deploy the reviewed `codex/railway-staging` branch from `MICharisma/ascent` with
-the repository Dockerfile. It fetches the seed catalog and shared importer at
-the submodule commits recorded in the Dockerfile.
+Railway is configured to build the `build` branch from `MICharisma/ascent` with
+the repository Dockerfile. An explicit upload can deploy a different reviewed
+revision; check the deployment before continuing. The Dockerfile fetches the seed
+catalog and shared importer at its recorded submodule commits.
 
 Keep the existing primary, cache, queue, and cable database URLs and upload
 volume. Rails runs with `RAILS_ENV=staging`; the public domain routes to port 80,
@@ -30,6 +31,8 @@ separate from the consumer credential.
 
 Back up the primary database and rehearse the [Citizen compatibility
 migrations](citizen-migration.md#database-compatibility) against the backup.
+Before the MainCharacter rename, compare Ascent sync entity and review IDs with MainCharacter, and compare person and candidacy bindings with current Ascent IDs. If earlier UUID migrations left stale IDs, back up both databases and reconcile the bindings and sync records before running imports. Check `citizen_merges` and `candidacy_merges` when old records were consolidated, and preserve their history. Clear a stale name-feed cursor so the renamed client can establish a current cursor.
+
 Stop the old web deployment before applying the upgrade. Its writers use the
 old table and column names. The new deployment's `./bin/rails db:prepare`
 pre-deploy command applies the schema and data migrations.
