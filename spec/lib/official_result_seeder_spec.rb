@@ -63,12 +63,15 @@ RSpec.describe OfficialResultSeeder do
     expect(OfficialResult.count).to eq(0)
   end
 
-  describe "the Senate data files" do
-    it "each cite an official source and decide one 2026 Senate general race" do
-      described_class.paths.each do |path|
+  describe "the data files" do
+    it "each cite an official source and decide one 2026 Senate or House general race" do
+      paths = described_class.paths
+      expect(paths.map { File.basename(File.dirname(File.dirname(it))) }.uniq).to contain_exactly("senate", "house")
+
+      paths.each do |path|
         data = YAML.load_file(path).fetch("result")
 
-        expect(data.fetch("race")).to match(/\ARACE-USA-[A-Z]{2}-SENATOR-2026_GENERAL\z/), path
+        expect(data.fetch("race")).to match(/\ARACE-USA-[A-Z]{2}-(SENATOR|CONGRESS-CD_(\d+|AL))-2026_GENERAL\z/), path
         expect(Race::DECIDED_BY).to include(data.fetch("decided_by")), path
         expect(data.fetch("source").fetch("url")).to start_with("https://"), path
         expect(data.fetch("candidates").count { it["winner"] }).to eq(1), path
