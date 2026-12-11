@@ -34,6 +34,7 @@ RSpec.describe SeedLayers do
       expect(MunicipalitySeeder).to receive(:seed)
       expect(YearSeeder).to receive(:seed)
       expect(GubernatorialRaceSeeder).to receive(:seed)
+      expect(OfficialResultSeeder).to receive(:seed)
       expect(SeedManifests).to receive(:seed)
       expect(VoterSeeder).not_to receive(:seed)
       expect(ElectionSeeder).not_to receive(:seed)
