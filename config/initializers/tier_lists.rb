@@ -11,7 +11,7 @@ TierLists.configure do |config|
   config.shelf_label = "From your saved items"
   config.shelf_resolver = ->(voter) {
     sections = Views::Engagements::IndexView::SECTIONS
-    Engagements::Engagement.where(actor: voter, kind: %w[bookmark favorite follow], engageable_type: TierLists.content_sources.keys)
+    Engagements::Engagement.readable_by(voter).where(actor: voter, kind: %w[bookmark favorite follow], engageable_type: TierLists.content_sources.keys)
       .recent_first.limit(60).includes(:engageable)
       .group_by(&:kind).sort_by { |kind, _| sections.keys.index(kind) }
       .to_h { |kind, engagements| [ sections.fetch(kind), engagements.map(&:engageable) ] }

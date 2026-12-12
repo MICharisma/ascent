@@ -68,24 +68,5 @@ MixingBoard.configure do |config|
     appealable: false,
     promotable: false
 
-  config.register_subject "TierLists::List",
-    category: :list,
-    status_column: :privacy,
-    pending_values: %w[unreviewed unreviewed_secret],
-    owner_column: :owner_id,
-    queue_includes: [ :owner ],
-    queueable: true,
-    reportable: true,
-    appealable: false,
-    promotable: false
-
-  config.register_subject "TierLists::ListedItem",
-    category: :list,
-    status_column: :privacy,
-    pending_values: %w[unreviewed unreviewed_secret],
-    queue_includes: [ { list: :owner } ],
-    queueable: true,
-    reportable: true,
-    appealable: false,
-    promotable: false
+  config.register_tier_lists
 end

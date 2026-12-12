@@ -20,7 +20,8 @@ Engagements.configure do |config|
     end
   }
 
-  config.index_renderer = ->(_view, engagements:, summary:, **) {
+  config.index_renderer = ->(view, engagements:, summary:, **) {
+    engagements = engagements.select { |e| e.engageable_type != "TierLists::List" || e.engageable&.visible_to_viewer?(view.current_voter) }
     Views::Engagements::IndexView.new(engagements: engagements, summary: summary)
   }
 
@@ -36,9 +37,27 @@ Engagements.configure do |config|
 end
 
 Rails.application.config.to_prepare do
-  TierLists::List.include Engagements::Engageable
+  # Engageable installs its own visible_to scope for hidden records. Slates
+  # do not support hiding, and must keep Tier Lists' publication policy.
+  unless TierLists::List.include?(Engagements::Engageable)
+    TierLists::List.singleton_class.alias_method :readable_by, :visible_to
+    TierLists::List.include Engagements::Engageable
+    TierLists::List.singleton_class.alias_method :visible_to, :readable_by
+  end
+
+  Engagements::Engagement.scope :readable_by, ->(voter) {
+    where.not(engageable_type: "TierLists::List").or(
+      where(engageable_type: "TierLists::List", engageable_id: TierLists::List.visible_to(voter).select(:id))
+    )
+  }
 
   Engagements::EngagementsController.class_eval do
+    before_action only: :create do
+      if params[:engageable_type] == "TierLists::List"
+        TierLists::List.visible_to(current_voter).find(params[:engageable_id])
+      end
+    end
+
     private
 
     def action_policy_target

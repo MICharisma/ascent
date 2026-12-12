@@ -12,6 +12,20 @@ RSpec.describe "Engagements", type: :request do
     post "/saved", params: { engageable_type: record.class.name, engageable_id: record.id, kind: kind }, headers: headers
   end
 
+  it "keeps resubmitted slates out of saved items and the builder shelf" do
+    slate = TierLists::List.create!(owner: flint_voter, name: "Local races", privacy: :published)
+    sign_in lansing_voter
+    mark slate, :bookmark
+    expect(response).to have_http_status(:ok)
+    slate.update!(name: "New picks awaiting review")
+    get "/saved"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include(slate.name)
+    expect(TierLists.shelf_resolver.call(lansing_voter).values.flatten).not_to include(slate)
+    mark slate, :favorite
+    expect(response).to have_http_status(:not_found)
+  end
+
   describe "marking a record" do
     it "asks a signed-out visitor to sign in instead of saving anything" do
       sign_in_path = new_voter_session_path

@@ -29,6 +29,10 @@ RSpec.describe "TierLists integration in Ascent", type: :request do
 
     # Moderators see the unreviewed Slate in /moderation and can approve it
     sign_out voter
+    expect(TierLists::List.visible_to(nil)).not_to include(list)
+    get tier_lists.list_path(list)
+    expect(response).to have_http_status(:not_found)
+
     sign_in moderator
     expect(MixingBoard::Queue.call(actor: moderator)).to include(list)
 

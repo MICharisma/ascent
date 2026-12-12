@@ -27,8 +27,8 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/mixing_board.git
-  revision: d35df4d75ed3075c5d916856e3d3b385d4648fea
-  ref: d35df4d75ed3075c5d916856e3d3b385d4648fea
+  revision: dabbe01fa502045bbfb41c943512ccc19052e817
+  ref: dabbe01fa502045bbfb41c943512ccc19052e817
   specs:
     mixing_board (0.1.0)
       rails (>= 8.1, < 9)
@@ -64,8 +64,8 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/tier_lists.git
-  revision: ed95c9ae6e6cf851b1b640b2714516c96ed4f0ae
-  ref: ed95c9ae6e6cf851b1b640b2714516c96ed4f0ae
+  revision: 85d1450153363eb6d2c4ad1fd28679c1c4399356
+  ref: 85d1450153363eb6d2c4ad1fd28679c1c4399356
   specs:
     tier_lists (0.1.0)
       loud_speaking_module
