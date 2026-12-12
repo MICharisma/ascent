@@ -105,7 +105,7 @@ end
 
 ### 5. Architecture Documentation Enhancement
 
-**Added Governance & Policy Models** to `/doc/llm-assistant/project-context/architecture.md`:
+**Added Governance & Policy Models** to [the architecture notes](https://linear.app/ascent-approval/document/ascent-elections-jurisdictions-and-identity-reconciliation-420c2f195fb6):
 
 **8 New Models Specified**:
 1. **GoverningBody** - Actual governing entities (City Council, Legislature)

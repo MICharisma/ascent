@@ -50,11 +50,11 @@ This session established the foundational architecture for the Ascent approval v
 
 ### New Files
 - `CLAUDE.md` - Comprehensive guidance for future Claude instances
-- `doc/llm-assistant/project-context/architecture.md` - Foundation models documentation
+- [architecture](https://linear.app/ascent-approval/document/ascent-elections-jurisdictions-and-identity-reconciliation-420c2f195fb6) - Foundation models documentation
 - `doc/sessions/2025-06-18-foundation-models-and-generators.md` - This session recap
 
 ### Modified Files
-- Enhanced `doc/llm-assistant/project-context/architecture.md` with generator planning
+- Enhanced [architecture](https://linear.app/ascent-approval/document/ascent-elections-jurisdictions-and-identity-reconciliation-420c2f195fb6) with generator planning
 
 ## Architecture Insights
 

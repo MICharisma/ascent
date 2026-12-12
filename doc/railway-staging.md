@@ -30,7 +30,7 @@ separate from the consumer credential.
 ## Migrate existing staging data
 
 Back up the primary database and rehearse the [Citizen compatibility
-migrations](citizen-migration.md#database-compatibility) against the backup.
+migrations](https://linear.app/ascent-approval/document/ascent-elections-jurisdictions-and-identity-reconciliation-420c2f195fb6) against the backup.
 Before the MainCharacter rename, compare Ascent sync entity and review IDs with MainCharacter, and compare person and candidacy bindings with current Ascent IDs. If earlier UUID migrations left stale IDs, back up both databases and reconcile the bindings and sync records before running imports. Check `citizen_merges` and `candidacy_merges` when old records were consolidated, and preserve their history. Clear a stale name-feed cursor so the renamed client can establish a current cursor.
 
 Stop the old web deployment before applying the upgrade. Its writers use the
