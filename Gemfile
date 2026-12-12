@@ -2,7 +2,7 @@ source "https://rubygems.org"
 ruby "4.0.10"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "~> 8.1", ">= 8.1.2"
+gem "rails", "~> 8.1.4", ">= 8.1.4.1"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Use postgresql as the database for Active Record
@@ -22,7 +22,7 @@ end
 if ENV["MAIN_CHARACTER_CLIENT_PATH"] && !ENV["MAIN_CHARACTER_CLIENT_PATH"].empty?
   gem "main_character-client", path: ENV.fetch("MAIN_CHARACTER_CLIENT_PATH")
 else
-  gem "main_character-client", git: "https://github.com/MICharisma/main_character.git", branch: "rename-main-character", glob: "clients/main_character-client/*.gemspec"
+  gem "main_character-client", git: "https://github.com/MICharisma/main_character.git", ref: "6d10a752b9cf00f49a2fc870f79e8fc8a24e891f", glob: "clients/main_character-client/*.gemspec"
 end
 
 if ENV["ENGAGEMENTS_PATH"]
@@ -101,7 +101,8 @@ gem "kamal", require: false
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
 
-gem "image_processing", "~> 1.14"
+gem "image_processing", "~> 2.0", ">= 2.0.3"
+gem "ruby-vips"
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
@@ -138,7 +139,7 @@ group :test do
   gem "simplecov", require: false
   gem "simplecov-html", require: false
 
-  gem "rails-jsdom", "~> 0.2.1"
+  gem "rails-jsdom", "~> 0.5.0"
   gem "insta", "~> 0.3.0", require: false
 end
 
@@ -155,4 +156,4 @@ gem "rgeo-geojson", "~> 2.2"
 
 gem "ahoy_matey", "~> 5.5"
 
-gem "postshiba", git: "https://github.com/postshiba/postshiba-ruby.git"
+gem "postshiba", git: "https://github.com/postshiba/postshiba-ruby.git", ref: "87c93924549c136c94b0285c8e0ffc7c07c4624c"
