@@ -87,6 +87,14 @@ module Seeds
     end
 
     def call(paths)
+      InEarMonitor.measure(:seed_import) do |stats|
+        result = import_library(paths)
+        stats.merge!(created: result[:created].size, unchanged: result[:unchanged].size, rejected: result[:conflicts].size)
+        result
+      end
+    end
+
+    private def import_library(paths)
       @report = empty_report
       records = read(paths)
       validate_records!(records)

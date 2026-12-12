@@ -8,6 +8,14 @@ GIT
       turbo-rails
 
 GIT
+  remote: https://github.com/MICharisma/in_ear_monitor.git
+  revision: 8c5234ec4537fd89f16e2b5720b3e33ac128b611
+  ref: 8c5234ec4537fd89f16e2b5720b3e33ac128b611
+  specs:
+    in_ear_monitor (0.1.0)
+      activesupport (>= 8.1, < 9)
+
+GIT
   remote: https://github.com/MICharisma/loud_speaking_module.git
   revision: b53799bf43d7795dd871ffdcfd311b60e6ea8320
   ref: b53799bf43d7795dd871ffdcfd311b60e6ea8320
@@ -687,6 +695,7 @@ DEPENDENCIES
   faker
   image_processing (~> 2.0, >= 2.0.3)
   importmap-rails
+  in_ear_monitor!
   insta (~> 0.3.0)
   jbuilder
   kamal

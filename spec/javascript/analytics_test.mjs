@@ -204,3 +204,11 @@ test("opt-outs suppress browser events, missing window.umami is safe, and paths 
   assert.equal(app.analytics.cleanPath("/invite/private-token?ref=abc"), "/invite/:token")
   assert.equal(app.analytics.cleanPath("/influencers/private-token?q=example"), "/influencers/:token")
 })
+
+test("Mountain details stay out of Umami custom events", async () => {
+  const app = await harness()
+  app.analytics.track("rating_changed", { candidacy_id: "private", race_id: "private", input_method: "slider", unexpected: "private" })
+  const event = app.umamiEvents.find(item => item.name === "rating_changed")
+  assert.deepEqual(Object.keys(event.payload), ["input_method"])
+  assert.equal(app.events.find(item => item.name === "rating_changed").properties.candidacy_id, "private")
+})

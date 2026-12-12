@@ -1,5 +1,8 @@
 production:
   <<: &main_character_names
+    deliver_speaker_activity:
+      command: "InEarMonitor::Outbox.deliver"
+      schedule: every minute
     main_character_names_poll:
       class: MainCharacterNamesPollJob
       schedule: every 5 minutes

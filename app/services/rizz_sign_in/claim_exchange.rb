@@ -10,7 +10,9 @@ module RizzSignIn
     EmailTaken = Class.new(Conflict)
 
     def self.call(**args)
-      new(**args).call
+      InEarMonitor.measure(:rizz_handoff) do |stats|
+        new(**args).call.tap { |result| stats[result.status == :ok ? :accepted : :rejected] = 1 }
+      end
     end
 
     def initialize(operation_id:, receipt:, rizz_sub:, rizz_session_epoch:)

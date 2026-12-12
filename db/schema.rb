@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -451,6 +451,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_230000) do
     t.datetime "updated_at", null: false
     t.index ["entity_code"], name: "index_images_on_entity_code", unique: true
     t.index ["url"], name: "index_images_on_url", unique: true
+  end
+
+  create_table "in_ear_monitor_outbox", id: :uuid, default: nil, force: :cascade do |t|
+    t.string "sub", null: false
+    t.string "event", null: false
+    t.jsonb "details", null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "available_at", null: false
+    t.index ["available_at", "id"], name: "index_in_ear_monitor_outbox_on_available_at_and_id"
   end
 
   create_table "invites", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
