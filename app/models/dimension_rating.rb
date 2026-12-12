@@ -9,6 +9,7 @@ class DimensionRating < ApplicationRecord
   validate :value_on_dimension_scale, if: :dimension
 
   before_validation :adopt_dimension_version, if: :dimension
+  after_save { MixingBoard::AutomaticApproval.record!(self, scores: [ value ]) if saved_change_to_value? }
   after_create { record_revision "rate" }
   after_update { record_revision "change" if saved_change_to_value? }
   before_destroy { record_revision "clear" unless destroyed_by_association }

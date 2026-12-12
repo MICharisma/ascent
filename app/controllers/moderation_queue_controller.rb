@@ -146,7 +146,7 @@ class ModerationQueueController < ApplicationController
 
   def resolve_subject!
     klass = MixingBoard.subject_class(params[:subject_type])
-    klass.find(params[:id])
+    MixingBoard.configuration.review_scope(klass).find(params[:id])
   end
 
   def queue_context

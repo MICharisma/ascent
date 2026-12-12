@@ -27,7 +27,13 @@ class PublicMountain < ApplicationRecord
     end
 
     self.preview_png = MountainPreview.new(snapshot).png
-    save!
+    transaction do
+      save!
+      if saved_change_to_snapshot? && !voter.profile_hidden?
+        scores = candidates.filter_map { |candidate| candidate["rating"] }
+        MixingBoard::AutomaticApproval.record!(self, scores: [ mountain.saved_baseline, *scores ])
+      end
+    end
   end
 
   def title

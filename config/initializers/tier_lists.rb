@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 TierLists.configure do |config|
+  config.restricted_content_types = %w[ShoutOut Voter PublicMountain Channel Communication]
   config.list_label = "Slate"
   config.owner_class_name = "Voter"
   config.owner_resolver = ->(controller) { controller.current_voter }

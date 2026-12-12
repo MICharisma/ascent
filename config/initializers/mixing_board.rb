@@ -55,7 +55,9 @@ MixingBoard.configure do |config|
   config.register_subject "VoterLink",
     category: :profile,
     content_fields: [ :label, :url ],
-    queueable: false,
+    owner_column: :voter_id,
+    queue_scope: ->(scope) { scope.active.where(voter: Voter.influencers.publicly_visible.where(public_influencer: true)) },
+    queueable: true,
     reportable: true,
     appealable: false,
     promotable: false
@@ -63,7 +65,9 @@ MixingBoard.configure do |config|
   config.register_subject "VoterStatement",
     category: :profile,
     content_fields: [ :body ],
-    queueable: false,
+    owner_column: :voter_id,
+    queue_scope: ->(scope) { scope.active.where(voter: Voter.influencers.publicly_visible.where(public_influencer: true)) },
+    queueable: true,
     reportable: true,
     appealable: false,
     promotable: false

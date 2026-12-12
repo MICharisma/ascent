@@ -1,10 +1,9 @@
-# Profile statements and links go live when saved. A moderator can hide one after a report, and the
-# voter's own active switch never brings it back.
 module ModeratedVoterContent
   extend ActiveSupport::Concern
 
   included do
     scope :visible, -> { active.where(moderation_status: "approved") }
+    before_create :submit_profile_content
     before_update :advance_moderation_revision, if: :moderated_content_changed?
   end
 
@@ -26,7 +25,15 @@ module ModeratedVoterContent
     changes.keys.intersect?(moderated_fields)
   end
 
+  def submit_profile_content
+    return if hidden_by_moderators? || voter.admin?
+
+    self.moderation_status = "pending"
+    moderation_status_will_change!
+  end
+
   def advance_moderation_revision
     self.moderation_revision += 1
+    submit_profile_content
   end
 end
