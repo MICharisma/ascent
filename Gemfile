@@ -109,7 +109,7 @@ group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 
   gem "rspec-rails"
-  gem "shoulda"
+  gem "shoulda-matchers", "~> 8.0"
   gem "faker"
   gem "oaken", "~> 1.0"
   gem "rails-controller-testing"
