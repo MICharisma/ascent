@@ -2,6 +2,8 @@
 
 Rails.application.config.to_prepare do
   MixingBoard.configuration.authorize_adapter = MixingBoard::TableAuthorizer.new(
+    domain: :ascent, role_for: :role.to_proc,
+    actor_eligible: ->(actor) { actor.is_a?(Voter) },
     fallback: AscentModerationAuthorizer
   )
 end
