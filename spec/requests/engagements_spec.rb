@@ -91,6 +91,19 @@ RSpec.describe "Engagements", type: :request do
       expect(lansing_voter.engagements.follow.where(engageable: office)).to exist
     end
 
+    it "offers an approach every kind of mark" do
+      approach = create(:approach, :affordable_housing_program)
+      sign_in lansing_voter
+
+      get approach_path(approach)
+      expect(response.parsed_body.css("nav.action-bar .action-label").map(&:text)).to eq(%w[Save Favorite Follow Hide Share])
+
+      %i[bookmark favorite follow hide].each do |kind|
+        mark approach, kind
+        expect(lansing_voter.engagements.where(engageable: approach, kind: kind)).to exist
+      end
+    end
+
     it "lets voters follow an influencer, whose own saved marks stay theirs" do
       sign_in lansing_voter
 
@@ -179,6 +192,21 @@ RSpec.describe "Engagements", type: :request do
     sign_in flint_voter
     get issues_path
     expect(response.body).to include("Inadequate School Funding")
+  end
+
+  it "takes a hidden approach out of that voter's approaches list only" do
+    housing_program = create(:approach, :affordable_housing_program)
+    create(:approach, :school_improvement_initiative)
+    create(:engagement, actor: lansing_voter, engageable: housing_program, kind: :hide)
+
+    sign_in lansing_voter
+    get approaches_path
+    expect(response.body).not_to include("Affordable Housing Development Program")
+    expect(response.body).to include("School Improvement Initiative")
+
+    sign_in flint_voter
+    get approaches_path
+    expect(response.body).to include("Affordable Housing Development Program")
   end
 
   describe "the saved page" do

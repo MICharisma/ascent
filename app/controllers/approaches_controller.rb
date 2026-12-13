@@ -3,7 +3,7 @@ class ApproachesController < ApplicationController
 
   # GET /approaches or /approaches.json
   def index
-    approaches = Approach.includes(issue: :topic).by_topic(filters["topic_id"]).by_issue(filters["issue_id"]).order(:title, :id)
+    approaches = Approach.includes(issue: :topic).by_topic(filters["topic_id"]).by_issue(filters["issue_id"]).visible_to(current_voter).order(:title, :id)
     approaches = approaches.titled_like(filters["q"]) if filters["q"].present?
     @pagy, @approaches = pagy(approaches)
     render Views::Approaches::IndexView.new(approaches: @approaches, pagy: @pagy, parent: filtering_issue, filters: filters,
