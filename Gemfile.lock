@@ -61,6 +61,14 @@ GIT
       jwt (>= 2.9, < 4)
 
 GIT
+  remote: https://github.com/MICharisma/roll_call.git
+  revision: 29e37c9a30907f5b78aff0acf2a7db7f318e86fa
+  ref: 29e37c9a30907f5b78aff0acf2a7db7f318e86fa
+  specs:
+    roll_call (0.1.0)
+      rails (>= 8.1)
+
+GIT
   remote: https://github.com/MICharisma/shout_outs.git
   revision: f5722331283f954603ad696a32c6f19652162859
   ref: f5722331283f954603ad696a32c6f19652162859
@@ -729,6 +737,7 @@ DEPENDENCIES
   rails-jsdom (~> 0.5.0)
   rgeo-geojson (~> 2.2)
   rizz-auth!
+  roll_call!
   rspec-rails
   rubocop-rails-omakase
   ruby-lsp (~> 0.26.11)

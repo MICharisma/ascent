@@ -159,3 +159,12 @@
 .report-fields {
   @apply grid grid-cols-[auto_1fr];
 }
+
+.roll-call,
+.roll-call form {
+  @apply flex flex-col items-start;
+}
+
+.roll-call .pill-button {
+  @apply whitespace-normal wrap-anywhere;
+}

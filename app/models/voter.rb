@@ -1,4 +1,5 @@
 class Voter < ApplicationRecord
+  has_many :roll_call_rounds, class_name: "RollCall::Round", as: :owner, dependent: :destroy
   # Include default devise modules. Others available are:
   # :registerable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :confirmable, :registerable,

@@ -12,12 +12,15 @@ class Views::Citizens::IndexView < Views::ApplicationView
     IndexPage(title: "Citizens", records: @citizens, pagy: @pagy, noun: "citizen", frame: "citizens-list", eyebrow: "Candidates",
       lede: "Everyone who has stood for an office on Ascent, by surname. Search for a name, or pick a state.",
       trail: [ [ "Elections", elections_path ] ], clear_path: citizens_path,
-      actions: (method(:new_citizen_link) if scaffold_new_resource_visible?(Citizen)), filters: method(:filter_form)) { citizen_row(it) }
+      actions: method(:citizen_actions), filters: method(:filter_form)) { citizen_row(it) }
   end
 
   private
 
-  def new_citizen_link
+  def citizen_actions
+    PillLink(label: "Roll Call", path: roll_calls_path)
+    return unless scaffold_new_resource_visible?(Citizen)
+
     PillLink(label: "New citizen", path: new_citizen_path, icon: :plus)
   end
 

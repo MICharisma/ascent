@@ -1,5 +1,11 @@
 source "https://rubygems.org"
 
+if ENV["ROLL_CALL_PATH"]
+  gem "roll_call", path: ENV.fetch("ROLL_CALL_PATH")
+else
+  gem "roll_call", git: "https://github.com/MICharisma/roll_call.git", ref: "29e37c9a30907f5b78aff0acf2a7db7f318e86fa"
+end
+
 gem "in_ear_monitor", git: "https://github.com/MICharisma/in_ear_monitor.git", ref: "8c5234ec4537fd89f16e2b5720b3e33ac128b611"
 gem "mcp", "~> 1.6"
 ruby "4.0.10"

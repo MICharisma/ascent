@@ -148,3 +148,15 @@
 .report-fields {
   @apply gap-x-3 gap-y-1;
 }
+
+.roll-call {
+  @apply mx-auto max-w-2xl gap-4 pt-8 pb-16;
+}
+
+.roll-call form {
+  @apply gap-2;
+}
+
+.roll-call .pill-button {
+  @apply h-auto min-h-11 py-2;
+}

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_231000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_051000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -1040,6 +1040,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_231000) do
     t.check_constraint "voter_id IS NOT NULL AND rizz_claim_handoff_id IS NULL OR voter_id IS NULL AND rizz_claim_handoff_id IS NOT NULL", name: "rizz_claim_receipts_subject"
   end
 
+  create_table "roll_call_attempts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "round_id", null: false
+    t.integer "round_position", null: false
+    t.string "game_type", null: false
+    t.string "practice_key", null: false
+    t.uuid "subject_entity_id", null: false
+    t.uuid "chosen_entity_id"
+    t.boolean "is_correct", null: false
+    t.integer "time_elapsed_ms", null: false
+    t.integer "correct_streak", null: false
+    t.datetime "due_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["practice_key", "created_at", "id"], name: "index_roll_call_attempts_on_practice_key_and_created_at_and_id"
+    t.index ["round_id", "round_position"], name: "index_roll_call_attempts_on_round_id_and_round_position", unique: true
+  end
+
+  create_table "roll_call_rounds", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "owner_type", null: false
+    t.uuid "owner_id", null: false
+    t.string "game_type", null: false
+    t.jsonb "questions", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "question_started_at"
+    t.datetime "paused_at"
+    t.datetime "finished_at"
+    t.integer "question_elapsed_ms", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_type", "owner_id"], name: "index_roll_call_rounds_on_owner"
+  end
+
   create_table "rule_conditions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "kind", default: 0, null: false
@@ -1479,6 +1511,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_231000) do
   add_foreign_key "rizz_claim_handoffs", "voters", column: "verified_voter_id", on_delete: :nullify
   add_foreign_key "rizz_claim_receipts", "rizz_claim_handoffs", on_delete: :cascade
   add_foreign_key "rizz_claim_receipts", "voters", on_delete: :cascade
+  add_foreign_key "roll_call_attempts", "roll_call_rounds", column: "round_id"
   add_foreign_key "rule_conditions", "rule_statements", column: "statement_id"
   add_foreign_key "rule_statements", "rule_topics", column: "topic_id"
   add_foreign_key "shout_out_boosts", "shout_outs"
