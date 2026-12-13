@@ -27,6 +27,19 @@ MixingBoard.configure do |config|
     promotable: true,
     civic_walled: false
 
+  %w[WireResearchProposal StanceLinkProposal].each do |type|
+    config.register_subject type,
+      category: :claim,
+      owner_column: :voter_id,
+      queue_includes: [ :voter ],
+      queue_scope: ->(scope) { scope.where(moderation_status: "pending") },
+      queueable: true,
+      reportable: false,
+      appealable: false,
+      promotable: false,
+      civic_walled: true
+  end
+
   config.register_subject "Channel",
     category: :identity_claim,
     status_column: :review_status,

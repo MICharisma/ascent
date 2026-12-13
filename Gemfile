@@ -1,6 +1,7 @@
 source "https://rubygems.org"
 
 gem "in_ear_monitor", git: "https://github.com/MICharisma/in_ear_monitor.git", ref: "8c5234ec4537fd89f16e2b5720b3e33ac128b611"
+gem "mcp", "~> 1.6"
 ruby "4.0.10"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
@@ -40,7 +41,7 @@ end
 if ENV["MIXING_BOARD_PATH"] && !ENV["MIXING_BOARD_PATH"].empty?
   gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH")
 else
-  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "8f290acb7362f53de802d5be7b18c29e4d6ba34b"
+  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "4882f828be97caff5c97866fc03b684df6d1f8da"
 end
 
 if ENV["LOUD_SPEAKING_MODULE_PATH"] && !ENV["LOUD_SPEAKING_MODULE_PATH"].empty?

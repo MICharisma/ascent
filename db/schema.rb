@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_231000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -1199,10 +1199,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_180000) do
     t.datetime "updated_at", null: false
     t.uuid "stance_id", null: false
     t.uuid "communication_id", null: false
+    t.text "interpretation"
     t.index ["communication_id"], name: "index_stance_evidences_on_communication_id"
     t.index ["entity_code"], name: "index_stance_evidences_on_entity_code", unique: true
     t.index ["stance_id", "communication_id"], name: "index_stance_evidences_on_stance_id_and_communication_id", unique: true
     t.index ["stance_id"], name: "index_stance_evidences_on_stance_id"
+  end
+
+  create_table "stance_link_proposals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "voter_id", null: false
+    t.jsonb "original", null: false
+    t.text "proposed_links", null: false
+    t.string "moderation_status", default: "pending", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["moderation_status", "created_at"], name: "idx_on_moderation_status_created_at_ff4f54c6a9"
+    t.index ["voter_id"], name: "index_stance_link_proposals_on_voter_id"
   end
 
   create_table "stances", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1362,6 +1374,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_180000) do
     t.index ["role"], name: "index_voters_on_role"
   end
 
+  create_table "wire_research_proposals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "voter_id", null: false
+    t.string "wire_id", null: false
+    t.string "wire_grant_id", null: false
+    t.string "request_id", null: false
+    t.string "wire_label"
+    t.jsonb "submission", null: false
+    t.jsonb "targets", null: false
+    t.jsonb "publication"
+    t.string "moderation_status", default: "pending", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["moderation_status", "created_at"], name: "idx_on_moderation_status_created_at_d6332538af"
+    t.index ["voter_id", "wire_id", "request_id"], name: "idx_on_voter_id_wire_id_request_id_e3e007c524", unique: true
+    t.index ["voter_id"], name: "index_wire_research_proposals_on_voter_id"
+  end
+
   create_table "years", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "description"
@@ -1467,6 +1496,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_180000) do
   add_foreign_key "shout_outs", "voters", column: "created_by_id"
   add_foreign_key "stance_evidences", "communications"
   add_foreign_key "stance_evidences", "stances"
+  add_foreign_key "stance_link_proposals", "voters"
   add_foreign_key "stances", "approaches"
   add_foreign_key "stances", "candidacies"
   add_foreign_key "states", "countries"
@@ -1479,6 +1509,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_180000) do
   add_foreign_key "voter_race_preferences", "voters", on_delete: :cascade
   add_foreign_key "voter_rizz_bindings", "voters", on_delete: :cascade
   add_foreign_key "voter_statements", "voters", on_delete: :cascade
+  add_foreign_key "wire_research_proposals", "voters"
 
   create_view "mountain_ratings", sql_definition: <<-SQL
       SELECT ratings.id,
