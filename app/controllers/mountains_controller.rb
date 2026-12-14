@@ -7,7 +7,7 @@ class MountainsController < ApplicationController
 
   def index
     authorize! :mountain
-    races = MountainDiscovery.new(Race.active.visible_to(current_voter)).races.with_naming_details
+    races = MountainDiscovery.new(Race.active.unhidden(current_voter)).races.with_naming_details
       .includes(office: [ :nominating_organization, { nominee_for: [ :position, { jurisdiction: :jurisdictionable } ] } ])
     @pagy, @races = pagy(races)
     render Views::Mountains::IndexView.new(races: @races, pagy: @pagy)

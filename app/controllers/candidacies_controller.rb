@@ -4,7 +4,7 @@ class CandidaciesController < ApplicationController
 
   def index
     candidacies_scope = Candidacy.includes(:citizen, :ballot_lines, race: [ :election, { office: [ :position, { jurisdiction: :jurisdictionable } ] } ])
-      .visible_to(current_voter).joins(race: :election).order("elections.election_date DESC", :id)
+      .unhidden(current_voter).joins(race: :election).order("elections.election_date DESC", :id)
     candidacies_scope = candidacies_scope.where(citizen_id: params[:citizen_id]) if params[:citizen_id]
     candidacies_scope = candidacies_scope.where(race_id: params[:race_id]) if params[:race_id]
     candidacies_scope = candidacies_scope.where(citizen_id: Citizen.named_like(filters["q"]).select(:id)) if filters["q"].present?

@@ -37,13 +37,7 @@ Engagements.configure do |config|
 end
 
 Rails.application.config.to_prepare do
-  # Engageable installs its own visible_to scope for hidden records. Slates
-  # do not support hiding, and must keep Tier Lists' publication policy.
-  unless TierLists::List.include?(Engagements::Engageable)
-    TierLists::List.singleton_class.alias_method :readable_by, :visible_to
-    TierLists::List.include Engagements::Engageable
-    TierLists::List.singleton_class.alias_method :visible_to, :readable_by
-  end
+  TierLists::List.include Engagements::Engageable unless TierLists::List.include?(Engagements::Engageable)
 
   Engagements::Engagement.scope :readable_by, ->(voter) {
     where.not(engageable_type: "TierLists::List").or(

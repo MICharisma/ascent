@@ -3,7 +3,7 @@ class IssuesController < ApplicationController
 
   # GET /issues or /issues.json
   def index
-    issues = Issue.includes(:topic).by_topic(params[:topic_id] || filters["topic_id"]).visible_to(current_voter).order(:title)
+    issues = Issue.includes(:topic).by_topic(params[:topic_id] || filters["topic_id"]).unhidden(current_voter).order(:title)
     issues = issues.titled_like(filters["q"]) if filters["q"].present?
     @pagy, @issues = pagy(issues)
     render Views::Issues::IndexView.new(issues: @issues, pagy: @pagy, parent: filtering_topic, filters: filters, topics: Topic.order(:title),
