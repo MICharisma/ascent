@@ -14,6 +14,15 @@ RSpec.describe Mountain do
 
   before { [ ventura_quinn, lindqvist, okafor ] }
 
+  it "records saved participation for a connected voter without publishing a draft" do
+    voter.rizz_bindings.create!(rizz_sub: "voter-sub", operation_id: "link", connected_at: Time.current)
+    mountain.revise_draft!(ratings: { ventura_quinn.id => "201" }, baseline: "200")
+    saves = InEarMonitor::Outbox.where(event: "mountain_saved")
+    expect(saves.count).to eq(0)
+    mountain.save!
+    expect(saves.sole.details).to include("race_id" => race.id, "ratings_submitted" => 1)
+  end
+
   it "starts untouched, with nothing to save" do
     expect(mountain.baseline).to eq(200)
     expect(mountain.progress).to eq("not_started")

@@ -25,7 +25,8 @@ class Views::Components::StanceList < Views::ApplicationView
   def stance_row(stance)
     ListRow(record: stance, title: stance.approach.title, meta: "On #{stance.approach.issue.title}", detail: stance.explanation.presence) do
       span(class: "row-badge row-badge-priority") { "#{stance.priority_level} priority" } if stance.priority_level.present?
-      span(class: "row-badge") { pluralize(stance.stance_evidences.size, "source") } if stance.stance_evidences.any?
+      span(class: "row-badge") { "Conflicting evidence" } if stance.conflicting_evidence?
+      span(class: "row-badge") { pluralize(stance.source_count, "source") } if stance.source_count.positive?
     end
   end
 end

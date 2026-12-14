@@ -19,6 +19,34 @@ RSpec.describe "Influencers", type: :request do
     influencer_path(token: public_influencer.invite_token)
   end
 
+  it "keeps unpublished profile writing out of the queue and direct review" do
+    statement = private_influencer.voter_statements.create!(body: "Draft endorsement")
+    reviewer = create(:moderator_voter)
+    sign_in reviewer
+    expect(MixingBoard::Queue.call(actor: reviewer)).not_to include(statement)
+    get moderation_item_path(subject_type: "VoterStatement", id: statement.id)
+    expect(response).to have_http_status(:not_found)
+    private_influencer.update!(public_influencer: true)
+    expect(MixingBoard::Queue.call(actor: reviewer)).to include(statement)
+  end
+
+  it "queues profile submissions and edited text before public display" do
+    sign_in public_influencer
+    post voter_statements_path, params: { voter_statement: { body: "Support local schools" } }
+    statement = public_influencer.voter_statements.sole
+    reviewer = create(:moderator_voter)
+    expect(MixingBoard::Queue.call(actor: reviewer)).to include(statement)
+    sign_in reviewer
+    patch moderation_review_path(subject_type: "VoterStatement", id: statement.id),
+      params: { decision: "approve", revision: 1, status: "pending" }
+    expect(statement.reload.moderation_status).to eq("approved")
+    sign_in public_influencer
+    patch voter_statement_path(statement), params: { voter_statement: { body: "Support local parks" } }
+    expect(statement.reload.moderation_status).to eq("pending")
+    get public_path
+    expect(response.body).not_to include("Support local parks")
+  end
+
   it "ranks influencers by connections and keeps private rows anonymous" do
     get invites_path
 
@@ -207,6 +235,8 @@ RSpec.describe "Influencers", type: :request do
     let(:statement) { public_influencer.voter_statements.create!(body: "Endorsed by the Onondaga County Board of Elections.") }
     let(:moderator) { create(:moderator_voter) }
 
+    before { statement.update!(moderation_status: "approved") }
+
     def report_form_for(item)
       page.css(".mb-report-form").find { it.at_css("input[name='subject_id']")["value"] == item.id }
     end
@@ -218,7 +248,7 @@ RSpec.describe "Influencers", type: :request do
 
     it "offers each signed-in reader a report form for every statement and link" do
       link = public_influencer.voter_links.create!(label: "Check your registration", url: "https://example.com/register")
-      statement
+      link.update!(moderation_status: "approved")
       sign_in invitee
       get public_path
 

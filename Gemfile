@@ -1,8 +1,17 @@
 source "https://rubygems.org"
+
+if ENV["ROLL_CALL_PATH"]
+  gem "roll_call", path: ENV.fetch("ROLL_CALL_PATH")
+else
+  gem "roll_call", git: "https://github.com/MICharisma/roll_call.git", ref: "29e37c9a30907f5b78aff0acf2a7db7f318e86fa"
+end
+
+gem "in_ear_monitor", git: "https://github.com/MICharisma/in_ear_monitor.git", ref: "8c5234ec4537fd89f16e2b5720b3e33ac128b611"
+gem "mcp", "~> 1.6"
 ruby "4.0.10"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "~> 8.1", ">= 8.1.2"
+gem "rails", "~> 8.1.4", ">= 8.1.4.1"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Use postgresql as the database for Active Record
@@ -19,10 +28,10 @@ else
   gem "rizz-auth", git: "https://github.com/MICharisma/rizz-integration.git",
     ref: "72ce12caf426f699d2f995bb6781eb0fd3c98fcb", glob: "packages/rizz-auth/*.gemspec"
 end
-if ENV["RIZZ_CLIENT_PATH"]
-  gem "rizz-client", path: ENV.fetch("RIZZ_CLIENT_PATH")
+if ENV["MAIN_CHARACTER_CLIENT_PATH"] && !ENV["MAIN_CHARACTER_CLIENT_PATH"].empty?
+  gem "main_character-client", path: ENV.fetch("MAIN_CHARACTER_CLIENT_PATH")
 else
-  gem "rizz-client", git: "https://github.com/MICharisma/rizz.git", ref: "5f64cfea8e3e044a1696f36cc77ac55bbc9dfedd", glob: "clients/rizz-client/*.gemspec"
+  gem "main_character-client", git: "https://github.com/MICharisma/main_character.git", ref: "6d10a752b9cf00f49a2fc870f79e8fc8a24e891f", glob: "clients/main_character-client/*.gemspec"
 end
 
 if ENV["ENGAGEMENTS_PATH"]
@@ -38,7 +47,7 @@ end
 if ENV["MIXING_BOARD_PATH"] && !ENV["MIXING_BOARD_PATH"].empty?
   gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH")
 else
-  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "20e3e9d82e37ba2698a6f22ca66cefb8394c1878"
+  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "4882f828be97caff5c97866fc03b684df6d1f8da"
 end
 
 if ENV["LOUD_SPEAKING_MODULE_PATH"] && !ENV["LOUD_SPEAKING_MODULE_PATH"].empty?
@@ -50,7 +59,7 @@ end
 if ENV["TIER_LISTS_PATH"] && !ENV["TIER_LISTS_PATH"].empty?
   gem "tier_lists", path: ENV.fetch("TIER_LISTS_PATH")
 else
-  gem "tier_lists", git: "https://github.com/MICharisma/tier_lists.git", ref: "ed95c9ae6e6cf851b1b640b2714516c96ed4f0ae"
+  gem "tier_lists", git: "https://github.com/MICharisma/tier_lists.git", ref: "fb361564fa75fc00754810b77fa557d654c7ccf1"
 end
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
@@ -101,14 +110,15 @@ gem "kamal", require: false
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
 
-gem "image_processing", "~> 1.14"
+gem "image_processing", "~> 2.0", ">= 2.0.3"
+gem "ruby-vips"
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 
   gem "rspec-rails"
-  gem "shoulda"
+  gem "shoulda-matchers", "~> 8.0"
   gem "faker"
   gem "oaken", "~> 1.0"
   gem "rails-controller-testing"
@@ -138,7 +148,7 @@ group :test do
   gem "simplecov", require: false
   gem "simplecov-html", require: false
 
-  gem "rails-jsdom", "~> 0.2.1"
+  gem "rails-jsdom", "~> 0.5.0"
   gem "insta", "~> 0.3.0", require: false
 end
 
@@ -155,4 +165,4 @@ gem "rgeo-geojson", "~> 2.2"
 
 gem "ahoy_matey", "~> 5.5"
 
-gem "postshiba", git: "https://github.com/postshiba/postshiba-ruby.git"
+gem "postshiba", git: "https://github.com/postshiba/postshiba-ruby.git", ref: "87c93924549c136c94b0285c8e0ffc7c07c4624c"

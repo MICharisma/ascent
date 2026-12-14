@@ -5,6 +5,7 @@ RSpec.describe "ShoutOuts integration", type: :request do
   let!(:real_citizen) { create(:citizen, first_name: "Elena", last_name: "Rivera", fictional: false) }
   let!(:fictional_citizen) { create(:citizen, first_name: "Elena", last_name: "Mock", fictional: true) }
   let!(:issue) { create(:issue, title: "Elena Transit Corridor") }
+  let!(:topic) { create(:topic, title: "Elena Valley Watershed") }
   let!(:stance) do
     candidacy = create(:candidacy, citizen: real_citizen)
     approach = create(:approach, title: "Elena Bus Rapid Transit")
@@ -19,18 +20,38 @@ RSpec.describe "ShoutOuts integration", type: :request do
   end
 
   describe "GET /feed/drafts/targets" do
-    it "returns matching real Citizens, Issues, and Stances while excluding fictional citizens" do
+    it "returns matching real Citizens, Topics, Issues, and Stances while excluding fictional citizens" do
       sign_in voter
 
       get targets_shout_out_drafts_path, params: { q: "Elena" }
 
       expect(response).to have_http_status(:ok)
       body = response.parsed_body.text
-      expect(body).to include("Citizens", "Issues", "Stances")
+      expect(body).to include("Citizens", "Topics", "Issues", "Stances")
+      expect(body).to include(topic.title)
       expect(body).to include(real_citizen.display_name)
       expect(body).to include(issue.title)
       expect(body).to include(stance.name)
       expect(body).not_to include(fictional_citizen.display_name)
+    end
+  end
+
+  describe "shouting out a topic" do
+    it "files the topic as a target, labeled by its title, without taking a side" do
+      sign_in voter
+
+      post shout_out_drafts_path, params: {
+        shout_out_draft: { target_keys: [ "Topic:#{topic.id}" ], message: "Worth learning about.", blast: "plain", boom: "still" }
+      }
+
+      draft = ShoutOutDraft.last
+      expect(response).to redirect_to(edit_shout_out_draft_path(draft))
+      expect(draft.target_links.map(&:target)).to eq([ topic ])
+      expect(ShoutOuts::TargetHandler.for(topic).label).to eq("Elena Valley Watershed")
+
+      get edit_shout_out_draft_path(draft)
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.text).to include("Elena Valley Watershed")
     end
   end
 

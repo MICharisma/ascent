@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# A stance's page: a candidate's position on one approach, in their words, with the evidence for it and
+# A candidate’s reported stance on one approach, with dated sources and
 # the path back to the issue it addresses. The side column places the candidacy and their other stances.
 class Views::Stances::ShowView < Views::ApplicationView
   prop :stance, Stance
@@ -8,7 +8,7 @@ class Views::Stances::ShowView < Views::ApplicationView
   def view_template
     div(class: "record-page policy-page", id: dom_id(@stance, :show)) do
       PageHeader(title: "#{citizen.display_name} on #{@stance.approach.title}", trail: trail_for(@stance), current: citizen.display_name,
-        eyebrow: eyebrow, lede: @stance.explanation.presence, record: @stance) do
+        eyebrow: eyebrow, lede: summary, record: @stance) do
         PillLink(label: "Their candidacy", path: candidacy_path(candidacy), icon: :badge_check, variant: "outline")
       end
       PolicyPath(approach: @stance.approach, current: :position)
@@ -36,6 +36,12 @@ class Views::Stances::ShowView < Views::ApplicationView
     candidacy.citizen
   end
 
+  def summary
+    return "Sources conflict with this recorded stance. Compare the dated evidence below." if @stance.conflicting_evidence?
+
+    @stance.explanation.presence
+  end
+
   def eyebrow
     [ "Stance", ("#{@stance.priority_level.capitalize} priority" if @stance.priority_level.present?) ].compact.join(" · ")
   end
@@ -54,22 +60,25 @@ class Views::Stances::ShowView < Views::ApplicationView
   end
 
   def evidence
-    @evidence ||= @stance.stance_evidences.includes(communication: :channel).to_a
-  end
-
-  def legacy_links
-    @stance.evidence_links.to_s.split(/[,\s]+/).grep(Communication::WEB_ADDRESS)
+    @evidence ||= @stance.stance_evidences.includes(:communication).sort_by { |item| [ item.communication.published_on, item.id ] }
   end
 
   def evidence_section
     section(class: "place-section", id: "stance-evidence") do
-      section_heading("Evidence", (pluralize(evidence.size + legacy_links.size, "source") if evidence.any? || legacy_links.any?))
-      if evidence.empty? && legacy_links.empty?
+      links = @stance.source_links
+      section_heading("Evidence", (pluralize(evidence.size + links.size, "source") if evidence.any? || links.any?))
+      if @stance.conflicting_evidence? && @stance.explanation.present? && evidence.none? { |item| item.interpretation == @stance.explanation }
+        p(class: "card-text") do
+          strong { "Recorded position" }
+          plain " · #{@stance.explanation}"
+        end
+      end
+      if evidence.empty? && links.empty?
         p(class: "card-text") { "No evidence is recorded for this stance yet." }
       else
         ul(class: "communication-list") do
           evidence.each { evidence_item(it) }
-          legacy_links.each { legacy_item(it) }
+          links.each { legacy_item(it) }
         end
       end
     end
@@ -82,7 +91,16 @@ class Views::Stances::ShowView < Views::ApplicationView
         plain communication.name
         icon(:external_link)
       end
+      if communication.archived_url.present?
+        a(href: communication.archived_url, class: "text-link", target: "_blank", rel: "noopener noreferrer") { "Archived copy" }
+      end
       blockquote(class: "evidence-quote") { item.quote } if item.quote.present?
+      if item.interpretation.present?
+        p(class: "card-text") do
+          strong { "Reviewed interpretation" }
+          plain " · #{item.interpretation}"
+        end
+      end
       span(class: "communication-meta") do
         [ item.relation.capitalize, communication.kind.humanize, communication.published_on.strftime("%b %-d, %Y"), (item.timestamp && "at #{item.timestamp}") ]
           .compact.join(" · ")
