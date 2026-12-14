@@ -7,7 +7,7 @@ RSpec.describe "Mountain access", type: :request do
   let!(:candidacy) { create(:candidacy, race: race, status: "active") }
   let(:voter) { create(:voter, first_name: "Priya", last_name: "Raman") }
   let(:neighbor) { create(:voter, first_name: "Tomas", last_name: "Lind") }
-  let(:admin) { create(:voter, first_name: "Ada", last_name: "Okoye", admin: true) }
+  let(:admin) { create(:voter, first_name: "Ada", last_name: "Okoye", role: "admin") }
 
   it "sends a visitor who is not signed in to sign in" do
     get mountain_path(race)

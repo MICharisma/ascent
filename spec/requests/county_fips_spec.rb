@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "County FIPS", type: :request do
   it "lets an admin edit FIPS through the county form" do
-    sign_in create(:voter, admin: true)
+    sign_in create(:voter, role: "admin")
     county = create(:county)
     get edit_county_path(county)
     form = Nokogiri::HTML(response.body)

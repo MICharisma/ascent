@@ -19,7 +19,7 @@ RSpec.describe "Public mountains", type: :request do
     expect(response.body).not_to include('property="og:image"')
     expect(PublicMountain.count).to eq(0)
 
-    sign_in create(:voter, admin: true)
+    sign_in create(:voter, role: "admin")
     get mountain_path(race, voter_id: voter.id)
     expect(response.body).not_to include("Make public")
   end
@@ -88,7 +88,7 @@ RSpec.describe "Public mountains", type: :request do
   it "allows only the voter to publish or withdraw their mountain, including when it is public" do
     save_mountain
     publication = mountain.share!
-    [ nil, create(:voter), create(:voter, admin: true) ].each do |viewer|
+    [ nil, create(:voter), create(:voter, role: "admin") ].each do |viewer|
       sign_in viewer if viewer
       post share_mountain_path(race), params: { voter_id: voter.id }
       expect(response).to redirect_to(viewer ? root_path : new_voter_session_path)

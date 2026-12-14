@@ -126,7 +126,7 @@ RSpec.describe "Candidate Management" do
       end
 
       it "displays rating information in the system" do
-        sign_in create(:voter, admin: true)
+        sign_in create(:voter, role: "admin")
         visit ratings_path
 
         expect(page).to have_content("450")

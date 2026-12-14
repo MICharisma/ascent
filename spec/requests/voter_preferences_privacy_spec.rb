@@ -25,7 +25,7 @@ RSpec.describe "Voter preference privacy", type: :request do
       expect(response).to redirect_to(root_path), path
     end
 
-    sign_in create(:voter, admin: true)
+    sign_in create(:voter, role: "admin")
     get ratings_path
     expect(response).to have_http_status(:ok)
   end

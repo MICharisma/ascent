@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe "Ratings Index", type: :request do
   # Every voter's ratings are listed only for admins.
-  before { sign_in create(:voter, admin: true) }
+  before { sign_in create(:voter, role: "admin") }
 
   describe "GET /ratings" do
     context "with no ratings" do

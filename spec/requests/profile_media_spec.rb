@@ -85,7 +85,7 @@ RSpec.describe "Profile media", type: :request do
   end
 
   it "lets an admin edit shared images and rejects executable URLs" do
-    sign_in create(:voter, admin: true)
+    sign_in create(:voter, role: "admin")
 
     placement = citizen.image_placements.sole
     patch citizen_path(citizen), params: { citizen: { image_placements_attributes: [ { id: placement.id,
@@ -116,7 +116,7 @@ RSpec.describe "Profile media", type: :request do
   end
 
   it "lets admins attach and unlink existing images on a candidacy without deleting them" do
-    sign_in create(:voter, admin: true)
+    sign_in create(:voter, role: "admin")
     patch candidacy_path(candidacy), params: { candidacy: { image_placements_attributes: [ { image_id: portrait.id } ] } }
     expect(response).to redirect_to(candidacy)
     expect(candidacy.images).to eq([ portrait ])
@@ -130,7 +130,7 @@ RSpec.describe "Profile media", type: :request do
   end
 
   it "shows image management fields and retains invalid new image values" do
-    sign_in create(:voter, admin: true)
+    sign_in create(:voter, role: "admin")
     get edit_citizen_path(citizen)
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Use an existing image", "Add a new image", "Remove from this profile")
@@ -151,7 +151,7 @@ RSpec.describe "Profile media", type: :request do
   end
 
   it "retains a reused image through a failed profile save and a form resubmission" do
-    sign_in create(:voter, admin: true)
+    sign_in create(:voter, role: "admin")
     reused = create(:image)
     patch citizen_path(citizen), params: { citizen: { last_name: "", image_placements_attributes: [ { image_id: reused.id } ] } }
     expect(response).to have_http_status(:unprocessable_content)
@@ -176,7 +176,7 @@ RSpec.describe "Profile media", type: :request do
   end
 
   it "uploads an Active Storage image and renders a portrait variant" do
-    sign_in create(:voter, admin: true)
+    sign_in create(:voter, role: "admin")
     get edit_citizen_path(citizen)
     form = Nokogiri::HTML(response.body).at_css("form[action='#{citizen_path(citizen)}']")
     expect(form["enctype"]).to eq("multipart/form-data")

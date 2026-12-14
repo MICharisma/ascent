@@ -35,8 +35,8 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/mixing_board.git
-  revision: 4882f828be97caff5c97866fc03b684df6d1f8da
-  ref: 4882f828be97caff5c97866fc03b684df6d1f8da
+  revision: 4077d5ecf213cd4e3342ba32390b93ef4698c5f6
+  ref: 4077d5ecf213cd4e3342ba32390b93ef4698c5f6
   specs:
     mixing_board (0.1.0)
       rails (>= 8.1, < 9)

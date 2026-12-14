@@ -33,11 +33,11 @@ class Voter < ApplicationRecord
   has_many :public_mountains, dependent: :destroy
   has_many :created_elections, class_name: "Election", foreign_key: :creator_id, inverse_of: :creator, dependent: :nullify
   has_many :reviewed_channels, class_name: "Channel", foreign_key: :reviewed_by_id, dependent: :nullify
+  has_one :role_assignment, -> { active.in_domain(:ascent) }, as: :actor, class_name: "MixingBoard::RoleAssignment"
+  has_many :role_assignments, as: :actor, class_name: "MixingBoard::RoleAssignment", dependent: :delete_all
 
   ROLES = MixingBoard::Privileges::ROLES.fetch(:ascent).keys.freeze
   RESERVED_USERNAMES = %w[admin administrator moderator support system staff help rizz micharisma ascent].freeze
-
-  enum :role, ROLES.index_with(&:itself), validate: { allow_nil: true }
 
   attr_accessor :password_digest_supplied
 
@@ -57,6 +57,8 @@ class Voter < ApplicationRecord
             allow_nil: true
   validates :display_name, length: { maximum: 60 }, allow_nil: true
   # validates :is_verified, inclusion: { in: [true, false] }
+  validate :known_role, if: -> { @assigned_role }
+  after_save :store_assigned_role, if: -> { @assigned_role }
 
   scope :publicly_visible, -> { where(profile_hidden: false) }
   scope :visible_to, ->(viewer) {
@@ -127,8 +129,26 @@ class Voter < ApplicationRecord
   end
   private_class_method :link_google, :create_from_google, :google_email_verified?
 
-  def admin=(value)
-    self.role = ActiveModel::Type::Boolean.new.cast(value) ? "admin" : (admin? ? nil : role)
+  # The role this voter holds in Ascent, if any. A role set with role= is stored once the voter is saved.
+  def role
+    @assigned_role || role_assignment&.role
+  end
+
+  def role=(role)
+    @assigned_role = role.to_s
+  end
+
+  def assign_role!(role, by: nil, reason: nil)
+    MixingBoard::AssignRole.call(actor: self, domain: :ascent, role: role, assigned_by: by, reason: reason)
+    association(:role_assignment).reset
+  end
+
+  def moderator?
+    role == "moderator"
+  end
+
+  def reviewer?
+    role == "reviewer"
   end
 
   def admin?
@@ -246,6 +266,15 @@ class Voter < ApplicationRecord
   end
 
   private
+
+  def known_role
+    errors.add :role, :inclusion, value: @assigned_role unless ROLES.include?(@assigned_role)
+  end
+
+  def store_assigned_role
+    role, @assigned_role = @assigned_role, nil
+    assign_role! role
+  end
 
   def password_required?
     !(password_digest_supplied && encrypted_password.present? && password.nil? && password_confirmation.nil?) && super

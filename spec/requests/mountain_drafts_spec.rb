@@ -84,7 +84,7 @@ RSpec.describe "Mountain drafts", type: :request do
   end
 
   describe "simulated data" do
-    before { sign_in create(:voter, admin: true) }
+    before { sign_in create(:voter, role: "admin") }
 
     it "stays out of real races" do
       expect { post simulate_mountain_path(race) }.not_to change(Candidacy, :count)

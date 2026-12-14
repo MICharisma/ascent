@@ -24,7 +24,7 @@ RSpec.describe "Mountains", type: :request do
       let!(:active_race) { create_race_for(office, :active, year: year, description: "A live municipal demonstration.", is_mock: true) }
 
       # An admin also sees the controls for simulated data.
-      before { sign_in create(:voter, admin: true) }
+      before { sign_in create(:voter, role: "admin") }
 
       before do
         create_list(:candidacy, 2, race: active_race)

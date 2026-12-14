@@ -5,7 +5,7 @@ RSpec.describe MountainsController, type: :controller do
 
   # Simulated data is for admins.
   before do
-    allow(controller).to receive(:current_voter).and_return(create(:voter, admin: true))
+    allow(controller).to receive(:current_voter).and_return(create(:voter, role: "admin"))
   end
 
   describe 'GET #index' do

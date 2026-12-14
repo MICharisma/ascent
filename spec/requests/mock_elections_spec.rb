@@ -33,7 +33,7 @@ RSpec.describe "Mock elections", type: :request do
   end
 
   it "never removes a real election" do
-    sign_in create(:voter, admin: true)
+    sign_in create(:voter, role: "admin")
     real = create(:election)
 
     expect { delete mock_election_path(real) }.not_to change(Election, :count)
