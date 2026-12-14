@@ -23,6 +23,13 @@ class Communication < ApplicationRecord
       .or(where(id: CommunicationFeature.where(candidacy: candidacies).select(:communication_id)))
   }
 
+  def self.valid_source_url?(address)
+    uri = URI.parse(address)
+    address.match?(WEB_ADDRESS) && uri.host.present? && !uri.userinfo
+  rescue URI::InvalidURIError
+    false
+  end
+
   def name
     title.presence || "#{kind.humanize} published #{published_on}"
   end

@@ -1,6 +1,6 @@
 class Municipality < ApplicationRecord
   include JurisdictionOwner
-  include AdoptsRizzCode
+  include AdoptsMainCharacterCode
   include Engagements::Engageable
 
   belongs_to :state

@@ -131,6 +131,8 @@ class Mountain
     voter.with_lock do
       ratings.each { |candidacy_id, value| publish_rating!(candidacies.find(candidacy_id), value) }
       publish_baseline!(baseline)
+      InEarMonitor::Outbox.record(voter, "mountain_saved", race_id: race.id,
+        ratings_submitted: ratings.size, ratings_removed: ratings.values.count(nil), baseline_set: !baseline.nil?)
       discard!
       reload
       publication&.refresh!(self)

@@ -15,7 +15,7 @@ RSpec.describe CandidacyConsolidation do
   let(:duplicate) { pair.last }
 
   before do
-    CitizenMerge.create!(old_citizen_id: 987654321, citizen: citizen, rizz_entity_id: SecureRandom.uuid, performed_by: "maintainer", snapshot: {})
+    CitizenMerge.create!(old_citizen_id: 987654321, citizen: citizen, main_character_entity_id: SecureRandom.uuid, performed_by: "maintainer", snapshot: {})
     [ survivor, duplicate ].each do |row|
       EntityCode.create!(namespace: "MIC", catalog: "ASC", code: row.entity_code, canonical_code: row.entity_code, record: row)
     end

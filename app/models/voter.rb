@@ -1,4 +1,5 @@
 class Voter < ApplicationRecord
+  has_many :roll_call_rounds, class_name: "RollCall::Round", as: :owner, dependent: :destroy
   # Include default devise modules. Others available are:
   # :registerable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :confirmable, :registerable,
@@ -33,7 +34,7 @@ class Voter < ApplicationRecord
   has_many :created_elections, class_name: "Election", foreign_key: :creator_id, inverse_of: :creator, dependent: :nullify
   has_many :reviewed_channels, class_name: "Channel", foreign_key: :reviewed_by_id, dependent: :nullify
 
-  ROLES = %w[admin moderator reviewer].freeze
+  ROLES = MixingBoard::Privileges::ROLES.fetch(:ascent).keys.freeze
   RESERVED_USERNAMES = %w[admin administrator moderator support system staff help rizz micharisma ascent].freeze
 
   enum :role, ROLES.index_with(&:itself), validate: { allow_nil: true }
@@ -130,12 +131,16 @@ class Voter < ApplicationRecord
     self.role = ActiveModel::Type::Boolean.new.cast(value) ? "admin" : (admin? ? nil : role)
   end
 
+  def admin?
+    MixingBoard::ActorIdentity.authorize_adapter!.allowed?(self, :admin)
+  end
+
   def can_moderate?
-    admin? || moderator?
+    MixingBoard::ActorIdentity.authorize_adapter!.can_moderate?(self)
   end
 
   def can_review?
-    admin? || moderator? || reviewer?
+    MixingBoard::ActorIdentity.authorize_adapter!.can_review?(self)
   end
 
   def publicly_visible_to?(viewer)

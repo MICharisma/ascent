@@ -40,11 +40,12 @@ export function forwardToUmami(name, properties = {}) {
     (name === "navigation_used" && (properties.external === true || properties.umami === true))
   if (!shouldForward) return false
 
-  const payload = compactObject(
-    Object.entries(properties)
-      .filter(([key]) => !["record_id", "enabled", "umami"].includes(key))
-      .map(([key, value]) => [key, Array.isArray(value) ? value.join(",") : value])
-  )
+  // Keep record identifiers, paths and free text in the site's own analytics.
+  const { action, channel, external, destination_host, filter_names, input_method, method, outcome } = properties
+  const payload = compactObject(Object.entries({
+    action, channel, external, destination_host, input_method, method, outcome,
+    filter_names: Array.isArray(filter_names) ? filter_names.join(",") : undefined
+  }).filter(([, value]) => ["boolean", "string"].includes(typeof value)))
 
   try {
     tracker(name, payload)

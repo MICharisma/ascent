@@ -1,7 +1,7 @@
 # Where a stance comes from: a communication, with a short quote or a moment in a video.
 class StanceEvidence < ApplicationRecord
   RELATIONS = %w[states clarifies contradicts].freeze
-  # Provisional, until the quote-length decision in doc/communications_plan.md is settled.
+  # Provisional, until the quote-length decision in https://linear.app/ascent-approval/document/ascent-from-a-campaign-statement-to-a-proposed-change-1f05988ce863 is settled.
   QUOTE_LIMIT = 300
 
   belongs_to :stance

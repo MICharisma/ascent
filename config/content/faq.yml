@@ -65,8 +65,7 @@ sections:
           Every record has a stable uppercase code such as TOPIC-EDUCATION or
           CANDIDACY-USA-NY-.... Refer to other records by those codes, never by
           database IDs. A Stance links one Candidacy to one Approach. An Issue
-          references its Topic; an Approach references its Issue. Recipes live in
-          Ascent's doc/entity_code_plan.md.
+          references its Topic; an Approach references its Issue.
       - question: How do I find existing records before inventing new ones?
         answer: >
           Browse catalog/ in the seed repo, or run tools/seed_contract.py lookup

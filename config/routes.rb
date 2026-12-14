@@ -1,4 +1,17 @@
 Rails.application.routes.draw do
+  resources :roll_calls, path: "roll-call", only: [:index, :create, :show] do
+    member do
+      post :answer
+      post :advance
+      post :pause
+      post :resume
+    end
+  end
+
+  get ".well-known/oauth-protected-resource", to: "mcp/research#resource"
+  get ".well-known/oauth-protected-resource/mcp", to: "mcp/research#resource"
+  match "mcp", to: "mcp/research#handle", via: [ :get, :post, :delete, :options ]
+
   resource :map, only: :show, controller: "maps" do
     get :features
   end

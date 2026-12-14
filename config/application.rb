@@ -5,11 +5,13 @@ require "rails/all"
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
+require "mixing_board/mcp_request_size_limit"
 
 module Ascent
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.0
+    config.middleware.insert_before 0, MixingBoard::McpRequestSizeLimit
     config.active_storage.variant_processor = :vips
     config.exceptions_app = ->(env) { ErrorsController.action(:show).call(env) }
 

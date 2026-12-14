@@ -2,6 +2,8 @@
 
 Rails.application.config.to_prepare do
   MixingBoard.configuration.authorize_adapter = MixingBoard::TableAuthorizer.new(
+    domain: :ascent, role_for: :role.to_proc,
+    actor_eligible: ->(actor) { actor.is_a?(Voter) },
     fallback: AscentModerationAuthorizer
   )
 end
@@ -24,6 +26,19 @@ MixingBoard.configure do |config|
     appealable: true,
     promotable: true,
     civic_walled: false
+
+  %w[WireResearchProposal StanceLinkProposal].each do |type|
+    config.register_subject type,
+      category: :claim,
+      owner_column: :voter_id,
+      queue_includes: [ :voter ],
+      queue_scope: ->(scope) { scope.where(moderation_status: "pending") },
+      queueable: true,
+      reportable: false,
+      appealable: false,
+      promotable: false,
+      civic_walled: true
+  end
 
   config.register_subject "Channel",
     category: :identity_claim,
@@ -53,7 +68,9 @@ MixingBoard.configure do |config|
   config.register_subject "VoterLink",
     category: :profile,
     content_fields: [ :label, :url ],
-    queueable: false,
+    owner_column: :voter_id,
+    queue_scope: ->(scope) { scope.active.where(voter: Voter.influencers.publicly_visible.where(public_influencer: true)) },
+    queueable: true,
     reportable: true,
     appealable: false,
     promotable: false
@@ -61,29 +78,12 @@ MixingBoard.configure do |config|
   config.register_subject "VoterStatement",
     category: :profile,
     content_fields: [ :body ],
-    queueable: false,
-    reportable: true,
-    appealable: false,
-    promotable: false
-
-  config.register_subject "TierLists::List",
-    category: :list,
-    status_column: :privacy,
-    pending_values: %w[unreviewed unreviewed_secret],
-    owner_column: :owner_id,
-    queue_includes: [ :owner ],
+    owner_column: :voter_id,
+    queue_scope: ->(scope) { scope.active.where(voter: Voter.influencers.publicly_visible.where(public_influencer: true)) },
     queueable: true,
     reportable: true,
     appealable: false,
     promotable: false
 
-  config.register_subject "TierLists::ListedItem",
-    category: :list,
-    status_column: :privacy,
-    pending_values: %w[unreviewed unreviewed_secret],
-    queue_includes: [ { list: :owner } ],
-    queueable: true,
-    reportable: true,
-    appealable: false,
-    promotable: false
+  config.register_tier_lists
 end

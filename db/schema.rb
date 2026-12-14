@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_051000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -197,7 +197,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
 
   create_table "citizen_merges", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "old_citizen_id", null: false
-    t.string "rizz_entity_id", null: false
+    t.string "main_character_entity_id", null: false
     t.string "performed_by", null: false
     t.jsonb "snapshot", null: false
     t.datetime "created_at", null: false
@@ -453,6 +453,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
     t.index ["url"], name: "index_images_on_url", unique: true
   end
 
+  create_table "in_ear_monitor_outbox", id: :uuid, default: nil, force: :cascade do |t|
+    t.string "sub", null: false
+    t.string "event", null: false
+    t.jsonb "details", null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "available_at", null: false
+    t.index ["available_at", "id"], name: "index_in_ear_monitor_outbox_on_available_at_and_id"
+  end
+
   create_table "invites", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -516,6 +525,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "embed_url"
+    t.integer "moderation_revision", default: 1, null: false
     t.index ["content_type", "content_id"], name: "index_listed_items_on_content"
     t.index ["list_id"], name: "index_listed_items_on_list_id"
   end
@@ -533,9 +543,58 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
     t.string "subject_type"
     t.uuid "subject_id"
     t.boolean "standalone", default: false, null: false
+    t.integer "moderation_revision", default: 1, null: false
     t.index ["owner_type", "owner_id"], name: "index_lists_on_owner"
     t.index ["slug"], name: "index_lists_on_slug", unique: true
     t.index ["subject_type", "subject_id"], name: "index_lists_on_subject"
+  end
+
+  create_table "main_character_feed_cursors", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "purpose", null: false
+    t.string "cursor"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["purpose"], name: "index_main_character_feed_cursors_on_purpose", unique: true
+  end
+
+  create_table "main_character_names", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "purpose", null: false
+    t.string "state", default: "current", null: false
+    t.uuid "main_character_entity_id"
+    t.string "main_character_code"
+    t.string "display_name"
+    t.jsonb "display_parts"
+    t.string "sort_key"
+    t.text "name_sort", array: true
+    t.jsonb "search_forms", default: [], null: false
+    t.uuid "form_id"
+    t.uuid "rule_id"
+    t.string "view_version"
+    t.datetime "fetched_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "citizen_id", null: false
+    t.index ["citizen_id", "purpose"], name: "index_main_character_names_on_citizen_id_and_purpose", unique: true
+    t.index ["purpose", "main_character_entity_id"], name: "idx_on_purpose_main_character_entity_id_34df3de262"
+    t.check_constraint "state::text = ANY (ARRAY['current'::character varying::text, 'invalidated'::character varying::text])", name: "main_character_names_state"
+  end
+
+  create_table "main_character_syncs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "state", default: "pending", null: false
+    t.uuid "main_character_entity_id"
+    t.integer "main_character_version"
+    t.string "main_character_code"
+    t.string "source_revision"
+    t.uuid "review_id"
+    t.string "last_error"
+    t.datetime "synced_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "citizen_id", null: false
+    t.index ["citizen_id"], name: "index_main_character_syncs_on_citizen_id", unique: true
+    t.index ["main_character_entity_id"], name: "index_main_character_syncs_on_main_character_entity_id"
+    t.index ["state"], name: "index_main_character_syncs_on_state"
+    t.check_constraint "state::text = ANY (ARRAY['pending'::character varying::text, 'synced'::character varying::text, 'review'::character varying::text, 'merge_needed'::character varying::text, 'failed'::character varying::text, 'skipped'::character varying::text, 'held'::character varying::text])", name: "main_character_syncs_state"
   end
 
   create_table "moderation_annotations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -981,52 +1040,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
     t.check_constraint "voter_id IS NOT NULL AND rizz_claim_handoff_id IS NULL OR voter_id IS NULL AND rizz_claim_handoff_id IS NOT NULL", name: "rizz_claim_receipts_subject"
   end
 
-  create_table "rizz_feed_cursors", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "purpose", null: false
-    t.string "cursor"
+  create_table "roll_call_attempts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "round_id", null: false
+    t.integer "round_position", null: false
+    t.string "game_type", null: false
+    t.string "practice_key", null: false
+    t.uuid "subject_entity_id", null: false
+    t.uuid "chosen_entity_id"
+    t.boolean "is_correct", null: false
+    t.integer "time_elapsed_ms", null: false
+    t.integer "correct_streak", null: false
+    t.datetime "due_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["purpose"], name: "index_rizz_feed_cursors_on_purpose", unique: true
+    t.index ["practice_key", "created_at", "id"], name: "index_roll_call_attempts_on_practice_key_and_created_at_and_id"
+    t.index ["round_id", "round_position"], name: "index_roll_call_attempts_on_round_id_and_round_position", unique: true
   end
 
-  create_table "rizz_names", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "purpose", null: false
-    t.string "state", default: "current", null: false
-    t.uuid "rizz_entity_id"
-    t.string "rizz_code"
-    t.string "display_name"
-    t.jsonb "display_parts"
-    t.string "sort_key"
-    t.text "name_sort", array: true
-    t.jsonb "search_forms", default: [], null: false
-    t.uuid "form_id"
-    t.uuid "rule_id"
-    t.string "view_version"
-    t.datetime "fetched_at"
+  create_table "roll_call_rounds", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "owner_type", null: false
+    t.uuid "owner_id", null: false
+    t.string "game_type", null: false
+    t.jsonb "questions", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "question_started_at"
+    t.datetime "paused_at"
+    t.datetime "finished_at"
+    t.integer "question_elapsed_ms", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "citizen_id", null: false
-    t.index ["citizen_id", "purpose"], name: "index_rizz_names_on_citizen_id_and_purpose", unique: true
-    t.index ["purpose", "rizz_entity_id"], name: "index_rizz_names_on_purpose_and_rizz_entity_id"
-    t.check_constraint "state::text = ANY (ARRAY['current'::character varying, 'invalidated'::character varying]::text[])", name: "rizz_names_state"
-  end
-
-  create_table "rizz_syncs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "state", default: "pending", null: false
-    t.uuid "rizz_entity_id"
-    t.integer "rizz_version"
-    t.string "rizz_code"
-    t.string "source_revision"
-    t.uuid "review_id"
-    t.string "last_error"
-    t.datetime "synced_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.uuid "citizen_id", null: false
-    t.index ["citizen_id"], name: "index_rizz_syncs_on_citizen_id", unique: true
-    t.index ["rizz_entity_id"], name: "index_rizz_syncs_on_rizz_entity_id"
-    t.index ["state"], name: "index_rizz_syncs_on_state"
-    t.check_constraint "state::text = ANY (ARRAY['pending'::character varying, 'synced'::character varying, 'review'::character varying, 'merge_needed'::character varying, 'failed'::character varying, 'skipped'::character varying, 'held'::character varying]::text[])", name: "rizz_syncs_state"
+    t.index ["owner_type", "owner_id"], name: "index_roll_call_rounds_on_owner"
   end
 
   create_table "rule_conditions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1188,10 +1231,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
     t.datetime "updated_at", null: false
     t.uuid "stance_id", null: false
     t.uuid "communication_id", null: false
+    t.text "interpretation"
     t.index ["communication_id"], name: "index_stance_evidences_on_communication_id"
     t.index ["entity_code"], name: "index_stance_evidences_on_entity_code", unique: true
     t.index ["stance_id", "communication_id"], name: "index_stance_evidences_on_stance_id_and_communication_id", unique: true
     t.index ["stance_id"], name: "index_stance_evidences_on_stance_id"
+  end
+
+  create_table "stance_link_proposals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "voter_id", null: false
+    t.jsonb "original", null: false
+    t.text "proposed_links", null: false
+    t.string "moderation_status", default: "pending", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["moderation_status", "created_at"], name: "idx_on_moderation_status_created_at_ff4f54c6a9"
+    t.index ["voter_id"], name: "index_stance_link_proposals_on_voter_id"
   end
 
   create_table "stances", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1351,6 +1406,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
     t.index ["role"], name: "index_voters_on_role"
   end
 
+  create_table "wire_research_proposals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "voter_id", null: false
+    t.string "wire_id", null: false
+    t.string "wire_grant_id", null: false
+    t.string "request_id", null: false
+    t.string "wire_label"
+    t.jsonb "submission", null: false
+    t.jsonb "targets", null: false
+    t.jsonb "publication"
+    t.string "moderation_status", default: "pending", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["moderation_status", "created_at"], name: "idx_on_moderation_status_created_at_d6332538af"
+    t.index ["voter_id", "wire_id", "request_id"], name: "idx_on_voter_id_wire_id_request_id_e3e007c524", unique: true
+    t.index ["voter_id"], name: "index_wire_research_proposals_on_voter_id"
+  end
+
   create_table "years", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "description"
@@ -1393,6 +1465,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
   add_foreign_key "jurisdiction_boundaries", "jurisdictions"
   add_foreign_key "jurisdictions", "jurisdictions", column: "parent_id"
   add_foreign_key "listed_items", "lists"
+  add_foreign_key "main_character_names", "citizens", on_delete: :cascade
+  add_foreign_key "main_character_syncs", "citizens", on_delete: :cascade
   add_foreign_key "moderation_annotations", "moderation_decisions", column: "source_decision_id", on_delete: :restrict
   add_foreign_key "moderation_appeals", "moderation_decisions", column: "resolution_decision_id", on_delete: :nullify
   add_foreign_key "moderation_appeals", "moderation_decisions", column: "target_decision_id", on_delete: :restrict
@@ -1437,8 +1511,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
   add_foreign_key "rizz_claim_handoffs", "voters", column: "verified_voter_id", on_delete: :nullify
   add_foreign_key "rizz_claim_receipts", "rizz_claim_handoffs", on_delete: :cascade
   add_foreign_key "rizz_claim_receipts", "voters", on_delete: :cascade
-  add_foreign_key "rizz_names", "citizens", on_delete: :cascade
-  add_foreign_key "rizz_syncs", "citizens", on_delete: :cascade
+  add_foreign_key "roll_call_attempts", "roll_call_rounds", column: "round_id"
   add_foreign_key "rule_conditions", "rule_statements", column: "statement_id"
   add_foreign_key "rule_statements", "rule_topics", column: "topic_id"
   add_foreign_key "shout_out_boosts", "shout_outs"
@@ -1456,6 +1529,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
   add_foreign_key "shout_outs", "voters", column: "created_by_id"
   add_foreign_key "stance_evidences", "communications"
   add_foreign_key "stance_evidences", "stances"
+  add_foreign_key "stance_link_proposals", "voters"
   add_foreign_key "stances", "approaches"
   add_foreign_key "stances", "candidacies"
   add_foreign_key "states", "countries"
@@ -1468,6 +1542,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_140000) do
   add_foreign_key "voter_race_preferences", "voters", on_delete: :cascade
   add_foreign_key "voter_rizz_bindings", "voters", on_delete: :cascade
   add_foreign_key "voter_statements", "voters", on_delete: :cascade
+  add_foreign_key "wire_research_proposals", "voters"
 
   create_view "mountain_ratings", sql_definition: <<-SQL
       SELECT ratings.id,

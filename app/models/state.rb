@@ -1,7 +1,7 @@
 class State < ApplicationRecord
   include Engagements::Engageable
   include JurisdictionOwner
-  include AdoptsRizzCode
+  include AdoptsMainCharacterCode
 
   belongs_to :country
   has_many :counties, dependent: :destroy

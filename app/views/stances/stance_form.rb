@@ -5,5 +5,6 @@ class Views::Stances::StanceForm < Views::Components::Forms::Base
     row field(:explanation).textarea(rows: 4)
     row field(:priority_level).text
     row field(:evidence_links).textarea(rows: 4)
+    p(class: "card-text") { "Separate links with spaces or commas. Changes to these links need a second reviewer in MixingBoard before they appear." }
   end
 end
