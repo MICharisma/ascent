@@ -13,13 +13,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Match Docker sources to Git submodules
+      - name: Match Docker and Bundler sources to Git submodules
         shell: bash
         run: |
-          git config --file .gitmodules --get-regexp '^submodule\..*\.path$' |
-            while read -r key path; do
-              url=$(git config --file .gitmodules --get "${key%.path}.url")
-              revision=$(git ls-tree HEAD -- "$path" | awk '$1 == "160000" { print $3 }')
-              test -n "$revision"
-              grep -Fx "ADD ${url}#${revision} /${path}" Dockerfile
-            done
+          status=0
+          while read -r key path; do
+            url=$(git config --file .gitmodules --get "${key%.path}.url")
+            revision=$(git ls-tree HEAD -- "$path" | awk '$1 == "160000" { print $3 }')
+            if [ -z "$revision" ]; then
+              echo "::error::${path} is listed in .gitmodules but has no submodule commit"
+              status=1
+            elif grep -Fxq "ADD ${url}#${revision} /${path}" Dockerfile; then
+              echo "${path}: Dockerfile ADD matches ${revision}"
+            elif grep -Fq "git: \"${url}\", ref: \"${revision}\"" Gemfile; then
+              echo "${path}: Gemfile ref matches ${revision} (Bundler fetches it)"
+            else
+              echo "::error::${path} is pinned to ${revision}, but neither a Dockerfile ADD line nor a Gemfile git ref matches it"
+              status=1
+            fi
+          done < <(git config --file .gitmodules --get-regexp '^submodule\..*\.path$')
+          exit $status
