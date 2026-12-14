@@ -29,6 +29,10 @@ RSpec.describe "TierLists integration in Ascent", type: :request do
 
     # Moderators see the unreviewed Slate in /moderation and can approve it
     sign_out voter
+    expect(TierLists::List.visible_to(nil)).not_to include(list)
+    get tier_lists.list_path(list)
+    expect(response).to have_http_status(:not_found)
+
     sign_in moderator
     expect(MixingBoard::Queue.call(actor: moderator)).to include(list)
 
@@ -41,6 +45,40 @@ RSpec.describe "TierLists integration in Ascent", type: :request do
     patch "/moderation/TierLists::List/#{list.id}",
       params: { decision: "approve", revision: 1, status: "unreviewed" }
     expect(list.reload.privacy).to eq("published")
+  end
+
+  it "removes a withdrawn source from slate pages and previews" do
+    influencer = create(:voter, public_influencer: true)
+    influencer.invites.create!(invitee: create(:voter))
+    slate = TierLists::List.create!(name: "District leaders", owner: voter, privacy: :published)
+    slate.listed_items.create!(content: influencer, designation: "District spokesperson", privacy: :published)
+    get tier_lists.list_path(slate)
+    expect(response.body).to include("District spokesperson")
+    influencer.update!(public_influencer: false)
+    [tier_lists.list_path(slate), tier_lists.lists_path].each do |path|
+      get path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include("District spokesperson")
+    end
+  end
+
+  it "keeps drafts outside direct moderator access" do
+    slate = TierLists::List.create!(name: "Private deliberations", owner: voter, privacy: :draft)
+    sign_in create(:moderator_voter)
+    get moderation_item_path(subject_type: "TierLists::List", id: slate.id)
+    expect(response).to have_http_status(:not_found)
+    get tier_lists.list_path(slate)
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "requires live source content when adding to a slate" do
+    draft = ShoutOutDraft.create!(author: create(:voter), targets: [ create(:citizen, fictional: false) ], message: "Awaiting review", blast: "plain", boom: "still")
+    post_record = ShoutOutSubmission.call(draft: draft, revision: draft.lock_version)
+    slate = TierLists::List.create!(name: "Town halls", owner: voter)
+    sign_in voter
+    post "/slates/builder/items", params: { list_id: slate.id, content_type: "ShoutOut", content_id: post_record.id }, as: :json
+    expect(response).to have_http_status(:not_found)
+    expect(slate.listed_items).to be_empty
   end
 
   it "links Ascent's navigation from a slate to Ascent's own pages" do
@@ -156,6 +194,7 @@ RSpec.describe "TierLists integration in Ascent", type: :request do
     it "plays a video communication in the slate and links an influencer to their page" do
       owner = create(:voter)
       influencer = create(:voter, first_name: "Marisol", last_name: "Vega", public_influencer: true)
+      influencer.invites.create!(invitee: create(:voter))
       video = create(:communication, title: "Debate closing statement", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ")
       slate = TierLists.generate(owner: owner, items_per_list: 1, item_classes: %w[Communication], name: "Debate moments")
       item = slate.listed_items.create!(content: influencer, designation: "Marisol Vega", privacy: :published)

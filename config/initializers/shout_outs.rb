@@ -8,6 +8,7 @@ ShoutOuts.web_adapter = -> { AscentShoutOutWeb }
 Rails.application.config.to_prepare do
   ShoutOuts::TargetHandler.registry = {
     "Citizen" => ShoutOutTargets::CitizenHandler,
+    "Topic" => ShoutOutTargets::TopicHandler,
     "Issue" => ShoutOutTargets::IssueHandler,
     "Stance" => ShoutOutTargets::StanceHandler
   }.freeze

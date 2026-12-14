@@ -20,6 +20,8 @@ RSpec.describe "Importing communications and stance evidence" do
     channel = Channel.find_by!(entity_code: "CHANNEL-WEB-AVERYEXAMPLE_EXAMPLE_COM")
     expect(channel).to have_attributes(official: true, owner: Citizen.find_by!(username: "example_av_7k"))
     expect(stance.candidacy.featured_communications.count).to eq(2)
+    expect(WireResearchProposal.count).to eq(0)
+    expect(StanceLinkProposal.count).to eq(0)
   end
 
   it "imports both contributions together and re-imports without change" do

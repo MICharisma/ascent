@@ -9,6 +9,18 @@ class Stance < ApplicationRecord
 
   validates :approach_id, uniqueness: { scope: :candidacy_id, message: "already has a stance from this candidacy" }
 
+  def source_links
+    evidence_links.to_s.split(/[,\s]+/).grep(Communication::WEB_ADDRESS).uniq
+  end
+
+  def source_count
+    stance_evidences.size + source_links.size
+  end
+
+  def conflicting_evidence?
+    stance_evidences.any? { |item| item.relation == "contradicts" }
+  end
+
   def name
     approach.name + " - " + candidacy.election.name
   end

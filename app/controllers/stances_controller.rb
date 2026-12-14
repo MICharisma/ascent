@@ -29,11 +29,11 @@ class StancesController < ApplicationController
 
   # POST /stances or /stances.json
   def create
-    @stance = Stance.new(stance_params)
+    @stance = Stance.new
 
     respond_to do |format|
-      if @stance.save
-        format.html { redirect_to @stance, notice: "Stance was successfully created." }
+      if save_stance
+        format.html { redirect_to @stance, notice: @notice || "Stance was successfully created." }
         format.json { render :show, status: :created, location: @stance }
       else
         format.html { render Views::Stances::NewView.new(stance: @stance), status: :unprocessable_entity }
@@ -45,8 +45,8 @@ class StancesController < ApplicationController
   # PATCH/PUT /stances/1 or /stances/1.json
   def update
     respond_to do |format|
-      if @stance.update(stance_params)
-        format.html { redirect_to @stance, notice: "Stance was successfully updated." }
+      if save_stance
+        format.html { redirect_to @stance, notice: @notice || "Stance was successfully updated." }
         format.json { render :show, status: :ok, location: @stance }
       else
         format.html { render Views::Stances::EditView.new(stance: @stance), status: :unprocessable_entity }
@@ -66,6 +66,30 @@ class StancesController < ApplicationController
   end
 
   private
+
+  def save_stance
+    fields = stance_params
+    links = fields[:evidence_links].to_s.gsub("\r\n", "\n").strip
+    @stance.transaction do
+      @stance.lock! if @stance.persisted?
+      @stance.assign_attributes(fields.except(:evidence_links))
+      changed = fields.key?(:evidence_links) && links != @stance.evidence_links.to_s.gsub("\r\n", "\n").strip
+      if changed && !StanceLinkProposal.valid_links?(links)
+        @stance.errors.add(:evidence_links, "must be HTTP or HTTPS links separated by commas or spaces")
+        @stance.evidence_links = links
+        next false
+      end
+      unless @stance.save
+        @stance.evidence_links = links if changed
+        next false
+      end
+      if changed
+        StanceLinkProposal.propose!(@stance, current_voter, links)
+        @notice = "Stance saved. Evidence links sent to MixingBoard for independent review."
+      end
+      true
+    end
+  end
 
   def filters
     @filters ||= params.permit(:q, :priority_level).to_h

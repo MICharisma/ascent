@@ -21,6 +21,7 @@ class AscentShoutOutWeb < ShoutOutsWeb
     pattern = "%#{ActiveRecord::Base.sanitize_sql_like(query.strip)}%"
     {
       "Citizens" => Citizen.real.with_names.named_like(query).by_name.limit(8),
+      "Topics" => Topic.titled_like(query).order(:title).limit(8),
       "Issues" => Issue.titled_like(query).order(:title).limit(8),
       "Stances" => Stance.joins(:approach, candidacy: :citizen)
         .where(citizens: { fictional: false })

@@ -87,6 +87,14 @@ module Seeds
     end
 
     def call(paths)
+      InEarMonitor.measure(:seed_import) do |stats|
+        result = import_library(paths)
+        stats.merge!(created: result[:created].size, unchanged: result[:unchanged].size, rejected: result[:conflicts].size)
+        result
+      end
+    end
+
+    private def import_library(paths)
       @report = empty_report
       records = read(paths)
       validate_records!(records)
@@ -295,7 +303,7 @@ module Seeds
 
       target = targets.first || natural_target(model, desired)
       canonical_code = target&.entity_code.presence || bindings.first&.canonical_code || record.code
-      # A preferred code from another catalog (a place's MIC-RZZ code) is bound there; Ascent's catalog
+      # A preferred code from another catalog (a place's MIC-MAIN code) is bound there; Ascent's catalog
       # keeps only the record's own codes as aliases.
       codes |= [ canonical_code ] unless foreign_code?(canonical_code)
       if target.nil?

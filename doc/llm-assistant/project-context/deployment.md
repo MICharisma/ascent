@@ -26,7 +26,7 @@ variables and does not fetch secrets from Doppler. Register the staging origin
 followed by `/voters/auth/google_oauth2/callback` with Google.
 
 The build installs two gems from private repositories at the commits pinned in
-`Gemfile.lock`: `rizz-client` from `MICharisma/rizz` and `shared-ratings` from
+`Gemfile.lock`: `main_character-client` from `MICharisma/main_character` and `shared-ratings` from
 `MICharisma/rizz-integration`. Store `BUNDLE_GITHUB__COM` as `x-access-token:<token>` in Doppler
 `ascent/stg` (and `ascent/prd` for production) and supply it to the Railway service the same
 way. Use a fine-grained token owned by MICharisma with Contents read-only on both repositories.

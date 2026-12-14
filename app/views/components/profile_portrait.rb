@@ -31,14 +31,14 @@ class Views::Components::ProfilePortrait < Views::ApplicationView
 
   private
 
-  # The name Ascent may show, from Rizz when the integration is on.
+  # The name Ascent may show, from MainCharacter when the integration is on.
   def name
     @name ||= @citizen.display_name
   end
 
-  # Initials of the name shown, never of a name Rizz withholds.
+  # Initials of the name shown, never of a name MainCharacter withholds.
   def initials
-    return "" if name == RizzNames::NEUTRAL
+    return "" if name == MainCharacterNames::NEUTRAL
 
     words = name.split
     [ words.first, (words.last if words.many?) ].compact.map { it.first }.join
