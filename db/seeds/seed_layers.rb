@@ -6,6 +6,7 @@ module SeedLayers
     year_seeder
     seed_manifests
     gubernatorial_race_seeder
+    official_result_seeder
   ].freeze
 
   SIMULATED_SEEDER_FILES = %w[
@@ -41,6 +42,8 @@ module SeedLayers
     SeedManifests.seed
     MunicipalitySeeder.seed
     GubernatorialRaceSeeder.seed
+    # Certified results mark their races completed, so activation below leaves them alone.
+    OfficialResultSeeder.seed
     activated_races = Race.upcoming.update_all(status: "active", updated_at: Time.current)
     puts "Activated #{activated_races} upcoming races"
     puts "✅ Reference data seeded"
