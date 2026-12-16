@@ -38,8 +38,9 @@ Rails.application.configure do
   # Keep browser asset caching off in development so Safari always refetches CSS/JS.
   config.public_file_server.headers = no_cache_headers
 
-  # Change to :null_store to avoid any caching.
-  config.cache_store = :memory_store
+  # No Rails.cache in development, so every request does its full work, including race results
+  # and map features. Rate limits do not apply here either, since they count in the cache.
+  config.cache_store = :null_store
 
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
