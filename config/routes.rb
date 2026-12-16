@@ -139,6 +139,7 @@ Rails.application.routes.draw do
   if Rails.env.development?
     mount Rack::Files.new(Rails.root.join("coverage")), at: "/coverage"
     mount Rack::Files.new(Rails.root.join("app/assets/builds")), at: "/dev-assets"
+    mount RailsPulse::Engine => "/rails_pulse"
   end
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
