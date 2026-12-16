@@ -4,10 +4,10 @@ RailsPulse.configure do |config|
   # ====================================================================================================
 
   # Rails Pulse writes to its own database, so it runs only where config/database.yml defines a
-  # rails_pulse entry (development for now) and never in tests. Turn it off with
-  # RAILS_PULSE_ENABLED=false, or in development by creating tmp/rails_pulse_off.txt and restarting.
+  # rails_pulse entry (development for now, not tests). Turn it off with RAILS_PULSE_ENABLED=false,
+  # or in development by creating tmp/rails_pulse_off.txt and restarting.
   pulse_database = ActiveRecord::Base.configurations.configs_for(env_name: Rails.env, name: "rails_pulse")
-  config.enabled = pulse_database.present? && !Rails.env.test? && ENV["RAILS_PULSE_ENABLED"] != "false" &&
+  config.enabled = pulse_database.present? && ENV["RAILS_PULSE_ENABLED"] != "false" &&
     !Rails.root.join("tmp/rails_pulse_off.txt").exist?
 
   # Tracking writes happen on a background thread by default (see `config.async`
