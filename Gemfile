@@ -20,12 +20,12 @@ gem "activerecord-postgis-adapter", "~> 11.1"
 if ENV["SHARED_RATINGS_PATH"]
   gem "shared-ratings", path: ENV.fetch("SHARED_RATINGS_PATH"), require: [ "shared-ratings", "shared_ratings/engine" ]
 else
-  gem "shared-ratings", git: "https://github.com/MICharisma/rizz-integration.git", ref: "15da5663eae1644a807d2dda21f2aaed69e9db06", glob: "packages/shared-ratings/*.gemspec", require: [ "shared-ratings", "shared_ratings/engine" ]
+  gem "shared-ratings", git: "https://github.com/MICharisma/main-character-integration.git", ref: "15da5663eae1644a807d2dda21f2aaed69e9db06", glob: "packages/shared-ratings/*.gemspec", require: [ "shared-ratings", "shared_ratings/engine" ]
 end
 if ENV["RIZZ_AUTH_PATH"] && !ENV["RIZZ_AUTH_PATH"].empty?
   gem "rizz-auth", path: ENV.fetch("RIZZ_AUTH_PATH")
 else
-  gem "rizz-auth", git: "https://github.com/MICharisma/rizz-integration.git",
+  gem "rizz-auth", git: "https://github.com/MICharisma/main-character-integration.git",
     ref: "72ce12caf426f699d2f995bb6781eb0fd3c98fcb", glob: "packages/rizz-auth/*.gemspec"
 end
 if ENV["MAIN_CHARACTER_CLIENT_PATH"] && !ENV["MAIN_CHARACTER_CLIENT_PATH"].empty?
