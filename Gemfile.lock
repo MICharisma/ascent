@@ -490,6 +490,10 @@ GEM
       nokogiri (>= 1.15)
       propshaft (>= 1.0)
       turbo-rails (>= 2.0)
+    rails_pulse (0.5.0)
+      rails (>= 7.2.0, < 9.0.0)
+      ransack (>= 4.0, < 6)
+      thor (~> 1.0)
     railties (8.1.4.1)
       actionpack (= 8.1.4.1)
       activesupport (= 8.1.4.1)
@@ -501,6 +505,10 @@ GEM
       zeitwerk (~> 2.6)
     rainbow (3.1.1)
     rake (13.4.2)
+    ransack (5.0.3)
+      activerecord (>= 7.2)
+      activesupport (>= 7.2)
+      i18n
     rbs (4.3.0)
       logger
       prism (>= 1.6.0)
@@ -735,6 +743,7 @@ DEPENDENCIES
   rails (~> 8.1.4, >= 8.1.4.1)
   rails-controller-testing
   rails-jsdom (~> 0.5.0)
+  rails_pulse (~> 0.5.0)
   rgeo-geojson (~> 2.2)
   rizz-auth!
   roll_call!

@@ -12,10 +12,18 @@ production:
   rizz_onboarding_digests: &rizz_onboarding_digests
     command: "RizzClaimHandoff.purge_spent_drafts!"
     schedule: every 5 minutes
+  rails_pulse_summary: &rails_pulse_summary
+    command: "RailsPulse::SummaryJob.perform_later if RailsPulse.configuration.enabled"
+    schedule: every hour at minute 5
+  rails_pulse_cleanup: &rails_pulse_cleanup
+    command: "RailsPulse::CleanupJob.perform_later if RailsPulse.configuration.enabled"
+    schedule: every day at 1am
 
 staging:
   <<: *main_character_names
   rizz_onboarding_digests: *rizz_onboarding_digests
+  rails_pulse_summary: *rails_pulse_summary
+  rails_pulse_cleanup: *rails_pulse_cleanup
 
 # production:
 #   periodic_cleanup:
