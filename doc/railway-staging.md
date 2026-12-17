@@ -15,7 +15,7 @@ Store these settings in Doppler `ascent/stg` and copy them to the web service:
 | Variable | Value |
 |---|---|
 | `BUNDLE_GITHUB__COM` | `x-access-token:<read-only MainCharacter repository token>` |
-| `MAIN_CHARACTER_ENDPOINT` | `https://rizz.mikeymicrophone.fun` |
+| `MAIN_CHARACTER_ENDPOINT` | `https://character.mikeymicrophone.fun` |
 | `MAIN_CHARACTER_SCOPE` | `ascent.staging` |
 | `MAIN_CHARACTER_API_TOKEN` | A separate Ascent staging client credential |
 | `TYPESAFE_API_KEY` | The configured key for Jev name readings |
