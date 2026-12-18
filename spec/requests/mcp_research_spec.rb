@@ -66,9 +66,14 @@ RSpec.describe "Ascent research MCP", type: :request do
     get "/.well-known/oauth-protected-resource/mcp"
     expect(response.parsed_body).to include("resource" => AscentMcp.resource,
       "authorization_servers" => [ "https://speaker.example/wires" ], "scopes_supported" => grant["scope"].split)
-    expect(rpc("tools/list").dig("result", "tools").pluck("name")).to match_array(%w[find_candidacies find_approaches inspect_research submit_research get_research_status])
+    expect(rpc("tools/list").dig("result", "tools").pluck("name")).to match_array(%w[find_candidacies find_approaches inspect_research submit_research get_research_status list_skills get_skill])
     uri = rpc("skills/list").dig("result", "skills").sole.fetch("uri")
     expect(rpc("resources/read", { uri: uri }).dig("result", "contents").sole.fetch("text")).to eq(skill)
+    expect(result_of("list_skills", {}).fetch("skills").sole).to include("name" => "ascent-research", "uri" => uri)
+    expect(result_of("get_skill", { name: "ascent-research" })).to include("name" => "ascent-research", "uri" => uri, "content" => skill)
+    grant["scope"] = AscentMcp::WRITE
+    expect(result_of("get_skill", { name: "ascent-research" }).fetch("content")).to eq(skill)
+    expect(call_tool("get_skill", { name: "nonexistent" })["isError"]).to be(true)
   end
 
   it "rejects stale, foreign, disconnected, expired and revoked grants despite a browser login" do

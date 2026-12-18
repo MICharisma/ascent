@@ -16,6 +16,7 @@ module AscentMcp
     def self.build(identity, &insufficient_scope)
       tools = definitions
       server = MCP::Server.new(name: "ascent-research", version: "1.0.0", tools: tools, skills: SKILLS,
+        instructions: MixingBoard::WireTools::SKILL_INSTRUCTIONS,
         server_context: identity, capabilities: { tools: {}, resources: {} })
       MixingBoard::WireTools.authorize(server, tools, SCOPES, identity, &insufficient_scope)
     end
@@ -68,7 +69,7 @@ module AscentMcp
             proposal = WireResearchProposal.owned_by(actor).find(args.fetch(:proposal_id))
             { status: proposal.moderation_status, publication: proposal.publication }.compact
           end
-        ]
+        ] + MixingBoard::WireTools.skill_tools(SKILLS)
       end
     end
 
