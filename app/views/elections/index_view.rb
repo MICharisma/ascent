@@ -35,6 +35,7 @@ class Views::Elections::IndexView < Views::ApplicationView
     header(class: "elections-header") do
       div(class: "elections-intro") do
         span(class: "eyebrow") { "Elections" }
+        page_meta title: "Every election", description: header_lede
         h1(class: "display-title") { "Every election" }
         p(class: "ballot-lede") { header_lede }
       end

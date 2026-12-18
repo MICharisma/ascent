@@ -6,6 +6,7 @@ class Views::Pages::ApprovalVotingView < Views::ApplicationView
   end
 
   def view_template
+    page_meta(**@page.fetch(:meta))
     div(class: "story-page approval-voting-page") do
       render_hero(@page.fetch(:hero))
       @page.fetch(:sections).each { render_section(it) }

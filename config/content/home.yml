@@ -1,3 +1,8 @@
+meta:
+  title: "Expressive approval voting"
+  description: "Rank every candidate on a mountain, then raise your baseline to choose who gets your Yes. Try expressive approval voting on real races."
+  reverse: false
+
 hero:
   kicker: Expressive Approval Voting
   title: Elections without spoiled plans

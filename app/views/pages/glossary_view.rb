@@ -6,6 +6,7 @@ class Views::Pages::GlossaryView < Views::ApplicationView
   end
 
   def view_template
+    page_meta(**@page.fetch(:meta))
     div(class: "story-page glossary-page") do
       render_intro
       render_flow_cards

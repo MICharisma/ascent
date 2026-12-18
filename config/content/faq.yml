@@ -1,3 +1,7 @@
+meta:
+  title: "Seed data FAQ"
+  description: "How Ascent's public repository of election and policy data works, and how to add records through a pull request."
+
 hero:
   kicker: Seed data FAQ
   title: How Ascent's public seed repository works, and how to contribute through a pull request.

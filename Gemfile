@@ -79,6 +79,8 @@ gem "phlex-rails", "~> 2.4"
 # Lucide icons as Phlex components [https://github.com/AliOsm/phlex-icons]
 gem "phlex-icons-lucide"
 gem "literal"
+# Page titles, descriptions, canonical links and link previews [https://github.com/kpumuk/meta-tags]
+gem "meta-tags"
 gem "superform"
 
 # Use Devise for authentication [https://github.com/heartcombo/devise]

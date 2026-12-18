@@ -11,6 +11,8 @@ class Views::Candidacies::ShowView < Views::ApplicationView
   prop :candidacy, Candidacy
 
   def view_template
+    page_meta title: "#{citizen.display_name} for #{race.office.name}"
+    page_meta noindex: true if election.is_mock
     div(class: "record-page candidacy-page", id: dom_id(@candidacy, :show)) do
       div(class: "profile-header") do
         PageHeader(title: citizen.display_name, trail: trail_for(@candidacy), eyebrow: eyebrow, lede: lede, record: @candidacy,

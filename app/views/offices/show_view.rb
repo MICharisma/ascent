@@ -6,6 +6,7 @@ class Views::Offices::ShowView < Views::ApplicationView
   prop :office, Office
 
   def view_template
+    page_meta title: @office.name
     div(class: "record-page office-page", id: dom_id(@office, :show)) do
       PageHeader(title: @office.position.title, trail: trail_for(@office), eyebrow: eyebrow, lede: lede, record: @office,
         icon_for: @office, chips: method(:chips)) do
