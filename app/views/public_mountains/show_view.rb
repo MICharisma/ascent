@@ -2,6 +2,8 @@ class Views::PublicMountains::ShowView < Views::ApplicationView
   prop :public_mountain, PublicMountain
 
   def view_template
+    page_meta title: @public_mountain.title, description: @public_mountain.description, og: open_graph,
+      twitter: { card: "summary_large_image" }
     section(class: "public-mountain") do
       h1(class: "display-title") { @public_mountain.title }
       ActionBar(record: @public_mountain)
@@ -24,5 +26,13 @@ class Views::PublicMountains::ShowView < Views::ApplicationView
       end
       link_to "View race", race_path(@public_mountain.race), class: "pill-button pill-button-outline"
     end
+  end
+
+  private
+
+  # A shared mountain previews as its own chart.
+  def open_graph
+    { image: { _: public_mountain_url(@public_mountain, format: :png, v: @public_mountain.updated_at.to_f),
+      type: "image/png", width: 1200, height: 630, alt: @public_mountain.description } }
   end
 end

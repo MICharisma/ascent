@@ -11,6 +11,7 @@ class Views::Elections::ShowView < Views::ApplicationView
   prop :election, Election
 
   def view_template
+    page_meta noindex: true if @election.is_mock
     div(class: "election-page", id: dom_id(@election, :show)) do
       election_strip
       election_hero

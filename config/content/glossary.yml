@@ -3,6 +3,10 @@
 #
 # Action path keys are route helper names without "_path".
 
+meta:
+  title: "Schema glossary"
+  description: "How Ascent names civic concepts: positions, offices, elections, candidacies, ratings, baselines, issues and the laws that connect them."
+
 hero:
   kicker: Schema glossary
   title: How the current data model names the civic concepts in Ascent.

@@ -6,6 +6,10 @@
 # section types: cards, prose, callout
 # optional keys: surface (band), layout (compact)
 
+meta:
+  title: "About approval voting"
+  description: "Approval voting lets you vote for as many candidates as you like. Expressive voting adds a ranking, so you can see where to draw the line."
+
 hero:
   kicker: About Approval Voting
   title:

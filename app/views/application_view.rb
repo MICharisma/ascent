@@ -36,6 +36,15 @@ class Views::ApplicationView < Phlex::HTML
     view_context.controller._routes.equal?(Rails.application.routes) ? options : options.merge(script_name: "")
   end
 
+  # The page's title, description and link-preview tags, read by the layout. See PageMetaHelper.
+  def page_meta(**)
+    view_context.set_meta_tags(**)
+  end
+
+  def page_meta_defaults(**)
+    view_context.page_meta_defaults(**)
+  end
+
   private
 
   def default_authorization_policy_class

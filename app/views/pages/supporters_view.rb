@@ -8,6 +8,7 @@ class Views::Pages::SupportersView < Views::ApplicationView
   end
 
   def view_template
+    page_meta(**@page.fetch(:meta))
     div(class: "story-page supporters-page") do
       render_intro
       render_funding_case

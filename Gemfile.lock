@@ -333,6 +333,8 @@ GEM
     matrix (0.4.3)
     mcp (1.13.1)
       json_schemer (>= 2.4)
+    meta-tags (2.25.0)
+      actionpack (>= 6.1.0)
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
     minitest (6.1.0)
@@ -728,6 +730,7 @@ DEPENDENCIES
   loud_speaking_module!
   main_character-client!
   mcp (~> 1.6)
+  meta-tags
   mixing_board!
   oaken (~> 1.0)
   omniauth-google-oauth2 (~> 1.2)

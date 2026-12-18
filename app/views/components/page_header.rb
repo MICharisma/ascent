@@ -4,7 +4,8 @@
 # and, for a record a voter can bookmark, the action bar.
 #   PageHeader(trail: trail_for(race), current: "Governor", eyebrow: "Connecticut · Nov 3", title: "Governor",
 #     lede: "Four candidates.", record: race) { PillLink(label: "Build your mountain", path: ...) }
-# A record's title shares a view-transition name with its row in a list, so it carries across.
+# A record's title shares a view-transition name with its row in a list, so it carries across. The title and
+# lede also become the page's title and meta description, unless the page set its own.
 class Views::Components::PageHeader < Views::ApplicationView
   prop :title, String
   prop :trail, Array, default: -> { [] }
@@ -17,6 +18,7 @@ class Views::Components::PageHeader < Views::ApplicationView
   prop :chips, _Callable?
 
   def view_template(&actions)
+    page_meta_defaults title: @title, description: @lede
     header(class: [ "page-header", @modifier ].compact.join(" ")) do
       Breadcrumb(trail: @trail, current: @current || @title) if @trail.any?
       eyebrow if @eyebrow

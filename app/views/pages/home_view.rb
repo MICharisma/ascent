@@ -8,6 +8,7 @@ class Views::Pages::HomeView < Views::ApplicationView
   end
 
   def view_template
+    page_meta(**@page.fetch(:meta))
     div(class: "story-page home-page") do
       render_hero
       render_metrics

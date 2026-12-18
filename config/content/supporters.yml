@@ -6,6 +6,10 @@
 # Action path keys are route helper names without "_path":
 #   mountains -> mountains_path, root -> root_path, etc.
 
+meta:
+  title: "For philanthropic partners"
+  description: "Ascent is public-interest infrastructure for studying better ballots and clearer governance, open to examination from more than one angle."
+
 hero:
   kicker: For philanthropic partners
   title: Ascent is building public-interest infrastructure for studying better ballots and clearer governance.

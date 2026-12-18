@@ -10,6 +10,8 @@ class Views::Races::ShowView < Views::ApplicationView
   prop :race, Race
 
   def view_template
+    page_meta title: "#{office.name}, #{election.election_date.year}"
+    page_meta noindex: true if election.is_mock
     div(class: "record-page race-page", id: dom_id(@race, :show)) do
       PageHeader(title: office.position.title, trail: trail_for(@race), eyebrow: eyebrow, lede: lede, record: @race,
         chips: method(:chips)) do

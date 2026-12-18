@@ -5,6 +5,8 @@ class Views::Mountains::IndexView < Views::ApplicationView
   prop :pagy, _Nilable(Pagy)
 
   def view_template
+    page_meta title: "Mountain demo",
+      description: "Pick a race and draw your mountain: favorites on top, then raise your baseline to see who your approval ballot supports."
     div(class: "mountain-index") do
       h1(class: "page-title") { "Mountain Visualizations" }
 
