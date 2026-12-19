@@ -169,49 +169,19 @@ end
 
 **Key Advantage:** Interface yielding provides **declarative composition** - callers describe what they want using a fluent, domain-specific interface rather than manually building HTML structures. This makes the component more intuitive and prevents structural mistakes.
 
-### Vanishing Yield: Mountain Chart Component
+### Collecting mountain columns before rendering
 
-Our `MountainChart` component demonstrates **Vanishing Yield**, where the yield collects configuration before rendering:
+`MountainChart` accepts the editor’s `ratings:` collection or a block that adds candidates in order. The block runs before the chart draws its axes and columns. Each `candidacy` call adds a `CandidateRating` and returns `nil`, keeping the configuration out of the markup.
 
 ```ruby
-class Views::Mountains::MountainChart < Views::Components::Base
-  def view_template(&block)
-    if block
-      vanish(&block)  # Collect candidacy data without immediate rendering
-    end
-    
-    div(class: "mountain-chart") do
-      # Render collected data after vanish completes
-      @candidacies.each do |candidacy_data|
-        CandidateColumn(candidacy_data)  # Auto-included from Views::Mountains
-      end
-    end
-  end
-
-  def candidacy(candidacy, rating: 0, approved: false)
-    # Store data for later rendering
-    @candidacies << { candidacy: candidacy, rating: rating, approved: approved }
-    nil  # Return nil - this doesn't render immediately
-  end
-
-  private
-
-  def vanish(&block)
-    yield(self) if block  # Collect configuration calls
-  end
+Views::Mountains::MountainChart(baseline: 250) do |chart|
+  chart.candidacy(first, rating: 400, approved: true)
+  chart.candidacy(second, rating: 0)
+  chart.candidacy(third)
 end
 ```
 
-**Usage:**
-```ruby
-Views::Mountains::MountainChart(election: @election) do |chart|
-  chart.candidacy(candidacy_a, rating: 400, approved: true)
-  chart.candidacy(candidacy_b, rating: 250, approved: false)
-  chart.candidacy(candidacy_c, rating: 350, approved: true)
-end
-```
-
-**Key Advantage:** Vanishing yield enables **delayed rendering with validation** - the component can collect all configuration first, then validate completeness, apply business rules, or optimize rendering order before generating any HTML. This prevents partially-rendered components when data is incomplete.
+A zero rating puts the dot at the bottom. Omitting the rating leaves the candidate unrated. The chart fetches policy-position counts for the whole set before drawing the columns. The editor shares each rating and its input ID with the list and hidden fields.
 
 ## Auto-Include Convention
 

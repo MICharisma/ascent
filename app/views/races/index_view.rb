@@ -95,7 +95,7 @@ class Views::Races::IndexView < Views::ApplicationView
     ListRow(record: race, title: race.office.name, meta: race_meta(race), detail: candidate_names(race),
       modifier: ("is-yours" if yours?(race))) do
       race_badges(race)
-      simulate_button(race)
+      SimulateMountain(race: race, placement: :race_row)
     end
   end
 
@@ -118,15 +118,6 @@ class Views::Races::IndexView < Views::ApplicationView
     span(class: "row-badge row-badge-yours") { "Your ballot" } if yours?(race)
     span(class: "row-badge row-badge-#{progress[race.id]}") { progress[race.id] == "saved" ? "Mountain saved" : "Started" } if progress[race.id]
     StatusChip(status: race.status)
-  end
-
-  def simulate_button(race)
-    return unless can_simulate_mountains? && race.mock?
-
-    button_to simulate_mountain_path(race), method: :post, class: "icon-action list-row-action",
-      form_class: "inline-form", aria: { label: "Simulate data for #{race.office.name}" }, title: "Simulate data" do
-      Ui::ActionIcon(kind: :simulate)
-    end
   end
 
   def yours?(race)

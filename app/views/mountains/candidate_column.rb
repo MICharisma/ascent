@@ -1,43 +1,41 @@
 # frozen_string_literal: true
 
 class Views::Mountains::CandidateColumn < Views::Components::Base
-  def initialize(candidacy:, rating_value:, has_rating:, is_approved:, left_edge:, editable: false, rating_input_id: nil)
-    @candidacy = candidacy
-    @rating_value = rating_value
-    @has_rating = has_rating
-    @is_approved = is_approved
-    @editable = editable
-    @rating_input_id = rating_input_id
+  def initialize(rating:, stance_count:, left_edge:, editable: false)
+    @rating = rating
+    @candidacy = rating.candidacy
+    @stance_count = stance_count
     @left_edge = left_edge
+    @editable = editable
   end
 
   def view_template
     div(class: column_classes, data: column_data) do
-      div(class: "rating-area", data: rating_area_data) do
-        peak
-        peak(left_edge: true) if @left_edge
-        render Views::Mountains::RatingDot.new(
-          rating_value: @rating_value,
-          has_rating: @has_rating,
-          is_approved: @is_approved
-        )
+      rating_area
+      candidate_info
+    end
+  end
+
+  private
+
+  def rating_area
+    div(class: "rating-area", data: rating_area_data) do
+      peak
+      peak(left_edge: true) if @left_edge
+      render Views::Mountains::RatingDot.new(rating: @rating)
+    end
+  end
+
+  def candidate_info
+    div(class: "candidate-info") do
+      h4(class: "column-name") do
+        link_to @candidacy.citizen.name, @candidacy, class: "candidate-link"
       end
-
-      div(class: "candidate-info") do
-        h4(class: "column-name") do
-          link_to @candidacy.citizen.name, @candidacy, class: "candidate-link"
-        end
-        Views::Mountains::PartyEndorsements(candidacy: @candidacy)
-
-        p(
-          class: "rating-value",
-          data: { role: "rating-value" },
-          hidden: !@has_rating
-        ) { "Rating: #{@rating_value}" }
-        if @candidacy.stances.any?
-          p(class: "stance-count") do
-            link_to "#{@candidacy.stances.count} policy positions", @candidacy, class: "stance-link"
-          end
+      Views::Mountains::PartyEndorsements(candidacy: @candidacy)
+      p(class: "rating-value", data: { role: "rating-value" }, hidden: !@rating.rated?) { "Rating: #{@rating.slider_value}" }
+      if @stance_count.positive?
+        p(class: "stance-count") do
+          link_to "#{@stance_count} policy positions", @candidacy, class: "stance-link"
         end
       end
     end
@@ -58,10 +56,10 @@ class Views::Mountains::CandidateColumn < Views::Components::Base
   end
 
   def column_data
-    shared = { mountain_range_target: "column", rating: (@rating_value if @has_rating) }
+    shared = { mountain_range_target: "column", rating: @rating.value }
     return shared unless @editable
 
-    shared.merge(candidacy_id: @candidacy.id, rating_input_id: @rating_input_id)
+    shared.merge(candidacy_id: @candidacy.id, rating_input_id: @rating.input_id)
   end
 
   def rating_area_data

@@ -1,42 +1,24 @@
 # frozen_string_literal: true
 
 class Views::Mountains::RatingDot < Views::Components::Base
-  def initialize(rating_value:, has_rating:, is_approved:)
-    @rating_value = rating_value
-    @has_rating = has_rating
-    @is_approved = is_approved
-  end
+  prop :rating, Views::Mountains::CandidateRating
 
   def view_template
-    div(
-      class: rating_dot_classes,
-      style: "top: #{100 - @rating_value / 5.0}%;",
-      title: rating_tooltip,
-      data: { role: "rating-dot" }
-    ) do
-      # Dot content if needed
-    end
+    div(class: "rating-dot #{state}", style: "top: #{100 - @rating.slider_value / 5.0}%;",
+      title: rating_tooltip, data: { role: "rating-dot" })
   end
 
   private
 
-  def rating_dot_classes
-    classes = [ "rating-dot" ]
+  def state
+    return "unrated" unless @rating.rated?
 
-    if @has_rating
-      classes << (@is_approved ? "approved" : "disapproved")
-    else
-      classes << "unrated"
-    end
-
-    classes.join(" ")
+    @rating.approved ? "approved" : "disapproved"
   end
 
   def rating_tooltip
-    if @has_rating
-      "Rating: #{@rating_value} (#{@is_approved ? 'Approved' : 'Disapproved'})"
-    else
-      "Not rated"
-    end
+    return "Not rated" unless @rating.rated?
+
+    "Rating: #{@rating.value} (#{@rating.approved ? 'Approved' : 'Disapproved'})"
   end
 end

@@ -1,76 +1,42 @@
 # frozen_string_literal: true
 
 class Views::Mountains::MountainChart < Views::ApplicationView
-  def initialize(race:, voter: nil, baseline: nil, mountain_data: nil, editable: false)
-    @race = race
-    @voter = voter
+  def initialize(ratings: [], baseline: nil, editable: false)
+    @ratings = ratings
     @baseline = baseline
-    @mountain_data = mountain_data
     @editable = editable
-    @candidacies = []
   end
 
-  def view_template(&block)
-    if block
-      vanish(&block)
-    elsif @mountain_data
-      populate_from_mountain_data
+  def view_template
+    if block_given?
+      @ratings = []
+      yield self
     end
 
     div(class: chart_classes, data: chart_data) do
       YAxisLabels()
-
       div(class: "chart-content") do
-        BaselineIndicator(
-          baseline_value: baseline_value,
-          baseline_set: baseline_set?,
-          editable: @editable
-        ) if show_baseline?
-
-        div(class: "candidate-columns") do
-          @candidacies.each_with_index do |candidacy_data, index|
-            CandidateColumn(
-              candidacy: candidacy_data[:candidacy],
-              rating_value: candidacy_data[:rating_value],
-              has_rating: candidacy_data[:has_rating],
-              is_approved: candidacy_data[:is_approved],
-              left_edge: index.zero?,
-              editable: @editable,
-              rating_input_id: rating_input_id(candidacy_data[:candidacy])
-            )
-          end
-        end
+        BaselineIndicator(baseline_value: baseline_value, baseline_set: baseline_set?, editable: @editable) if show_baseline?
+        candidate_columns
       end
     end
   end
 
-  def candidacy(candidacy, rating: 0, approved: false, has_rating: false)
-    @candidacies << {
-      candidacy: candidacy,
-      rating_value: rating,
-      has_rating: has_rating,
-      is_approved: approved
-    }
+  def candidacy(candidacy, rating: nil, approved: false, has_rating: !rating.nil?)
+    @ratings << Views::Mountains::CandidateRating.new(candidacy, (rating if has_rating), approved)
     nil
   end
 
   private
 
-  def populate_from_mountain_data
-    return unless @mountain_data
-
-    @mountain_data.each do |data|
-      candidacy(
-        data[:candidacy],
-        rating: data[:rating_value],
-        approved: data[:is_approved],
-        has_rating: data[:has_rating]
-      )
+  def candidate_columns
+    ids = @ratings.map { |rating| rating.candidacy.id }
+    counts = Stance.where(candidacy_id: ids).group(:candidacy_id).count
+    div(class: "candidate-columns") do
+      @ratings.each_with_index do |rating, index|
+        CandidateColumn(rating: rating, stance_count: counts.fetch(rating.candidacy.id, 0), left_edge: index.zero?, editable: @editable)
+      end
     end
-  end
-
-  def vanish(&block)
-    yield(self) if block
   end
 
   def baseline_value
@@ -83,11 +49,6 @@ class Views::Mountains::MountainChart < Views::ApplicationView
 
   def baseline_set?
     @baseline.present?
-  end
-
-  def rating_input_id(candidacy)
-    return nil unless @editable
-    "rating-input-#{candidacy.id}"
   end
 
   def chart_classes

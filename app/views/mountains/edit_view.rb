@@ -3,11 +3,11 @@
 # The mountain: rate every candidate, set the baseline, and see who that approves. Edits autosave to a
 # server draft; the save bar publishes or discards them.
 class Views::Mountains::EditView < Views::ApplicationView
-  def initialize(race:, voter:, mountain:, mountain_data:)
+  def initialize(race:, voter:, mountain:, ratings:)
     @race = race
     @voter = voter
     @mountain = mountain
-    @mountain_data = mountain_data
+    @ratings = ratings
   end
 
   def view_template
@@ -16,28 +16,40 @@ class Views::Mountains::EditView < Views::ApplicationView
       div(class: "mountain-page-body") do
         race_header
         div(class: "mountain-layout") do
-          section(class: "mountain-panel", aria: { label: "Your mountain" }) do
-            mountain_toolbar
-            @mountain_data.empty? ? render_empty_state : mountain_form
-            div(class: "mountain-footer") do
-              button(type: "button", class: "pill-button pill-button-outline party-endorsements-toggle", aria: { pressed: "false" },
-                data: { action: "mountain-editor#togglePartyEndorsements" }) { "Party endorsements" }
-            end
-          end
-          aside(class: "mountain-aside", aria: { label: "Your vote" }) do
-            Views::Mountains::SaveBar(mountain: @mountain)
-            Views::Mountains::Sharing(mountain: @mountain) if @voter == current_voter
-            Views::Mountains::YourVote(mountain: @mountain)
-            Views::Mountains::BaselineCard(mountain: @mountain)
-            Views::Mountains::OfficialResults(race: @race) if @race.official_results_revealed_to?(@voter)
-            rating_explainer
-          end
+          rating_panel
+          vote_panel
         end
       end
     end
   end
 
   private
+
+  def rating_panel
+    section(class: "mountain-panel", aria: { label: "Your mountain" }) do
+      mountain_toolbar
+      @ratings.empty? ? empty_state : mountain_form
+      endorsements_toggle
+    end
+  end
+
+  def endorsements_toggle
+    div(class: "mountain-footer") do
+      button(type: "button", class: "pill-button pill-button-outline party-endorsements-toggle", aria: { pressed: "false" },
+        data: { action: "mountain-editor#togglePartyEndorsements" }) { "Party endorsements" }
+    end
+  end
+
+  def vote_panel
+    aside(class: "mountain-aside", aria: { label: "Your vote" }) do
+      Views::Mountains::SaveBar(mountain: @mountain)
+      Views::Mountains::Sharing(mountain: @mountain) if @voter == current_voter
+      Views::Mountains::YourVote(mountain: @mountain)
+      Views::Mountains::BaselineCard(mountain: @mountain)
+      Views::Mountains::OfficialResults(race: @race) if @race.official_results_revealed_to?(@voter)
+      rating_explainer
+    end
+  end
 
   def pretend_vote?
     @race.mode_for(@voter) == "pretend"
@@ -100,7 +112,7 @@ class Views::Mountains::EditView < Views::ApplicationView
         view_button("mountain", "Mountain", :mountain)
         view_button("list", "List", :list)
       end
-      render_primary_candidates_toggle
+      primary_candidates_toggle
       div(class: "mountain-legend") do
         span(class: "legend-item legend-approved") { "Lime = approved" }
         span(class: "legend-item legend-off-ballot") { "Dashed = off the ballot" }
@@ -117,7 +129,7 @@ class Views::Mountains::EditView < Views::ApplicationView
   end
 
   # Candidates the primaries eliminated stay off the mountain until the voter includes them.
-  def render_primary_candidates_toggle
+  def primary_candidates_toggle
     count = @race.candidacies.from_primaries.active.count
     return if count.zero?
 
@@ -137,13 +149,13 @@ class Views::Mountains::EditView < Views::ApplicationView
   def mountain_form
     form_with(url: mountain_path(@race, voter_id: @voter.id), method: :patch, class: "mountain-form",
       data: { "mountain-editor-target": "form", action: "submit->mountain-editor#preventSubmit" }) do
-      render_baseline_input
-      render_rating_inputs
+      baseline_input
+      rating_inputs
       div(class: "mountain-view mountain-view-chart") do
-        MountainChart(race: @race, voter: @voter, baseline: @mountain.baseline, mountain_data: @mountain_data, editable: true)
+        MountainChart(baseline: @mountain.baseline, ratings: @ratings, editable: true)
       end
       div(class: "mountain-view mountain-view-list") do
-        Views::Mountains::ListView(mountain_data: @mountain_data, baseline: @mountain.baseline)
+        Views::Mountains::ListView(ratings: @ratings, baseline: @mountain.baseline)
       end
       p(class: "keyboard-hint") do
         "Drag in a column to rate, and drag the baseline to set who you approve. In the list, Tab to a slider and use the arrow keys."
@@ -166,33 +178,23 @@ class Views::Mountains::EditView < Views::ApplicationView
     end
   end
 
-  def render_empty_state
+  def empty_state
     div(class: "mountain-empty") do
       p { "No candidates yet for this race." }
       div(class: "mountain-empty-actions") do
-        if can_simulate_mountains? && @race.mock?
-          link_to simulate_mountain_path(@race), data: { turbo_method: :post }, class: "resource-action resource-action-simulate" do
-            Ui::ActionIcon(kind: :simulate)
-            span { "Simulate Data" }
-          end
-        end
+        SimulateMountain(race: @race, placement: :empty_mountain)
         link_to("Back to Race", @race, class: "btn-tertiary")
       end
     end
   end
 
-  def render_baseline_input
+  def baseline_input
     input(type: "hidden", name: "baseline", value: @mountain.baseline, data: { "mountain-editor-target": "baselineInput" })
   end
 
-  def render_rating_inputs
-    @mountain_data.each do |data|
-      input(type: "hidden", id: rating_input_id(data[:candidacy].id), name: "ratings[#{data[:candidacy].id}]",
-        value: data[:has_rating] ? data[:rating_value] : nil)
+  def rating_inputs
+    @ratings.each do |rating|
+      input(type: "hidden", id: rating.input_id, name: "ratings[#{rating.candidacy.id}]", value: rating.value)
     end
-  end
-
-  def rating_input_id(candidacy_id)
-    "rating-input-#{candidacy_id}"
   end
 end

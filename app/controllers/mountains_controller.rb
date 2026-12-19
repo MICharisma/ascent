@@ -200,7 +200,7 @@ class MountainsController < ApplicationController
   end
 
   def render_mountain_editor
-    render Views::Mountains::EditView.new(race: @race, voter: @voter, mountain: mountain, mountain_data: build_mountain_data)
+    render Views::Mountains::EditView.new(race: @race, voter: @voter, mountain: mountain, ratings: candidate_ratings)
   end
 
   # The panels the page refreshes after each autosave, rendered from the draft as it now stands.
@@ -226,23 +226,11 @@ class MountainsController < ApplicationController
   end
 
   # Each candidate as the voter sees them now, with any unsaved draft laid over the saved ratings.
-  def build_mountain_data
-    @race.candidacies_for(@voter).active.with_rating_details.includes(endorsements: :endorser).map do |candidacy|
-      rating = mountain.ratings[candidacy.id]
-
-      {
-        candidacy: candidacy,
-        rating_value: rating || 0,
-        has_rating: rating.present?,
-        is_approved: mountain.approved?(candidacy),
-        position_y: calculate_position(rating || 0)
-      }
+  def candidate_ratings
+    ratings = mountain.ratings
+    @race.candidacies_for(@voter).active.includes(:citizen, :ballot_lines, endorsements: :endorser).map do |candidacy|
+      Views::Mountains::CandidateRating.new(candidacy, ratings[candidacy.id], mountain.approved?(candidacy))
     end
-  end
-
-  def calculate_position(rating)
-    # Convert 0-500 rating to CSS position (inverted for top-origin)
-    Views::Mountains.calculate_label_position(rating)
   end
 
   def rating_params

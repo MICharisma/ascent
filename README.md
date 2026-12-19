@@ -11,7 +11,7 @@ Terms of Service text remains in `app/views/pages/terms_of_service.html.ruby`.
 
 ## Account access
 
-Signup, login, confirmation resend, and password reset share a MICharisma account layout. The design uses plum and cream, Bricolage Grotesque, and Ascent's mountain mark. The form partials live in `app/views/devise/shared`, with scoped `authentication.css` files in the existing Tailwind folders. Accounts remain specific to Ascent.
+Signup, login, confirmation resend, and password reset share a MICharisma account layout. The design uses plum and cream, Bricolage Grotesque, and Ascent's mountain mark. The Phlex account components live in `app/views/authentication`, with scoped `authentication.css` files in the existing Tailwind folders. Accounts remain specific to Ascent.
 
 Google sign-in uses `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, or Rails credentials at `google.client_id` and `google.client_secret`. Both values must exist when Rails boots for the Google button to appear. Restart Rails after changing them. Verified Google emails link to an existing Ascent voter with that email; otherwise Google sign-in creates a confirmed voter.
 

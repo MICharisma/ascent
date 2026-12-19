@@ -30,7 +30,7 @@ class Views::Races::ShowView < Views::ApplicationView
           election_card
           source_card
           AdminCard(record: @race) do
-            simulate_button if @race.mock? && can_simulate_mountains?
+            SimulateMountain(race: @race, placement: :race_page)
           end
         end
       end
@@ -245,13 +245,6 @@ class Views::Races::ShowView < Views::ApplicationView
 
     SideCard(heading: "Source", modifier: "source-card") do
       div(class: "card-text") { simple_format(@race.description) }
-    end
-  end
-
-  def simulate_button
-    button_to simulate_mountain_path(@race), method: :post, class: "resource-action resource-action-simulate", form_class: "resource-action-form" do
-      Ui::ActionIcon(kind: :simulate)
-      span { "Simulate data" }
     end
   end
 end
