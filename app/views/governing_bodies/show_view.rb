@@ -12,15 +12,17 @@ class Views::GoverningBodies::ShowView < Views::ApplicationView
       PageHeader(title: @governing_body.name, trail: trail, eyebrow: eyebrow, lede: lede, record: @governing_body,
         icon_for: @governing_body, chips: method(:chips))
       stat_tiles
-      div(class: "place-layout") do
-        div(class: "place-main") do
+      RecordColumns do |columns|
+        columns.primary do
           policies_section
           seats_section
         end
-        aside(class: "place-aside", aria: { label: "About #{@governing_body.name}" }) do
+        columns.sidebar("About #{@governing_body.name}") do
           about_card
           chambers_card
-          admin_card
+          AdminCard(record: @governing_body) do
+            scaffold_new_resource_link "Add a law", new_policy_path, record: Policy
+          end
         end
       end
     end
@@ -103,15 +105,6 @@ class Views::GoverningBodies::ShowView < Views::ApplicationView
 
     SideCard(heading: "Chambers") do
       ul(class: "nearby-list") { chambers.each { |chamber| li { chamber.name } } }
-    end
-  end
-
-  def admin_card
-    return unless current_voter&.admin?
-
-    SideCard(heading: "Admin", modifier: "admin-card") do
-      Ui::ResourceActions(resource: @governing_body)
-      scaffold_new_resource_link "Add a law", new_policy_path, record: Policy
     end
   end
 end

@@ -18,18 +18,20 @@ class Views::Races::ShowView < Views::ApplicationView
         primary_action
         results_link if results
       end
-      div(class: "place-layout") do
-        div(class: "place-main") do
+      RecordColumns do |columns|
+        columns.primary do
           ballot_candidates
           primary_candidates
           results_section if results
           earlier_races
         end
-        aside(class: "place-aside", aria: { label: "About this race" }) do
+        columns.sidebar("About this race") do
           office_card
           election_card
           source_card
-          admin_card
+          AdminCard(record: @race) do
+            simulate_button if @race.mock? && can_simulate_mountains?
+          end
         end
       end
     end
@@ -243,15 +245,6 @@ class Views::Races::ShowView < Views::ApplicationView
 
     SideCard(heading: "Source", modifier: "source-card") do
       div(class: "card-text") { simple_format(@race.description) }
-    end
-  end
-
-  def admin_card
-    return unless current_voter&.admin?
-
-    SideCard(heading: "Admin", modifier: "admin-card") do
-      Ui::ResourceActions(resource: @race)
-      simulate_button if @race.mock? && can_simulate_mountains?
     end
   end
 

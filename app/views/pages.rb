@@ -14,9 +14,5 @@ module Views
         issues: "Issues connected"
       }.fetch(metric_key)
     end
-
-    def race_context(race)
-      race.office.name
-    end
   end
 end

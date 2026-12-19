@@ -11,15 +11,17 @@ class Views::Topics::ShowView < Views::ApplicationView
     div(class: "record-page policy-page", id: dom_id(@topic, :show)) do
       PageHeader(title: @topic.title, trail: trail_for(@topic), eyebrow: "Topic", lede: lede, record: @topic, icon_for: @topic)
       PolicyPath(topic: @topic, current: :topic)
-      div(class: "place-layout") do
-        div(class: "place-main") do
+      RecordColumns do |columns|
+        columns.primary do
           issues_section
           stances_section
           policies_section
         end
-        aside(class: "place-aside", aria: { label: "Other topics" }) do
+        columns.sidebar("Other topics") do
           other_topics
-          admin_card
+          AdminCard(record: @topic) do
+            scaffold_new_resource_link "Add an issue", new_issue_path, record: Issue
+          end
         end
       end
     end
@@ -92,15 +94,6 @@ class Views::Topics::ShowView < Views::ApplicationView
 
     SideCard(heading: "Other topics") do
       ul(class: "nearby-list") { others.each { |other| li { link_to other.title, other, class: "text-link" } } }
-    end
-  end
-
-  def admin_card
-    return unless current_voter&.admin?
-
-    SideCard(heading: "Admin", modifier: "admin-card") do
-      Ui::ResourceActions(resource: @topic)
-      scaffold_new_resource_link "Add an issue", new_issue_path, record: Issue
     end
   end
 end

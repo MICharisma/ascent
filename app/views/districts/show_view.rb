@@ -10,21 +10,17 @@ class Views::Districts::ShowView < Views::ApplicationView
   prop :district, District
 
   def view_template
-    div(class: "place-page", id: dom_id(@district, :show)) do
-      place_header
-      fact_tiles
-      div(class: "place-layout") do
-        div(class: "place-main") do
-          ballot_section
-          seats_section
-          elections_section
-        end
-        aside(class: "place-aside", aria: { label: "Around #{@district.name}" }) do
-          where_it_is
-          boundary_side_card
-          siblings
-          admin_actions
-        end
+    place_page do |columns|
+      columns.primary do
+        ballot_section
+        seats_section
+        elections_section
+      end
+      columns.sidebar("Around #{@district.name}") do
+        where_it_is
+        boundary_side_card
+        siblings
+        AdminCard(record: place)
       end
     end
   end
@@ -74,10 +70,8 @@ class Views::Districts::ShowView < Views::ApplicationView
 
     others = District.where(kind: @district.kind, id: Jurisdiction.siblings_of(jurisdiction).where(jurisdictionable_type: "District").select(:jurisdictionable_id))
     shown = others.in_natural_order.limit(SIBLING_LIMIT).to_a
-    return if shown.empty?
 
-    SideCard(heading: "Other #{@district.kind.pluralize}") do
-      ul(class: "nearby-list") { shown.each { |sibling| li { link_to sibling.name, sibling, class: "text-link" } } }
+    NearbyPlaces(heading: "Other #{@district.kind.pluralize}", places: shown) do
       if container.is_a?(::State)
         link_to "All #{delimited(others.count + 1)} in #{container.name}", districts_path(state_id: container.id, kind: @district.kind), class: "text-link"
       end

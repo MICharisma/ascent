@@ -12,6 +12,14 @@ module Views::PlaceSections
 
   private
 
+  def place_page(&)
+    div(class: "place-page", id: dom_id(place, :show)) do
+      place_header
+      fact_tiles
+      RecordColumns(&)
+    end
+  end
+
   def jurisdiction
     place.jurisdiction
   end
@@ -214,14 +222,6 @@ module Views::PlaceSections
           icon(:chevron_right)
         end
       end
-    end
-  end
-
-  def admin_actions
-    return unless current_voter&.admin?
-
-    SideCard(heading: "Admin", modifier: "admin-card") do
-      render Views::Components::Ui::ResourceActions.new(resource: place)
     end
   end
 end

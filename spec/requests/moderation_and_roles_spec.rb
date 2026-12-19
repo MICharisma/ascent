@@ -89,8 +89,10 @@ RSpec.describe "Roles, heaven-banning, and channel reviews", type: :request do
   describe "Heaven-banning (profile_hidden)" do
     before do
       voter.invites.create!(invitee: neighbor)
-      voter.voter_links.create!(label: "My Civic Blog", url: "https://example.com/blog")
-      voter.voter_statements.create!(body: "Local budgets should be transparent.")
+      link = voter.voter_links.create!(label: "My Civic Blog", url: "https://example.com/blog")
+      statement = voter.voter_statements.create!(body: "Local budgets should be transparent.")
+      link.update!(moderation_status: "approved")
+      statement.update!(moderation_status: "approved")
     end
 
     it "allows moderators and admins to hide and unhide a voter's profile" do

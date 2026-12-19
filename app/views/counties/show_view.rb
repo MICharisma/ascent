@@ -11,22 +11,18 @@ class Views::Counties::ShowView < Views::ApplicationView
   prop :county, County
 
   def view_template
-    div(class: "place-page", id: dom_id(@county, :show)) do
-      place_header
-      fact_tiles
-      div(class: "place-layout") do
-        div(class: "place-main") do
-          ballot_section
-          place_chips("Cities and towns", towns.first(TOWN_LIMIT), total: towns.size, see_all: municipalities_path(county_id: @county.id))
-          seats_section
-          elections_section
-        end
-        aside(class: "place-aside", aria: { label: "Around #{@county.name}" }) do
-          where_it_is
-          boundary_side_card
-          nearby
-          admin_actions
-        end
+    place_page do |columns|
+      columns.primary do
+        ballot_section
+        place_chips("Cities and towns", towns.first(TOWN_LIMIT), total: towns.size, see_all: municipalities_path(county_id: @county.id))
+        seats_section
+        elections_section
+      end
+      columns.sidebar("Around #{@county.name}") do
+        where_it_is
+        boundary_side_card
+        nearby
+        AdminCard(record: place)
       end
     end
   end
@@ -82,11 +78,9 @@ class Views::Counties::ShowView < Views::ApplicationView
   def nearby
     geometric = BoundaryNeighborhood.for(@county).same_layer_neighbors.first(NEIGHBOR_LIMIT)
     neighbors = geometric.presence || @county.state.counties.where.not(id: @county.id).order(:name).limit(NEIGHBOR_LIMIT).to_a
-    return if neighbors.empty?
 
     heading = geometric.present? ? "Adjacent counties" : "Other counties in #{@county.state.name}"
-    SideCard(heading: heading) do
-      ul(class: "nearby-list") { neighbors.each { |neighbor| li { link_to neighbor.name, neighbor, class: "text-link" } } }
+    NearbyPlaces(heading: heading, places: neighbors) do
       link_to "All counties in #{@county.state.name}", counties_path(state_id: @county.state_id), class: "text-link"
     end
   end

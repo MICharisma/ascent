@@ -100,7 +100,10 @@ RSpec.describe "MixingBoard moderation integration", type: :request do
     sign_in admin
     get moderation_escalations_path
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Needs admin call")
+    forms = response.parsed_body.css("form[action='#{moderation_escalation_path(escalation)}']")
+    expect(forms.map { it.at_css("input[name='resolution']")["value"] }).to eq(%w[approve no_change])
+    expect(forms.map { it.at_css("input[name='lock_version']")["value"] }).to all(eq(escalation.lock_version.to_s))
+    expect(response.parsed_body.text).to include("Needs admin call")
 
     patch moderation_escalation_path(escalation),
       params: { resolution: "approve", lock_version: escalation.lock_version, internal_reason: "Safe to publish" }, as: :json

@@ -22,8 +22,8 @@ class Views::Candidacies::ShowView < Views::ApplicationView
         end
         ProfilePortrait(citizen: citizen, image: images.first)
       end
-      div(class: "place-layout") do
-        div(class: "place-main") do
+      RecordColumns do |columns|
+        columns.primary do
           ProfileImages(citizen: citizen, images: images)
           communications_section
           stances_section
@@ -31,10 +31,10 @@ class Views::Candidacies::ShowView < Views::ApplicationView
           rating_totals
           rivals
         end
-        aside(class: "place-aside", aria: { label: "About this candidacy" }) do
+        columns.sidebar("About this candidacy") do
           race_card
           OfficialChannels(owners: [ citizen, @candidacy ])
-          admin_card
+          AdminCard(record: @candidacy)
         end
       end
     end
@@ -183,11 +183,5 @@ class Views::Candidacies::ShowView < Views::ApplicationView
         icon(:chevron_right)
       end
     end
-  end
-
-  def admin_card
-    return unless current_voter&.admin?
-
-    SideCard(heading: "Admin", modifier: "admin-card") { Ui::ResourceActions(resource: @candidacy) }
   end
 end

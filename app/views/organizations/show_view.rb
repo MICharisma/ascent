@@ -6,19 +6,13 @@ class Views::Organizations::ShowView < Views::ApplicationView
   def view_template
     div(class: "record-page", id: dom_id(@organization, :show)) do
       PageHeader(title: @organization.name, trail: trail, eyebrow: kind, record: @organization)
-      div(class: "place-layout") do
-        div(class: "place-main") do
+      RecordColumns do |columns|
+        columns.primary do
           endorsements_section
           nominations_section
         end
-        aside(class: "place-aside", aria: { label: "About #{@organization.name}" }) do
-          SideCard(heading: "About") do
-            dl(class: "place-facts-list") do
-              FactRow(label: "Kind") { kind }
-              FactRow(label: "Abbreviation") { @organization.abbreviation } if @organization.abbreviation.present?
-              FactRow(label: "State") { link_to @organization.state.name, @organization.state, class: "text-link" } if @organization.state
-            end
-          end
+        columns.sidebar("About #{@organization.name}") do
+          facts_card
           OfficialChannels(owners: [ @organization ])
         end
       end
@@ -33,6 +27,16 @@ class Views::Organizations::ShowView < Views::ApplicationView
 
   def trail
     @organization.is_a?(Party) ? [ [ "Organizations", organizations_path ], [ "Parties", parties_path ] ] : [ [ "Organizations", organizations_path ] ]
+  end
+
+  def facts_card
+    SideCard(heading: "About") do
+      dl(class: "place-facts-list") do
+        FactRow(label: "Kind") { kind }
+        FactRow(label: "Abbreviation") { @organization.abbreviation } if @organization.abbreviation.present?
+        FactRow(label: "State") { link_to @organization.state.name, @organization.state, class: "text-link" } if @organization.state
+      end
+    end
   end
 
   def endorsements_section

@@ -11,23 +11,19 @@ class Views::States::ShowView < Views::ApplicationView
   prop :state, ::State
 
   def view_template
-    div(class: "place-page", id: dom_id(@state, :show)) do
-      place_header
-      fact_tiles
-      div(class: "place-layout") do
-        div(class: "place-main") do
-          ballot_section
-          place_chips("Counties", counties.first(CHIP_LIMIT), total: counties.size, see_all: counties_path(state_id: @state.id))
-          town_finder
-          district_kinds
-          seats_section
-          elections_section
-        end
-        aside(class: "place-aside", aria: { label: "Around #{@state.name}" }) do
-          where_it_is
-          boundary_side_card
-          admin_actions
-        end
+    place_page do |columns|
+      columns.primary do
+        ballot_section
+        place_chips("Counties", counties.first(CHIP_LIMIT), total: counties.size, see_all: counties_path(state_id: @state.id))
+        town_finder
+        district_kinds
+        seats_section
+        elections_section
+      end
+      columns.sidebar("Around #{@state.name}") do
+        where_it_is
+        boundary_side_card
+        AdminCard(record: place)
       end
     end
   end

@@ -14,18 +14,18 @@ class Views::Citizens::ShowView < Views::ApplicationView
         end
         ProfilePortrait(citizen: @citizen, image: images.first)
       end
-      div(class: "place-layout") do
-        div(class: "place-main") do
+      RecordColumns do |columns|
+        columns.primary do
           ProfileImages(citizen: @citizen, images: images)
           CommunicationGallery(communications: communications)
           candidacies_section
           latest_stances
           DimensionRatings(rated: @citizen)
         end
-        aside(class: "place-aside", aria: { label: "About #{@citizen.display_name}" }) do
+        columns.sidebar("About #{@citizen.display_name}") do
           facts_card
           OfficialChannels(owners: [ @citizen, *candidacies ])
-          admin_card
+          AdminCard(record: @citizen)
         end
       end
     end
@@ -107,11 +107,5 @@ class Views::Citizens::ShowView < Views::ApplicationView
         FactRow(label: "Latest race") { link_to latest.race.office.name, latest.race, class: "text-link" } if latest
       end
     end
-  end
-
-  def admin_card
-    return unless current_voter&.admin?
-
-    SideCard(heading: "Admin", modifier: "admin-card") { Ui::ResourceActions(resource: @citizen) }
   end
 end

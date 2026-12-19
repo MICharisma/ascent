@@ -8,18 +8,14 @@ class Views::Countries::ShowView < Views::ApplicationView
   prop :country, Country
 
   def view_template
-    div(class: "place-page", id: dom_id(@country, :show)) do
-      place_header
-      fact_tiles
-      div(class: "place-layout") do
-        div(class: "place-main") do
-          ballot_section
-          place_chips("States", states, total: states.size, see_all: country_states_path(@country))
-          seats_section
-          elections_section
-        end
-        aside(class: "place-aside", aria: { label: "Admin" }) { admin_actions } if current_voter&.admin?
+    place_page do |columns|
+      columns.primary do
+        ballot_section
+        place_chips("States", states, total: states.size, see_all: country_states_path(@country))
+        seats_section
+        elections_section
       end
+      columns.sidebar("Admin") { AdminCard(record: place) } if current_voter&.admin?
     end
   end
 

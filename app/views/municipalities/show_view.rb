@@ -11,21 +11,17 @@ class Views::Municipalities::ShowView < Views::ApplicationView
   prop :municipality, Municipality
 
   def view_template
-    div(class: "place-page", id: dom_id(@municipality, :show)) do
-      place_header
-      fact_tiles
-      div(class: "place-layout") do
-        div(class: "place-main") do
-          ballot_section
-          seats_section
-          elections_section
-        end
-        aside(class: "place-aside", aria: { label: "Around #{place.name}" }) do
-          where_it_is
-          boundary_side_card
-          nearby
-          admin_actions
-        end
+    place_page do |columns|
+      columns.primary do
+        ballot_section
+        seats_section
+        elections_section
+      end
+      columns.sidebar("Around #{place.name}") do
+        where_it_is
+        boundary_side_card
+        nearby
+        AdminCard(record: place)
       end
     end
   end
@@ -103,10 +99,7 @@ class Views::Municipalities::ShowView < Views::ApplicationView
     neighbors = @municipality.neighbors.limit(NEIGHBOR_LIMIT).to_a
     return if neighbors.empty?
 
-    SideCard(heading: "Nearby in #{@municipality.county.name}") do
-      ul(class: "nearby-list") do
-        neighbors.each { |neighbor| li { link_to neighbor.name, neighbor, class: "text-link" } }
-      end
+    NearbyPlaces(heading: "Nearby in #{@municipality.county.name}", places: neighbors) do
       if @municipality.neighbors.count > NEIGHBOR_LIMIT
         link_to "All places in #{@municipality.county.name}", municipalities_path(county_id: @municipality.county_id), class: "text-link"
       end

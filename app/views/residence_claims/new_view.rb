@@ -77,34 +77,11 @@ class Views::ResidenceClaims::NewView < Views::ApplicationView
     section(class: "form-card claim-option") do
       h2(class: "card-title") { "Search for your city or town" }
       p(class: "card-text") { "Choosing a place finds its county and state. Districts need your location or address." }
-      form(action: new_residence_claim_path, method: "get", role: "search", class: "place-search") do
-        label(for: "claim-search", class: "place-search-label") { "City, town or county" }
-        div(class: "place-search-row") do
-          input(id: "claim-search", type: "search", name: "q", value: @query, placeholder: "Ansonia", class: "place-search-input")
-          button(type: "submit", class: "pill-button") { "Search" }
+      ResidenceSearch(path: new_residence_claim_path, id: "claim-search", placeholder: "Ansonia", query: @query, places: @places) do |place|
+        form_with(url: preview_residence_claim_path, class: "inline-form", data: { turbo: false }) do
+          input(type: "hidden", name: "jurisdiction_id", value: place.id)
+          button(type: "submit", class: "pill-button pill-button-outline") { "I live here" }
         end
-      end
-      search_results if @query.present?
-    end
-  end
-
-  def search_results
-    if @places.empty?
-      p(class: "card-text") { "No city, town or county matches “#{@query}”." }
-    else
-      ul(class: "claim-places") { @places.each { place_choice(it) } }
-    end
-  end
-
-  def place_choice(place)
-    li(class: "claim-place") do
-      div(class: "claim-place-text") do
-        strong { place.name }
-        span(class: "claim-place-meta") { place.place_description }
-      end
-      form_with(url: preview_residence_claim_path, class: "inline-form", data: { turbo: false }) do
-        input(type: "hidden", name: "jurisdiction_id", value: place.id)
-        button(type: "submit", class: "pill-button pill-button-outline") { "I live here" }
       end
     end
   end

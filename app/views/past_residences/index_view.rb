@@ -73,31 +73,8 @@ class Views::PastResidences::IndexView < Views::ApplicationView
   def add_past_residence
     section(class: "form-card claim-option") do
       h2(class: "card-title") { "Add a place you used to live" }
-      form(action: past_residences_path, method: "get", role: "search", class: "place-search") do
-        label(for: "history-search", class: "place-search-label") { "City, town or county" }
-        div(class: "place-search-row") do
-          input(id: "history-search", type: "search", name: "q", value: @query, placeholder: "Where did you live?", class: "place-search-input")
-          button(type: "submit", class: "pill-button") { "Search" }
-        end
-      end
-      search_results if @query.present?
-    end
-  end
-
-  def search_results
-    if @places.empty?
-      p(class: "card-text") { "No city, town or county matches “#{@query}”." }
-    else
-      ul(class: "claim-places") do
-        @places.each do |place|
-          li(class: "claim-place") do
-            div(class: "claim-place-text") do
-              strong { place.name }
-              span(class: "claim-place-meta") { place.place_description }
-            end
-            PillLink(label: "I lived here", path: new_past_residence_path(jurisdiction_id: place.id), variant: "outline")
-          end
-        end
+      ResidenceSearch(path: past_residences_path, id: "history-search", placeholder: "Where did you live?", query: @query, places: @places) do |place|
+        PillLink(label: "I lived here", path: new_past_residence_path(jurisdiction_id: place.id), variant: "outline")
       end
     end
   end

@@ -57,6 +57,8 @@ RSpec.describe "Lab scenarios", :oaken do
 
     it "shows hostile statements, links and queued posts as text, not markup" do
       influencer = Voter.find_by!(username: "camillus_insider")
+      influencer.voter_links.each { it.update!(moderation_status: "approved") }
+      influencer.voter_statements.each { it.update!(moderation_status: "approved") }
       get influencer_path(influencer.invite_token)
       expect(response.body).not_to include("<img src=x")
       expect(response.parsed_body.text).to include("<img src=x onerror")

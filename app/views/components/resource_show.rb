@@ -11,9 +11,11 @@ class Views::Components::ResourceShow < Views::ApplicationView
   def view_template(&body)
     div(class: "record-page #{model_name.singular.dasherize}-page", id: dom_id(@record, :show)) do
       PageHeader(title: @heading || @record.name.to_s, trail: trail_for(@record), eyebrow: model_name.human, lede: @lede, record: @record)
-      div(class: "place-layout") do
-        div(class: "place-main", &body)
-        admin_aside
+      RecordColumns do |columns|
+        columns.primary(&body)
+        if current_voter&.admin?
+          columns.sidebar("Admin") { AdminCard(record: @record, show_path: polymorphic_path(@record)) }
+        end
       end
     end
   end
@@ -22,13 +24,5 @@ class Views::Components::ResourceShow < Views::ApplicationView
 
   def model_name
     @record.model_name
-  end
-
-  def admin_aside
-    return unless current_voter&.admin?
-
-    aside(class: "place-aside", aria: { label: "Admin" }) do
-      SideCard(heading: "Admin", modifier: "admin-card") { Ui::ResourceActions(resource: @record, show_path: polymorphic_path(@record)) }
-    end
   end
 end

@@ -14,16 +14,18 @@ class Views::Offices::ShowView < Views::ApplicationView
         PillLink(label: "All races", path: office_races_path(@office), icon: :vote, variant: "outline") if races.any?
       end
       stat_tiles
-      div(class: "place-layout") do
-        div(class: "place-main") do
+      RecordColumns do |columns|
+        columns.primary do
           next_race_section
           history_section
         end
-        aside(class: "place-aside", aria: { label: "About this office" }) do
+        columns.sidebar("About this office") do
           seat_card
           nominations_card
           notes_card
-          admin_card
+          AdminCard(record: @office) do
+            scaffold_new_resource_link "Add a race", new_race_path, record: Race
+          end
         end
       end
     end
@@ -141,14 +143,5 @@ class Views::Offices::ShowView < Views::ApplicationView
     return if @office.notes.blank?
 
     SideCard(heading: "Notes", modifier: "source-card") { div(class: "card-text") { simple_format(@office.notes) } }
-  end
-
-  def admin_card
-    return unless current_voter&.admin?
-
-    SideCard(heading: "Admin", modifier: "admin-card") do
-      Ui::ResourceActions(resource: @office)
-      scaffold_new_resource_link "Add a race", new_race_path, record: Race
-    end
   end
 end

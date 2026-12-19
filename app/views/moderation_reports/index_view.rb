@@ -10,15 +10,8 @@ class Views::ModerationReports::IndexView < Views::ApplicationView
         eyebrow: "Moderation",
         lede: "Triage grouped user reports across ShoutOuts, Public Mountains, Mock Elections, and Profile Statements."
       )
-
-      if @entries.any?
-        ul(class: "list-rows") { @entries.each { report_row(it) } }
-      else
-        section(class: "index-empty") do
-          h2(class: "card-title") { "No open reports" }
-          p(class: "card-text") { "All reported items have been triaged." }
-        end
-      end
+      ModerationList(items: @entries, empty_title: "No open reports",
+        empty_text: "All reported items have been triaged.") { |entry| report_row(entry) }
     end
   end
 

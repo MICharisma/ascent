@@ -10,14 +10,14 @@ class Views::Approaches::ShowView < Views::ApplicationView
       PageHeader(title: @approach.title, trail: trail_for(@approach), eyebrow: "Approach · #{@approach.issue.title}", lede: lede,
         record: @approach, icon_for: @approach)
       PolicyPath(approach: @approach, current: :approach)
-      div(class: "place-layout") do
-        div(class: "place-main") do
+      RecordColumns do |columns|
+        columns.primary do
           stances_section
           policies_section
         end
-        aside(class: "place-aside", aria: { label: "Around this approach" }) do
+        columns.sidebar("Around this approach") do
           other_approaches
-          admin_card
+          AdminCard(record: @approach)
         end
       end
     end
@@ -62,11 +62,5 @@ class Views::Approaches::ShowView < Views::ApplicationView
     SideCard(heading: "Other ways to address #{@approach.issue.title}") do
       ul(class: "nearby-list") { others.each { |other| li { link_to other.title, other, class: "text-link" } } }
     end
-  end
-
-  def admin_card
-    return unless current_voter&.admin?
-
-    SideCard(heading: "Admin", modifier: "admin-card") { Ui::ResourceActions(resource: @approach) }
   end
 end

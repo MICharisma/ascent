@@ -8,14 +8,14 @@ class Views::OfficialCodes::ShowView < Views::ApplicationView
     div(class: "record-page policy-page", id: dom_id(@official_code, :show)) do
       PageHeader(title: @official_code.title, trail: trail, eyebrow: eyebrow, lede: @official_code.summary.presence, record: @official_code,
         icon_for: policy, chips: method(:chips))
-      div(class: "place-layout") do
-        div(class: "place-main") do
+      RecordColumns do |columns|
+        columns.primary do
           full_text
           enforcement
         end
-        aside(class: "place-aside", aria: { label: "About this code" }) do
+        columns.sidebar("About this code") do
           facts_card
-          admin_card
+          AdminCard(record: @official_code)
         end
       end
     end
@@ -70,11 +70,5 @@ class Views::OfficialCodes::ShowView < Views::ApplicationView
         FactRow(label: "Effective") { @official_code.effective_date.strftime("%b %-d, %Y") } if @official_code.effective_date
       end
     end
-  end
-
-  def admin_card
-    return unless current_voter&.admin?
-
-    SideCard(heading: "Admin", modifier: "admin-card") { Ui::ResourceActions(resource: @official_code) }
   end
 end

@@ -10,15 +10,17 @@ class Views::Policies::ShowView < Views::ApplicationView
       PageHeader(title: @policy.title, trail: trail, eyebrow: eyebrow, lede: @policy.description.presence, record: @policy,
         icon_for: @policy, chips: method(:chips))
       PolicyPath(approach: @policy.approach, current: :position) if @policy.approach
-      div(class: "place-layout") do
-        div(class: "place-main") do
+      RecordColumns do |columns|
+        columns.primary do
           codes_section
           stances_section
           DimensionRatings(rated: @policy)
         end
-        aside(class: "place-aside", aria: { label: "About this law" }) do
+        columns.sidebar("About this law") do
           facts_card
-          admin_card
+          AdminCard(record: @policy) do
+            scaffold_new_resource_link "Add a section of code", new_official_code_path, record: OfficialCode
+          end
         end
       end
     end
@@ -71,15 +73,6 @@ class Views::Policies::ShowView < Views::ApplicationView
         FactRow(label: "Enacted") { @policy.enacted_date.strftime("%b %-d, %Y") } if @policy.enacted_date
         FactRow(label: "Expires") { @policy.expiration_date.strftime("%b %-d, %Y") } if @policy.expiration_date
       end
-    end
-  end
-
-  def admin_card
-    return unless current_voter&.admin?
-
-    SideCard(heading: "Admin", modifier: "admin-card") do
-      Ui::ResourceActions(resource: @policy)
-      scaffold_new_resource_link "Add a section of code", new_official_code_path, record: OfficialCode
     end
   end
 end

@@ -122,7 +122,7 @@ RSpec.describe "Influencer links and statements", type: :request do
     expect(response).to redirect_to(new_voter_session_path)
   end
 
-  it "shows only active content in saved order inside collapsed sections above Connect" do
+  it "shows only active, approved content in saved order inside collapsed sections above Connect" do
     voter.update!(public_influencer: true)
     voter.invites.create!(invitee: neighbor)
     first_link = voter.voter_links.create!(label: "Town meetings", url: "https://example.com/town")
@@ -135,7 +135,12 @@ RSpec.describe "Influencer links and statements", type: :request do
     last_statement = voter.voter_statements.create!(body: "Every voter deserves a voice.\n<script>alert('unsafe')</script>")
     last_statement.move!("up")
     last_statement.move!("up")
+    voter.voter_links.each { it.update!(moderation_status: "approved") }
+    voter.voter_statements.each { it.update!(moderation_status: "approved") }
+    voter.voter_links.create!(label: "Unreviewed", url: "https://example.com/pending")
+    voter.voter_statements.create!(body: "Awaiting a decision")
     other = neighbor.voter_links.create!(label: "Another voter's link", url: "https://example.com/other")
+    other.update!(moderation_status: "approved")
     sign_in create(:voter)
 
     get influencer_path(token: voter.invite_token)

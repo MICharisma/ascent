@@ -12,15 +12,15 @@ class Views::Stances::ShowView < Views::ApplicationView
         PillLink(label: "Their candidacy", path: candidacy_path(candidacy), icon: :badge_check, variant: "outline")
       end
       PolicyPath(approach: @stance.approach, current: :position)
-      div(class: "place-layout") do
-        div(class: "place-main") do
+      RecordColumns do |columns|
+        columns.primary do
           approach_section
           evidence_section
         end
-        aside(class: "place-aside", aria: { label: "About this candidate" }) do
+        columns.sidebar("About this candidate") do
           candidacy_card
           other_stances
-          admin_card
+          AdminCard(record: @stance)
         end
       end
     end
@@ -136,11 +136,5 @@ class Views::Stances::ShowView < Views::ApplicationView
     SideCard(heading: "Their other stances") do
       ul(class: "nearby-list") { others.each { |other| li { link_to other.approach.title, other, class: "text-link" } } }
     end
-  end
-
-  def admin_card
-    return unless current_voter&.admin?
-
-    SideCard(heading: "Admin", modifier: "admin-card") { Ui::ResourceActions(resource: @stance) }
   end
 end
