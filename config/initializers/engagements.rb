@@ -14,7 +14,7 @@ Engagements.configure do |config|
   # A press on a list row's compact button answers with that button, closed; anywhere else, the full bar.
   config.action_bar_renderer = ->(view, record, summary) {
     if view.params[:variant] == "radial"
-      view.render(partial: "engagements/engagements/radial_bar", locals: { record: record, summary: summary, actor: view.current_voter })
+      Engagements::RadialMenu.new(record: record, actor: view.current_voter, summary: summary)
     else
       Views::Components::ActionBar.new(record: record, summary: summary)
     end

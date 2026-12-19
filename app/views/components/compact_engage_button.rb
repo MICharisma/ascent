@@ -10,7 +10,7 @@ class Views::Components::CompactEngageButton < Views::ApplicationView
 
   def view_template
     div(class: "compact-engage") do
-      raw view_context.render(partial: "engagements/engagements/radial_bar", locals: { record: @record, summary: @summary, actor: current_voter })
+      render Engagements::RadialMenu.new(record: @record, actor: current_voter, summary: @summary)
     end
   end
 end
