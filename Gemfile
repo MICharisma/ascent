@@ -74,14 +74,13 @@ gem "tailwindcss-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 # Use Phlex for view components [https://github.com/phlex-rb/phlex]
-gem "phlex", "~> 2.4"
-gem "phlex-rails", "~> 2.4"
+gem "phlex", "~> 3.0"
+gem "phlex-rails", "~> 3.0"
 # Lucide icons as Phlex components [https://github.com/AliOsm/phlex-icons]
 gem "phlex-icons-lucide"
 gem "literal"
 # Page titles, descriptions, canonical links and link previews [https://github.com/kpumuk/meta-tags]
 gem "meta-tags"
-gem "superform"
 
 # Use Devise for authentication [https://github.com/heartcombo/devise]
 gem "devise"
