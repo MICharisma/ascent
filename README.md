@@ -7,7 +7,7 @@ The pending [jurisdiction schema](https://linear.app/ascent-approval/document/as
 
 Public page copy lives in `config/content`: `home.yml`, `approval_voting.yml`, `faq.yml`, `glossary.yml`, and `supporters.yml`. `PageContent.load` reads these files; the page views retain layout, live metrics, and race previews. Preserve the content keys and interpolation placeholders when editing copy. The Supporters page uses placeholders such as `%{active_elections}` in `footprint.copy`.
 
-Terms of Service text remains in `app/views/pages/terms_of_service.html.erb`.
+Terms of Service text remains in `app/views/pages/terms_of_service.html.ruby`.
 
 ## Account access
 

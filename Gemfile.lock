@@ -1,9 +1,10 @@
 GIT
   remote: https://github.com/MICharisma/engagements.git
-  revision: 031416356af220f2569d509dd335e497558cbbaa
-  ref: 031416356af220f2569d509dd335e497558cbbaa
+  revision: 051a31366f09a12185e15985ccbe2d038425586c
+  ref: 051a31366f09a12185e15985ccbe2d038425586c
   specs:
     engagements (0.1.0)
+      phlex-rails (~> 3.0)
       rails (>= 8.1)
       turbo-rails
 
@@ -54,37 +55,41 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/mixing_board.git
-  revision: 4843e3b41b4809d6975404d402e0708e016da248
-  ref: 4843e3b41b4809d6975404d402e0708e016da248
+  revision: 4d141ad45c528cd874c0e271580a8a46d129b529
+  ref: 4d141ad45c528cd874c0e271580a8a46d129b529
   specs:
     mixing_board (0.1.0)
+      phlex-rails (~> 3.0)
       rails (>= 8.1, < 9)
 
 GIT
   remote: https://github.com/MICharisma/roll_call.git
-  revision: 29e37c9a30907f5b78aff0acf2a7db7f318e86fa
-  ref: 29e37c9a30907f5b78aff0acf2a7db7f318e86fa
+  revision: 194e5a621fcc003e94c5e7e98bd3a550344c03c3
+  ref: 194e5a621fcc003e94c5e7e98bd3a550344c03c3
   specs:
     roll_call (0.1.0)
+      phlex-rails (~> 3.0)
       rails (>= 8.1)
 
 GIT
   remote: https://github.com/MICharisma/shout_outs.git
-  revision: f5722331283f954603ad696a32c6f19652162859
-  ref: f5722331283f954603ad696a32c6f19652162859
+  revision: da9c0d2dcd6cbb3289237aca89d6fc21728c64ec
+  ref: da9c0d2dcd6cbb3289237aca89d6fc21728c64ec
   specs:
     shout_outs (0.1.0)
       pagy (>= 43, < 44)
+      phlex-rails (~> 3.0)
       rails (>= 8.1, < 9)
       turbo-rails
 
 GIT
   remote: https://github.com/MICharisma/tier_lists.git
-  revision: fb361564fa75fc00754810b77fa557d654c7ccf1
-  ref: fb361564fa75fc00754810b77fa557d654c7ccf1
+  revision: 038150fa0db9b7effa1857a7176524dfa62e5ebf
+  ref: 038150fa0db9b7effa1857a7176524dfa62e5ebf
   specs:
     tier_lists (0.1.0)
       loud_speaking_module
+      phlex-rails (~> 3.0)
       rails (>= 8.1)
 
 GIT

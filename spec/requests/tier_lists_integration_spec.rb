@@ -239,7 +239,7 @@ RSpec.describe "TierLists integration in Ascent", type: :request do
 
       added = response.parsed_body.at_css(".tier-tib.is-added")
       expect(added["aria-label"]).to eq("New York, already in this slate")
-      expect(added["disabled"]).to be_present
+      expect(added.key?("disabled")).to be(true)
     end
 
     it "shows no shelf to anyone else" do
