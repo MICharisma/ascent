@@ -55,8 +55,8 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/mixing_board.git
-  revision: 4d141ad45c528cd874c0e271580a8a46d129b529
-  ref: 4d141ad45c528cd874c0e271580a8a46d129b529
+  revision: 1cb298649cd7e7ef1f650a9beab375d113e7b02c
+  ref: 1cb298649cd7e7ef1f650a9beab375d113e7b02c
   specs:
     mixing_board (0.1.0)
       phlex-rails (~> 3.0)

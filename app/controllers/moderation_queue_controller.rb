@@ -14,7 +14,7 @@ class ModerationQueueController < ApplicationController
     authorize! :moderation, to: :review?, with: ModerationPolicy
     load_queue
     @item = resolve_subject!
-    @position = @items.index(@item)
+    @position = @queue.items.index(@item)
     @previous_item, @next_item = @queue.neighbors(@item)
     @decisions = MixingBoard::Decision.where(subject: @item).includes(:actor, supersedes_decision: :actor).order(created_at: :desc).limit(20)
     @escalation = MixingBoard::Escalation.open.find_by(subject: @item)
@@ -34,7 +34,7 @@ class ModerationQueueController < ApplicationController
 
     decision = record_decision!(subject: subject, action: action, reason: reason)
     load_queue
-    next_item ||= @items.first if params[:return_to] == "next"
+    next_item ||= @queue.items.first if params[:return_to] == "next"
 
     respond_to do |format|
       if params[:return_to] == "queue"
@@ -92,7 +92,7 @@ class ModerationQueueController < ApplicationController
     )
 
     load_queue
-    next_item ||= @items.first
+    next_item ||= @queue.items.first
 
     respond_to do |format|
       format.html do
@@ -137,11 +137,7 @@ class ModerationQueueController < ApplicationController
   private
 
   def load_queue
-    @selected_type = params[:item_type].presence
-    @queue = MixingBoard::Queue.page(actor: current_voter, type: @selected_type, page: params[:page])
-    @selected_type = @queue.type
-    @counts = @queue.counts
-    @items = @queue.items
+    @queue = MixingBoard::Queue.page(actor: current_voter, type: params[:item_type].presence, page: params[:page])
   end
 
   def resolve_subject!
@@ -150,7 +146,7 @@ class ModerationQueueController < ApplicationController
   end
 
   def queue_context
-    { item_type: @selected_type, page: (@queue && @queue.page > 1 ? @queue.page : nil) }.compact
+    { item_type: @queue&.type, page: (@queue.page if @queue && @queue.page > 1) }.compact
   end
 
   def can_resolve_escalations?
