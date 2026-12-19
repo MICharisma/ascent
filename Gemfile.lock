@@ -26,8 +26,8 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/main-character-integration.git
-  revision: 15da5663eae1644a807d2dda21f2aaed69e9db06
-  ref: 15da5663eae1644a807d2dda21f2aaed69e9db06
+  revision: 6fc7958c0ee397fac8463647e402cedf0ef31373
+  ref: 6fc7958c0ee397fac8463647e402cedf0ef31373
   glob: packages/shared-ratings/*.gemspec
   specs:
     shared-ratings (0.1.0)

@@ -43,17 +43,10 @@ class Views::Components::DimensionRatings < Views::ApplicationView
   def dimension_picker
     div(class: "dimension-picker", data: { controller: "dimension-suggestions",
       dimension_suggestions_url_value: polymorphic_path([ @rated, :dimension_rating_suggestions ]) }) do
-      div(class: "dimension-suggestions", data: { dimension_suggestions_target: "suggestions" }) do
-        DimensionSuggestions.new(voter: current_voter, rated: @rated).defaults.each { suggestion_button it }
-      end
-      button(type: "button", class: "dimension-suggest", data: { dimension_suggestions_target: "requestButton", action: "dimension-suggestions#suggest" }) { "Suggest for me" }
-      p(class: "dimension-suggestions-status", role: "status", data: { dimension_suggestions_target: "status" })
+      suggestions = DimensionSuggestions.new(voter: current_voter, rated: @rated)
+      render SharedRatings::SuggestionButtons.new(suggestions.default_choices)
       quality_select
     end
-  end
-
-  def suggestion_button(dimension)
-    button(type: "button", data: { dimension_key: dimension.key, action: "dimension-suggestions#choose" }) { quality_name(dimension) }
   end
 
   def quality_select

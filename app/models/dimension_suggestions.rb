@@ -10,15 +10,15 @@ class DimensionSuggestions
     @voter, @rated = voter, rated
   end
 
-  def defaults
-    eligible
+  def default_choices
+    eligible.map { choice it }
   end
 
   def call
     result = SharedRatings::Suggestions.new(provider: self.class.provider, actor: @voter)
       .call(candidates: candidates, subject: subject, preferences: preferences, defaults: eligible.map(&:key))
     current = eligible.index_by(&:key)
-    { suggestions: result.keys.filter_map { { key: it, label: DimensionRated.quality_name(current[it]) } if current.key?(it) }, source: result.source }
+    { suggestions: result.keys.filter_map { choice(current[it]) if current.key?(it) }, source: result.source }
   end
 
   private
@@ -29,8 +29,12 @@ class DimensionSuggestions
     @rated.class.rating_dimensions.reject { answered.include? it.key }
   end
 
+  def choice(dimension)
+    { key: dimension.key, label: DimensionRated.quality_name(dimension) }
+  end
+
   def candidates
-    eligible.map { { key: it.key, label: DimensionRated.quality_name(it), question: it.question } }
+    eligible.map { choice(it).merge(question: it.question) }
   end
 
   def subject
