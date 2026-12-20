@@ -5,7 +5,8 @@
 class OfficialResultSeeder
   DATA_GLOBS = [
     [ "races", "2026", "senate", "results", "*.yml" ],
-    [ "races", "2026", "house", "results", "*.yml" ]
+    [ "races", "2026", "house", "results", "*.yml" ],
+    [ "races", "2026", "local", "results", "*.yml" ]
   ].freeze
 
   class Error < StandardError; end
