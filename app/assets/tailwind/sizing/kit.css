@@ -71,8 +71,8 @@
   @apply w-9 h-9;
 }
 
-.compact-engage .engagements-radial-item {
-  @apply min-h-9;
+.compact-engage .engagements-radial {
+  --engagements-item-size: 2.25rem;
 }
 
 .list-row-chevron .icon {
@@ -159,4 +159,28 @@
 
 .roll-call .pill-button {
   @apply h-auto min-h-11 py-2;
+}
+
+.main-content:has(> .shout-out-page-header) {
+  @apply max-w-3xl pt-6;
+
+  :is(.game-button, .tool-button, .shout-out-reaction) {
+    @apply min-h-11 px-2.5 py-2 rounded-full border;
+  }
+
+  .account-input {
+    @apply min-h-11 px-3 py-2 rounded-xl border;
+  }
+
+  .shout-out-message {
+    @apply my-4;
+  }
+
+  .shout-out-card-footer {
+    @apply border-t pt-3;
+  }
+
+  .shout-out-reactions {
+    @apply mt-3;
+  }
 }

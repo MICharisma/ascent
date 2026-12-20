@@ -52,3 +52,21 @@
 .report-fields dt {
   @apply font-semibold;
 }
+
+.shout-out-page-header h1 {
+  @apply font-['Bricolage_Grotesque'] text-3xl font-bold leading-tight;
+}
+
+.main-content:has(> .shout-out-page-header) {
+  .shout-out-target-name, .shout-out-message {
+    @apply font-['Bricolage_Grotesque'] text-xl font-semibold leading-snug;
+  }
+
+  .shout-out-time, .shout-out-byline {
+    @apply text-sm;
+  }
+
+  .game-button, .tool-button, .shout-out-reaction {
+    @apply text-sm font-semibold;
+  }
+}

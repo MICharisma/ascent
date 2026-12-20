@@ -87,3 +87,25 @@
     scroll-behavior: smooth;
   }
 }
+
+.main-content:has(> .shout-out-page-header) {
+  :is(.game-button, .tool-button, .shout-out-reaction, .shout-out-more-toggle) {
+    @apply cursor-pointer;
+  }
+
+  :is(.game-button, .tool-button, .shout-out-reaction):hover,
+  .shout-out-reaction[aria-pressed="true"] {
+    background-color: var(--brand-summit);
+    border-color: var(--brand-summit-deep);
+    color: var(--brand-basalt);
+  }
+
+  :is(.shout-out-target-link, .shout-out-more-menu a):hover {
+    @apply underline;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2;
+    outline-color: var(--brand-rope-deep);
+  }
+}

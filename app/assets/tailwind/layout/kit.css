@@ -121,10 +121,6 @@
     @apply order-1 basis-full;
   }
 
-  .compact-engage .engagements-radial {
-    @apply flex-wrap;
-  }
-
   .pagination-pages,
   .pagination-step-label {
     @apply hidden;

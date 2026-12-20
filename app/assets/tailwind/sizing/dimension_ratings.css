@@ -104,7 +104,8 @@
     @apply min-h-11 px-3 rounded-md border;
   }
 
-  .dimension-suggestions-status:empty {
+  .dimension-suggestions-status:empty,
+  .dimension-open-status:empty {
     @apply hidden;
   }
 

@@ -7,7 +7,7 @@ class Views::Engagements::UndoPatch < Views::ApplicationView
   prop :kind, String
 
   def view_template
-    section_title = Views::Engagements::IndexView::SECTIONS.fetch(@kind, @kind.humanize)
+    section_title = Engagements::SECTION_TITLES.fetch(@kind, @kind.humanize)
 
     div(class: "saved-item saved-undo-patch is-entering", id: dom_id(@record, :"saved_#{@kind}"), role: "status") do
       span(class: "saved-type") { @record.model_name.human }

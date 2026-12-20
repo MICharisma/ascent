@@ -98,3 +98,26 @@
   border-color: var(--action-marked-border);
   color: var(--action-marked-text);
 }
+
+.main-content:has(> .shout-out-page-header) {
+  --color-feed: var(--brand-rope);
+  --color-line: var(--brand-mist);
+
+  :is(.shout-out-card, .account-input, .tool-button, .shout-out-reaction) {
+    background-color: var(--brand-snow);
+  }
+
+  :is(.account-input, .tool-button, .shout-out-reaction, .shout-out-card-footer) {
+    border-color: var(--brand-mist);
+  }
+
+  .game-button {
+    background-color: var(--brand-basalt);
+    border-color: var(--brand-basalt);
+    color: var(--brand-snow);
+  }
+
+  .shout-out-time, .shout-out-byline {
+    color: var(--brand-slate);
+  }
+}

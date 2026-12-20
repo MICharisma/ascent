@@ -1,6 +1,4 @@
 class Views::Engagements::IndexView < Views::ApplicationView
-  SECTIONS = { "bookmark" => "Saved", "favorite" => "Favorites", "follow" => "Following", "hide" => "Hidden" }.freeze
-
   prop :engagements, _Enumerable(Engagements::Engagement)
   prop :summary, _Nilable(Engagements::Summary)
 
@@ -9,7 +7,7 @@ class Views::Engagements::IndexView < Views::ApplicationView
       h1 { "Saved" }
 
       if @engagements.any?
-        SECTIONS.each { |kind, title| saved_section(kind, title) }
+        Engagements::SECTION_TITLES.each { |kind, title| saved_section(kind, title) }
       else
         p(class: "saved-empty") { "Nothing saved yet. Candidacies, races, issues, stances, and citizens each have Save, Favorite, Follow, and Hide buttons." }
       end

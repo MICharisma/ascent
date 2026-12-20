@@ -86,6 +86,8 @@ RSpec.describe "ShoutOuts integration", type: :request do
 
       get feed_path
       expect(response).to have_http_status(:ok)
+      header = response.parsed_body.at_css("main > .shout-out-page-header")
+      expect(header.at_css("a")["href"]).to eq(new_shout_out_draft_path)
       expect(response.parsed_body.text).to include("Grateful for your leadership!")
 
       put shout_out_shout_out_reaction_path(shout_out, "fire")

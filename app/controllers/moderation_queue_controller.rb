@@ -14,8 +14,7 @@ class ModerationQueueController < ApplicationController
     authorize! :moderation, to: :review?, with: ModerationPolicy
     load_queue
     @item = resolve_subject!
-    @position = @queue.items.index(@item)
-    @previous_item, @next_item = @queue.neighbors(@item)
+    @review_navigation = MixingBoard::ReviewNavigation.new(@queue, @item)
     @decisions = MixingBoard::Decision.where(subject: @item).includes(:actor, supersedes_decision: :actor).order(created_at: :desc).limit(20)
     @escalation = MixingBoard::Escalation.open.find_by(subject: @item)
     owner = MixingBoard::ActorIdentity.owner_of(@item)

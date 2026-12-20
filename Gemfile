@@ -20,7 +20,7 @@ gem "activerecord-postgis-adapter", "~> 11.1"
 if ENV["SHARED_RATINGS_PATH"]
   gem "shared-ratings", path: ENV.fetch("SHARED_RATINGS_PATH"), require: [ "shared-ratings", "shared_ratings/engine" ]
 else
-  gem "shared-ratings", git: "https://github.com/MICharisma/main-character-integration.git", ref: "6fc7958c0ee397fac8463647e402cedf0ef31373", glob: "packages/shared-ratings/*.gemspec", require: [ "shared-ratings", "shared_ratings/engine" ]
+  gem "shared-ratings", git: "https://github.com/MICharisma/main-character-integration.git", ref: "1024efd85990cb980c97e861cd2defbe9d260ac0", glob: "packages/shared-ratings/*.gemspec", require: [ "shared-ratings", "shared_ratings/engine" ]
 end
 if ENV["RIZZ_AUTH_PATH"] && !ENV["RIZZ_AUTH_PATH"].empty?
   gem "rizz-auth", path: ENV.fetch("RIZZ_AUTH_PATH")
@@ -37,17 +37,17 @@ end
 if ENV["ENGAGEMENTS_PATH"]
   gem "engagements", path: ENV.fetch("ENGAGEMENTS_PATH")
 else
-  gem "engagements", git: "https://github.com/MICharisma/engagements.git", ref: "7929e1f7eadeb013447b5e14e24ff43613ae1673"
+  gem "engagements", git: "https://github.com/MICharisma/engagements.git", ref: "e2366a8038803655f01e12aa454213c4d0fae267"
 end
 if ENV["SHOUT_OUTS_PATH"] && !ENV["SHOUT_OUTS_PATH"].empty?
   gem "shout_outs", path: ENV.fetch("SHOUT_OUTS_PATH")
 else
-  gem "shout_outs", git: "https://github.com/MICharisma/shout_outs.git", ref: "92c54465bddcb63efc8468435fafc5fef994c52d"
+  gem "shout_outs", git: "https://github.com/MICharisma/shout_outs.git", ref: "f9029c1da7ad5176d6a7e931073c758f5a5341dc"
 end
 if ENV["MIXING_BOARD_PATH"] && !ENV["MIXING_BOARD_PATH"].empty?
   gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH")
 else
-  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "1cb298649cd7e7ef1f650a9beab375d113e7b02c"
+  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "e0a3fa09ec8d9e9fd3890d843aab4a36c3b6a132"
 end
 
 if ENV["LOUD_SPEAKING_MODULE_PATH"] && !ENV["LOUD_SPEAKING_MODULE_PATH"].empty?
