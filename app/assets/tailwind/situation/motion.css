@@ -1,0 +1,34 @@
+.index-results[busy], .residence-claim[busy], .mountain-editor[busy] { cursor: progress; }
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation: alpine-leave 170ms ease-in both; }
+  ::view-transition-new(root) { animation: alpine-arrive 340ms cubic-bezier(.16,1,.3,1) both; }
+
+  .index-results[busy] :is(.list-rows, .day-groups, .map-panel, .suggestion-grid),
+  .mountain-editor[busy] .save-bar,
+  .residence-claim[busy] .claim-options {
+    animation: alpine-wait 750ms 160ms ease-in-out infinite alternate;
+  }
+
+  .flash-messages, .claim-errors, .form-errors,
+  .listing-tab.is-current, .filter-chip.is-current, .claim-summary, .map-panel .map-status {
+    animation: alpine-arrive 300ms cubic-bezier(.16,1,.3,1);
+  }
+  .pill-button, .suggestion-card, .listing-tab, .filter-chip {
+    transition: translate 160ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  }
+  @media (hover: hover) {
+    .pill-button:hover, .suggestion-card:hover { translate: 0 -3px; }
+  }
+  :is(.pill-button, .suggestion-card, .listing-tab, .filter-chip):active { translate: 0 2px; }
+  .approved-check, .save-bar.is-dirty .save-bar-title { animation: summit-mark 380ms ease-out; }
+}
+
+@keyframes alpine-arrive { from { opacity: .25; transform: translateY(15px); } }
+@keyframes alpine-leave { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes alpine-wait { to { opacity: .62; } }
+@keyframes summit-mark {
+  0% { opacity: .2; transform: scale(.75); }
+  65% { transform: scale(1.12); }
+  100% { opacity: 1; transform: none; }
+}

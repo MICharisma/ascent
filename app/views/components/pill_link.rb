@@ -7,9 +7,11 @@ class Views::Components::PillLink < Views::ApplicationView
   prop :path, String
   prop :icon, _Nilable(Symbol)
   prop :variant, _Nilable(String)
+  prop :frame, _Nilable(String)
 
   def view_template
-    link_to @path, class: [ "pill-button", ("pill-button-#{@variant}" if @variant) ].compact.join(" ") do
+    data = { turbo_frame: @frame } if @frame
+    link_to @path, data: data, class: [ "pill-button", ("pill-button-#{@variant}" if @variant) ].compact.join(" ") do
       icon(@icon) if @icon
       plain @label
     end

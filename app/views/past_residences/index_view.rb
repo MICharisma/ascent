@@ -8,18 +8,21 @@ class Views::PastResidences::IndexView < Views::ApplicationView
   prop :places, Array
 
   def view_template
-    div(class: "claim-page") do
-      header(class: "claim-header") do
-        span(class: "eyebrow") do
-          icon(:history)
-          plain "Your history"
+    turbo_frame_tag "residence-history", class: "residence-claim", target: "_top", data: { turbo_action: "advance" } do
+      FlashMessages() if view_context.turbo_frame_request?
+      div(class: "claim-page") do
+        header(class: "claim-header") do
+          span(class: "eyebrow") do
+            icon(:history)
+            plain "Your history"
+          end
+          h1(class: "display-title") { "Where you've lived" }
+          p(class: "ballot-lede") { "Some elections let former residents take part. Add the places you used to live, with roughly when." }
         end
-        h1(class: "display-title") { "Where you've lived" }
-        p(class: "ballot-lede") { "Some elections let former residents take part. Add the places you used to live, with roughly when." }
+        timeline
+        add_current_residence if @residences.any?(&:current?)
+        add_past_residence
       end
-      timeline
-      add_current_residence if @residences.any?(&:current?)
-      add_past_residence
     end
   end
 
@@ -56,10 +59,12 @@ class Views::PastResidences::IndexView < Views::ApplicationView
   def residence_action(residence)
     if residence.ended_on
       button_to "Remove", past_residence_path(residence), method: :delete, class: "pill-button pill-button-ghost",
-        form_class: "inline-form", data: { turbo_confirm: "Remove #{residence.jurisdiction.name} from where you've lived?" }
+        form_class: "inline-form", form: { data: { turbo_frame: "residence-history", turbo_action: "replace" } },
+        data: { turbo_confirm: "Remove #{residence.jurisdiction.name} from where you've lived?" }
     else
       button_to "Moved out", move_out_past_residence_path(residence), method: :patch, class: "pill-button pill-button-outline",
-        form_class: "inline-form", data: { turbo_confirm: "Did you move out of #{residence.jurisdiction.name} today?" }
+        form_class: "inline-form", form: { data: { turbo_frame: "residence-history", turbo_action: "replace" } },
+        data: { turbo_confirm: "Did you move out of #{residence.jurisdiction.name} today?" }
     end
   end
 
@@ -73,8 +78,10 @@ class Views::PastResidences::IndexView < Views::ApplicationView
   def add_past_residence
     section(class: "form-card claim-option") do
       h2(class: "card-title") { "Add a place you used to live" }
-      ResidenceSearch(path: past_residences_path, id: "history-search", placeholder: "Where did you live?", query: @query, places: @places) do |place|
-        PillLink(label: "I lived here", path: new_past_residence_path(jurisdiction_id: place.id), variant: "outline")
+      ResultsFrame(frame: "history-places") do
+        ResidenceSearch(path: past_residences_path, id: "history-search", placeholder: "Where did you live?", query: @query, places: @places) do |place|
+          PillLink(label: "I lived here", path: new_past_residence_path(jurisdiction_id: place.id), variant: "outline", frame: "residence-history")
+        end
       end
     end
   end

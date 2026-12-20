@@ -16,7 +16,9 @@ class Views::Ballots::ShowView < Views::ApplicationView
       else
         no_residence
       end
-      elsewhere
+      ResultsFrame(frame: "ballot-search") do
+        elsewhere
+      end
     end
   end
 

@@ -7,8 +7,10 @@ class Views::ResidenceClaims::PreviewView < Views::ApplicationView
   prop :claim, ResidenceClaim
 
   def view_template
-    div(class: "claim-page") do
-      @claim.valid? ? confirmation : not_found
+    turbo_frame_tag "residence-claim", target: "_top", class: "residence-claim" do
+      div(class: "claim-page") do
+        @claim.valid? ? confirmation : not_found
+      end
     end
   end
 

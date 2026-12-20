@@ -13,10 +13,15 @@ RSpec.describe "Map layers", type: :system do
       jurisdiction.boundaries.create!(geometry: shape, valid_from: Date.new(2024, 1, 1))
     end
 
-    visit map_path(state_id: state.id)
+    visit map_path
+    page.execute_script "document.querySelector('main').dataset.mounted = 'yes'"
+    find('path[role="link"][aria-label^="New York"]').send_keys(:enter)
+    expect(page).to have_current_path(map_path(state_id: state.id))
+    expect(page).to have_css('main[data-mounted="yes"]')
     expect(page).to have_content("1 areas mapped.")
     check "Congressional districts"
     expect(page).to have_content("2 areas mapped.")
+    expect(page).to have_css('main[data-mounted="yes"]')
     expect(page).to have_css(".map-legend", text: "Congressional districts")
     page.execute_script <<~JS
       window.mapEvents = []
@@ -33,5 +38,8 @@ RSpec.describe "Map layers", type: :system do
     selected = page.evaluate_script('window.mapEvents.filter(event => event.name === "browse_refined" && event.properties.method === "map_selection")')
     expect(selected.size).to eq(1)
     expect(selected.first.fetch("properties")).to include("destination" => county_path(county), "state_code" => "NY")
+    page.go_back
+    expect(page).to have_css('path[role="link"][aria-label="Kings County (Counties)"]', count: 1)
+    expect(page).to have_checked_field("Congressional districts")
   end
 end

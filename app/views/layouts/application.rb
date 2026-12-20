@@ -29,6 +29,7 @@ class Views::Layouts::Application < Views::ApplicationView
     csrf_meta_tags
     csp_meta_tag
     meta(name: "view-transition", content: "same-origin")
+    meta(name: "turbo-cache-control", content: "no-cache") if %w[residence_claims past_residences].include?(view_context.controller_path)
     meta(name: "ascent-analytics", content: analytics.to_json)
   end
 
@@ -44,7 +45,8 @@ class Views::Layouts::Application < Views::ApplicationView
 
   def shell
     body(class: ("auth-page" if @authentication), data: {
-      controller: "butterfly",
+      controller: "butterfly motion",
+      action: "turbo:frame-render->motion#reveal turbo:before-stream-render@document->motion#feedback turbo:frame-missing->motion#redirect",
       butterfly_level_value: @level,
       butterfly_enabled_value: (!@authentication).to_s,
       butterfly_log_level_value: "debug"

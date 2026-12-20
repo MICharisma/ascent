@@ -102,6 +102,9 @@ export default class extends Controller {
   }
 
   createMap(element, inset = false) {
+    // A history snapshot carries Leaflet's old panes without their handlers.
+    // Clear them on connection. Turbo can cache while the new map is already live.
+    element.replaceChildren()
     const map = this.leaflet.map(element, {
       scrollWheelZoom: false, zoomSnap: 0.25, minZoom: 2, maxZoom: 14,
       zoomControl: !inset, attributionControl: !inset, dragging: !inset,
@@ -182,6 +185,7 @@ export default class extends Controller {
 
   visitFeature(feature) {
     track("browse_refined", { method: "map_selection", destination: cleanPath(feature.properties.url), state_code: feature.properties.state_code })
-    Turbo.visit(feature.properties.url)
+    if (this.selectedStateValue) Turbo.visit(feature.properties.url)
+    else Turbo.visit(feature.properties.url, { frame: "map-explorer", action: "advance" })
   }
 }

@@ -13,6 +13,7 @@ class Views::Channels::IndexView < Views::ApplicationView
       noun: "channel",
       frame: "channels-list",
       eyebrow: "Moderation",
+      tabs: method(:review_tabs),
       lede: "Review candidate, campaign, and organization social account links. Approved channels appear as official channels on profiles.",
       empty_title: "No channels to review",
       empty_text: "No social account links match this queue."
@@ -29,14 +30,32 @@ class Views::Channels::IndexView < Views::ApplicationView
         div(class: "list-row-badges") do
           span(class: "row-badge") { channel.review_status.capitalize }
           span(class: "row-badge") { "Official" } if channel.official?
-          button_to "Approve", channel_path(channel), method: :patch, params: { review_status: "approved" }, class: "secondary" unless channel.review_status == "approved" && channel.official?
-          button_to "Reject", channel_path(channel), method: :patch, params: { review_status: "rejected" }, class: "secondary" unless channel.review_status == "rejected"
+          review_button(channel, "Approve", "approved") unless channel.review_status == "approved" && channel.official?
+          review_button(channel, "Reject", "rejected") unless channel.review_status == "rejected"
         end
       end
     end
   end
 
   private
+
+  def review_tabs
+    nav(class: "listing-tabs", aria: { label: "Channel review status" }) do
+      [ nil, *Channel::REVIEW_STATUSES ].each do |status|
+        current = @review_status == status
+        link_to status&.capitalize || "All", channels_path(review_status: status),
+          class: "listing-tab#{" is-current" if current}", aria: { current: ("page" if current) }
+      end
+    end
+  end
+
+  def review_button(channel, label, status)
+    page = @pagy.page
+    page -= 1 if page > 1 && @channels.size == 1 && @review_status && status != @review_status
+    button_to label, channel_path(channel), method: :patch, class: "secondary",
+      params: { review_status: status, queue: @review_status, page: (page if page > 1) }.compact,
+      form: { data: { turbo_frame: "channels-list", turbo_action: "replace" } }
+  end
 
   def owner_meta(channel)
     parts = []

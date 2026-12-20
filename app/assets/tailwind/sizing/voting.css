@@ -544,3 +544,5 @@ textarea.text-input {
 .baseline-sweep {
   @apply gap-0.5;
 }
+
+.residence-claim { scroll-margin-top: calc(var(--nav-clearance, 0px) + 1rem); }

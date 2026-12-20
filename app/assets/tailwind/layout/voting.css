@@ -444,3 +444,9 @@
 .baseline-sweep-scale {
   @apply flex justify-between;
 }
+
+.residence-claim,
+.mountain-editor,
+.moderation-decisions,
+.voter-account,
+.profile-collection { @apply block; }

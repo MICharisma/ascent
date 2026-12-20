@@ -6,24 +6,27 @@ class Views::Partials::VoterPartial < Views::ApplicationView
   prop :voter, Voter
 
   def view_template
-    section(class: "place-section") do
-      section_heading("Account")
-      dl(class: "place-facts-list") do
-        FactRow(label: "Born") { @voter.birth_date.strftime("%b %-d, %Y") } if @voter.birth_date
-        FactRow(label: "Verified") { @voter.is_verified ? "Yes" : "No" }
-        FactRow(label: "Joined") { @voter.created_at.strftime("%b %-d, %Y") }
-        if current_voter&.can_moderate? && current_voter != @voter
-          FactRow(label: "Role") { @voter.role&.capitalize || "Voter" }
-          FactRow(label: "Profile visibility") { @voter.profile_hidden? ? "Hidden" : "Visible" }
+    turbo_frame_tag "voter-account", class: "voter-account" do
+      FlashMessages() if view_context.turbo_frame_request?
+      section(class: "place-section") do
+        section_heading("Account")
+        dl(class: "place-facts-list") do
+          FactRow(label: "Born") { @voter.birth_date.strftime("%b %-d, %Y") } if @voter.birth_date
+          FactRow(label: "Verified") { @voter.is_verified ? "Yes" : "No" }
+          FactRow(label: "Joined") { @voter.created_at.strftime("%b %-d, %Y") }
+          if current_voter&.can_moderate? && current_voter != @voter
+            FactRow(label: "Role") { @voter.role&.capitalize || "Voter" }
+            FactRow(label: "Profile visibility") { @voter.profile_hidden? ? "Hidden" : "Visible" }
+          end
         end
-      end
-      if current_voter&.can_moderate? && current_voter != @voter
-        div(class: "place-actions") do
-          button_to(@voter.profile_hidden? ? "Unhide profile" : "Hide profile",
-            hide_profile_voter_path(@voter),
-            method: :patch,
-            params: { voter: { profile_hidden: !@voter.profile_hidden? } },
-            class: "secondary")
+        if current_voter&.can_moderate? && current_voter != @voter
+          div(class: "place-actions") do
+            button_to(@voter.profile_hidden? ? "Unhide profile" : "Hide profile",
+              hide_profile_voter_path(@voter),
+              method: :patch,
+              params: { voter: { profile_hidden: !@voter.profile_hidden? } },
+              class: "secondary")
+          end
         end
       end
     end

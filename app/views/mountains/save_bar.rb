@@ -48,10 +48,11 @@ class Views::Mountains::SaveBar < Views::ApplicationView
 
   def dirty_actions
     button_to "Discard", draft_mountain_path(@mountain.race, voter_id: voter_id), method: :delete,
-      class: "pill-button pill-button-ghost", form_class: "inline-form"
+      class: "pill-button pill-button-ghost", form_class: "inline-form",
+      form: { data: { turbo_frame: "mountain-editor", action: "submit->mountain-editor#submitAfterDraft", discard_draft: true } }
     button_to "Save mountain", save_mountain_path(@mountain.race, voter_id: voter_id),
       class: "pill-button pill-button-summit", form_class: "inline-form",
-      form: { data: { action: "submit->mountain-editor#saveAfterDraft" } }
+      form: { data: { turbo_frame: "mountain-editor", action: "submit->mountain-editor#submitAfterDraft" } }
   end
 
   def clean_actions

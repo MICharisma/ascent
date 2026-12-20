@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
-# The page around a long, filterable list: the header, tabs and filters, then the rows and the pager in a
-# Turbo frame, so paging swaps only the list and keeps the filters.
+# Filters, tabs and rows share a URL-backed frame, keeping the page heading in place.
 #   IndexPage(title: "Every race", records: @races, pagy: @pagy, noun: "race", frame: "races-list",
 #     tabs: method(:status_tabs), filters: method(:filter_form), clear_path: races_path) { |race| ListRow(...) }
 class Views::Components::IndexPage < Views::ApplicationView
@@ -25,10 +24,10 @@ class Views::Components::IndexPage < Views::ApplicationView
     div(class: "index-page #{@frame}-page") do
       PageHeader(title: @title, trail: @trail, eyebrow: @eyebrow, lede: @lede, icon_for: @records.model, modifier: "index-header", &(proc { @actions.call } if @actions))
       @aside&.call
-      @tabs&.call
-      div(class: "index-filters") { @filters.call } if @filters
-      turbo_frame_tag(@frame, target: "_top", class: "index-results", autoscroll: true,
-        data: { analytics_result_count: @pagy&.count || @records.size, autoscroll_block: "start", controller: "paged-list", action: "turbo:frame-load->paged-list#settle" }) do
+      ResultsFrame(frame: @frame, count: @pagy&.count || @records.size) do
+        FlashMessages() if view_context.turbo_frame_request?
+        @tabs&.call
+        div(class: "index-filters") { @filters.call } if @filters
         @records.any? ? results(&row) : empty_state
       end
     end

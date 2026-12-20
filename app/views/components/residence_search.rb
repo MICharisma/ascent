@@ -3,6 +3,7 @@
 class Views::Components::ResidenceSearch < Views::ApplicationView
   prop :path, String
   prop :id, String
+  prop :frame, _Nilable(String)
   prop :placeholder, String
   prop :query, String
   prop :places, Array
@@ -21,7 +22,8 @@ class Views::Components::ResidenceSearch < Views::ApplicationView
   private
 
   def search_form
-    form(action: @path, method: "get", role: "search", class: "place-search") do
+    data = { turbo_frame: @frame, turbo_action: "advance" } if @frame
+    form(action: @path, method: "get", role: "search", class: "place-search", data: data) do
       label(for: @id, class: "place-search-label") { "City, town or county" }
       div(class: "place-search-row") do
         input(id: @id, type: "search", name: "q", value: @query, placeholder: @placeholder, class: "place-search-input")

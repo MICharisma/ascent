@@ -4,17 +4,19 @@ class Views::Maps::ShowView < Views::ApplicationView
   prop :explorer, MapExplorer
 
   def view_template
-    div(class: "record-page map-explorer", data: { analytics_result_count: @explorer.records.size }) do
-      PageHeader(title: title, eyebrow: "Explore the map", lede: lede,
-        trail: (@explorer.state ? [ [ "United States map", map_path ] ] : []), icon_for: ::State) do
-        if @explorer.state
-          PillLink(label: "United States map", path: map_path, icon: :arrow_left, variant: "outline")
-          PillLink(label: "About #{@explorer.state.name}", path: state_path(@explorer.state), variant: "outline")
+    ResultsFrame(frame: "map-explorer", count: @explorer.records.size, title: title) do
+      div(class: "record-page map-explorer", data: { analytics_result_count: @explorer.records.size }) do
+        PageHeader(title: title, eyebrow: "Explore the map", lede: lede,
+          trail: (@explorer.state ? [ [ "United States map", map_path ] ] : []), icon_for: ::State) do
+          if @explorer.state
+            PillLink(label: "United States map", path: map_path, icon: :arrow_left, variant: "outline")
+            PillLink(label: "About #{@explorer.state.name}", path: state_path(@explorer.state), variant: "outline")
+          end
         end
+        map_filters
+        map_panel
+        place_lists
       end
-      map_filters
-      map_panel
-      place_lists
     end
   end
 
@@ -67,8 +69,7 @@ class Views::Maps::ShowView < Views::ApplicationView
       data: {
         controller: "boundary-map",
         boundary_map_url_value: features_map_path(state_id: @explorer.state&.id, layers: @explorer.layers),
-        boundary_map_selected_state_value: !!@explorer.state,
-        action: "turbo:before-cache@document->boundary-map#disconnect"
+        boundary_map_selected_state_value: !!@explorer.state
       }) do
       p(class: "map-status", role: "status", data: { boundary_map_target: "status" }) { "Explore using the map or the place links below." }
       div(class: "map-canvas", role: "region", hidden: true, aria: { label: "#{title} interactive map" }, data: { boundary_map_target: "canvas" })

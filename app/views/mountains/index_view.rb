@@ -9,11 +9,13 @@ class Views::Mountains::IndexView < Views::ApplicationView
       description: "Pick a race and draw your mountain: favorites on top, then raise your baseline to see who your approval ballot supports."
     div(class: "mountain-index") do
       introduction
-      if @races.any?
-        race_grid
-        Pagination(pagy: @pagy, noun: "races")
-      else
-        empty_state
+      ResultsFrame(frame: "mountains-list", count: @pagy&.count || @races.size) do
+        if @races.any?
+          race_grid
+          Pagination(pagy: @pagy, noun: "races")
+        else
+          empty_state
+        end
       end
     end
   end

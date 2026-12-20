@@ -46,6 +46,7 @@ export default class extends Controller {
     this.butterfly = document.createElement('div')
     // Start hidden and without the 'flying' class.
     this.butterfly.className = `navigation-butterfly hidden level-${this.levelValue || 'topic'}`
+    this.butterfly.setAttribute("data-turbo-temporary", "")
     this.butterfly.id = `butterfly-${Date.now()}`
     
     // Create butterfly structure
@@ -75,22 +76,27 @@ export default class extends Controller {
   }
 
   bindEvents() {
-    // Listen for navigation clicks on expandable headers and links
-    document.addEventListener('click', this.handleNavigationClick.bind(this))
-    
-    // Listen for mouse movement to create subtle following effect
-    document.addEventListener('mousemove', this.handleMouseMove.bind(this))
-    
-    // Listen for expandable state changes
-    document.addEventListener('expandable:opened', this.handleExpandableOpened.bind(this))
-    document.addEventListener('expandable:closed', this.handleExpandableClosed.bind(this))
+    this.listeners = new AbortController()
+    const options = { signal: this.listeners.signal }
+    document.addEventListener("click", this.handleNavigationClick.bind(this), options)
+    document.addEventListener("mousemove", this.handleMouseMove.bind(this), options)
+    document.addEventListener("expandable:opened", this.handleExpandableOpened.bind(this), options)
+    document.addEventListener("expandable:closed", this.handleExpandableClosed.bind(this), options)
+  }
+
+  prefersReducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  }
+
+  isPageNavigation(target) {
+    return target && (!target.dataset.turboFrame || target.dataset.turboFrame === "_top")
   }
 
   handleNavigationClick(event) {
     if (!this.enabledValue || this.isFlying) return
     
     const target = event.target.closest('.expandable-header, .link, a[href]')
-    if (!target) return
+    if (!this.isPageNavigation(target)) return
     
     // Determine navigation level and destination
     const level = this.determineNavigationLevel(target)
@@ -102,7 +108,7 @@ export default class extends Controller {
   }
 
   handleMouseMove(event) {
-    if (!this.enabledValue || this.isFlying) return
+    if (!this.enabledValue || this.isFlying || this.prefersReducedMotion()) return
     
     // Subtle butterfly following effect (much slower than direct movement)
     const mouseX = event.clientX
@@ -165,6 +171,7 @@ export default class extends Controller {
   }
 
   flyTo(destination, level) {
+    if (this.prefersReducedMotion()) return
     if (!this.butterfly || this.isFlying) {
       this.warn('[Butterfly] Cannot fly', {
         hasButterfly: !!this.butterfly,
@@ -256,13 +263,13 @@ export default class extends Controller {
       }
       
       if (progress < 1) {
-        requestAnimationFrame(animate)
+        this.flight = requestAnimationFrame(animate)
       } else {
         this.finishFlight(level)
       }
     }
     
-    requestAnimationFrame(animate)
+    this.flight = requestAnimationFrame(animate)
   }
 
   bezierPoint(start, control, end, t) {
@@ -283,6 +290,7 @@ export default class extends Controller {
 
   createTrailSparkle(position) {
     const sparkle = document.createElement('div')
+    sparkle.setAttribute("data-turbo-temporary", "")
     sparkle.className = 'butterfly-trail sparkle'
     sparkle.style.left = `${position.x}px`
     sparkle.style.top = `${position.y}px`
@@ -321,7 +329,7 @@ export default class extends Controller {
       }, 1000)
     }
     
-    console.log('[Butterfly] Arrived at', level)
+    this.info("[Butterfly] Arrived at", level)
   }
 
   subtleFollow(mouseX, mouseY) {
@@ -360,6 +368,9 @@ export default class extends Controller {
   }
 
   cleanup() {
+    this.listeners?.abort()
+    cancelAnimationFrame(this.flight)
+    if (window.butterflyControllerInstance === this) delete window.butterflyControllerInstance
     if (this.butterfly && this.butterfly.parentNode) {
       this.butterfly.parentNode.removeChild(this.butterfly)
     }
@@ -372,6 +383,7 @@ export default class extends Controller {
     })
     
     this.trail = []
+    this.butterfly = null
   }
 
   // Public methods for external control

@@ -13,11 +13,13 @@ class Views::Mountains::Sharing < Views::ApplicationView
           span(role: "status", data: { share_target: "status" })
           link_to "View public mountain", public_mountain_path(publication), class: "text-link"
         end
-        button_to "Make private", share_mountain_path(@mountain.race), method: :delete, class: "pill-button pill-button-outline"
+        button_to "Make private", share_mountain_path(@mountain.race), method: :delete, class: "pill-button pill-button-outline",
+          form: { data: { turbo_frame: "mountain-editor", action: "submit->mountain-editor#submitAfterDraft" } }
         p { "Making it private removes the public page and image from Ascent. Social sites may keep copies already shared." }
       else
         p { "Your mountain is private. Making it public shares your name, saved ratings, and baseline. Unsaved changes stay private." }
-        button_to "Make public", share_mountain_path(@mountain.race), class: "pill-button pill-button-outline"
+        button_to "Make public", share_mountain_path(@mountain.race), class: "pill-button pill-button-outline",
+          form: { data: { turbo_frame: "mountain-editor", action: "submit->mountain-editor#submitAfterDraft" } }
       end
     end
   end

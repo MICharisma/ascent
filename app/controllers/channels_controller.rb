@@ -6,7 +6,7 @@ class ChannelsController < ApplicationController
       channels = channels.where(review_status: params[:review_status])
     end
     @pagy, @channels = pagy(channels)
-    render Views::Channels::IndexView.new(channels: @channels, pagy: @pagy, review_status: params[:review_status])
+    render Views::Channels::IndexView.new(channels: @channels, pagy: @pagy, review_status: params[:review_status].presence_in(Channel::REVIEW_STATUSES))
   end
 
   def update
@@ -22,6 +22,7 @@ class ChannelsController < ApplicationController
       return
     end
 
-    redirect_to channels_path, notice: "Channel marked as #{@channel.review_status}.", status: :see_other
+    queue = params[:queue].presence_in(Channel::REVIEW_STATUSES)
+    redirect_to channels_path(review_status: queue, page: params[:page].presence), notice: "Channel marked as #{@channel.review_status}.", status: :see_other
   end
 end

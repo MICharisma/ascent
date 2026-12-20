@@ -6,12 +6,15 @@ class Views::Components::ModerationList < Views::ApplicationView
   prop :empty_text, String
 
   def view_template(&row)
-    if @items.any?
-      ul(class: "list-rows") { @items.each(&row) }
-    else
-      section(class: "index-empty") do
-        h2(class: "card-title") { @empty_title }
-        p(class: "card-text") { @empty_text }
+    turbo_frame_tag "moderation-decisions", class: "moderation-decisions" do
+      FlashMessages() if view_context.turbo_frame_request?
+      if @items.any?
+        ul(class: "list-rows") { @items.each(&row) }
+      else
+        section(class: "index-empty") do
+          h2(class: "card-title") { @empty_title }
+          p(class: "card-text") { @empty_text }
+        end
       end
     end
   end

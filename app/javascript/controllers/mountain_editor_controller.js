@@ -23,7 +23,9 @@ export default class extends Controller {
     this.updateApprovalStates()
     this.trackedRatings = new Map(this.candidateColumns().map(column => [column.dataset.candidacyId, document.getElementById(column.dataset.ratingInputId).value]))
     this.trackedBaseline = this.baselineValue()
-    if (this.isPhoneWidth()) this.setView("list")
+    const view = this.element.closest("#mountain-editor")?.dataset.view
+    if (view) this.setView(view)
+    else if (this.isPhoneWidth()) this.setView("list")
   }
 
   disconnect() {
@@ -37,6 +39,7 @@ export default class extends Controller {
   }
 
   showView(event) {
+    this.element.closest("#mountain-editor").dataset.view = event.params.view
     this.setView(event.params.view)
   }
 
@@ -113,17 +116,20 @@ export default class extends Controller {
     this.trackedBaseline = baseline
   }
 
-  // Waits for any pending autosave so Save mountain publishes the latest edits.
-  async saveAfterDraft(event) {
-    if (!this.hasPendingAutosave()) return
-
+  // A stream can replace the save bar while the slider's last edit is in flight.
+  async submitAfterDraft(event) {
+    if (!this.autosaveTimer && !this.inflightAutosave) return
     event.preventDefault()
-    await this.autosave()
-    event.target.requestSubmit()
-  }
+    const form = event.target
+    if (form.dataset.discardDraft) {
+      clearTimeout(this.autosaveTimer)
+      this.autosaveTimer = null
+      await this.inflightAutosave
+    } else if (!await this.autosave()) return
 
-  hasPendingAutosave() {
-    return Boolean(this.autosaveTimer || this.inflightAutosave)
+    if (!this.element.isConnected) return
+    const current = Array.from(this.element.querySelectorAll("form")).find(candidate => candidate.action === form.action)
+    current?.requestSubmit()
   }
 
   scheduleAutosave() {
@@ -140,7 +146,7 @@ export default class extends Controller {
 
     this.inflightAutosave = this.sendDraft()
     try {
-      await this.inflightAutosave
+      return await this.inflightAutosave
     } finally {
       this.inflightAutosave = null
     }
@@ -156,10 +162,16 @@ export default class extends Controller {
         body
       })
       if (!response.ok) throw new Error(`Draft refused with ${response.status}`)
-      window.Turbo.renderStreamMessage(await response.text())
+      const message = await response.text()
+      if (!this.element.isConnected || response.redirected) return false
+      window.Turbo.renderStreamMessage(message)
       this.logDebug("[Mountain] Draft saved")
+      return true
     } catch (error) {
       this.logWarning("[Mountain] Draft not saved", error)
+      const status = this.element.querySelector(".save-bar-detail")
+      if (status) status.textContent = "Could not save your draft. Please try again."
+      return false
     }
   }
 

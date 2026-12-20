@@ -6,20 +6,23 @@ class Views::PastResidences::NewView < Views::ApplicationView
   prop :claim, ResidenceClaim
 
   def view_template
-    div(class: "claim-page") do
-      header(class: "claim-header") do
-        span(class: "eyebrow") { "A place you used to live" }
-        h1(class: "display-title") { @claim.town&.name || "Choose a place" }
-        p(class: "ballot-lede") { "Roughly when is fine. Pick districts if you know them; leave any you don't." }
+    turbo_frame_tag "residence-history", class: "residence-claim", target: "_top", data: { turbo_action: "advance" } do
+      FlashMessages() if view_context.turbo_frame_request?
+      div(class: "claim-page") do
+        header(class: "claim-header") do
+          span(class: "eyebrow") { "A place you used to live" }
+          h1(class: "display-title") { @claim.town&.name || "Choose a place" }
+          p(class: "ballot-lede") { "Roughly when is fine. Pick districts if you know them; leave any you don't." }
+        end
+        @claim.town ? residence_form : PillLink(label: "Search for a place", path: past_residences_path)
       end
-      @claim.town ? residence_form : PillLink(label: "Search for a place", path: past_residences_path)
     end
   end
 
   private
 
   def residence_form
-    form_with(url: past_residences_path, class: "form-card claim-confirm") do
+    form_with(url: past_residences_path, class: "form-card claim-confirm", data: { turbo_frame: "residence-history", turbo_action: "replace" }) do
       errors if @claim.errors.any?
       input(type: "hidden", name: "jurisdiction_id", value: @claim.town.id)
       div(class: "form-row") do
@@ -30,7 +33,7 @@ class Views::PastResidences::NewView < Views::ApplicationView
       Views::ResidenceClaims::AreaFields(claim: @claim)
       div(class: "form-actions") do
         button(type: "submit", class: "pill-button pill-button-summit") { "Add to where I've lived" }
-        PillLink(label: "Cancel", path: past_residences_path, variant: "ghost")
+        PillLink(label: "Cancel", path: past_residences_path, variant: "ghost", frame: "residence-history")
       end
     end
   end

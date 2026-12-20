@@ -4,7 +4,7 @@ class Views::Components::VoterContentForm < Views::ApplicationView
   def view_template
     key = @item.model_name.param_key
     prefix = "#{key}_#{@item.id || "new"}"
-    form_with(model: @item, class: "influencer-content-form") do
+    form_with(model: @item, id: "#{prefix}_form", class: "influencer-content-form") do
       FormErrors(record: @item)
       if @item.is_a?(VoterLink)
         label(for: "#{prefix}_label", class: "form-label") { "Label" }

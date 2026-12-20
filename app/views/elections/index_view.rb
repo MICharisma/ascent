@@ -17,14 +17,16 @@ class Views::Elections::IndexView < Views::ApplicationView
   def view_template
     div(class: "elections-page") do
       elections_header
-      your_elections
-      listing_tabs
-      listing_filters
-      if @elections.any?
-        ol(class: "day-groups") { @elections.group_by(&:election_date).each { |date, elections| day_group(date, elections) } }
-        Pagination(pagy: @pagy, noun: "elections")
-      else
-        empty_state
+      ResultsFrame(frame: "elections-list", count: @pagy&.count || @elections.size) do
+        your_elections
+        listing_tabs
+        listing_filters
+        if @elections.any?
+          ol(class: "day-groups") { @elections.group_by(&:election_date).each { |date, elections| day_group(date, elections) } }
+          Pagination(pagy: @pagy, noun: "elections")
+        else
+          empty_state
+        end
       end
     end
   end

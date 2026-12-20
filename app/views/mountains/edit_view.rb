@@ -11,13 +11,16 @@ class Views::Mountains::EditView < Views::ApplicationView
   end
 
   def view_template
-    div(class: "mountain-page", data: editor_data) do
-      ModeStrip(race: @race, voter: @voter) unless pretend_vote?
-      div(class: "mountain-page-body") do
-        race_header
-        div(class: "mountain-layout") do
-          rating_panel
-          vote_panel
+    turbo_frame_tag "mountain-editor", target: "_top", class: "mountain-editor" do
+      FlashMessages() if view_context.turbo_frame_request?
+      div(class: "mountain-page", data: editor_data) do
+        ModeStrip(race: @race, voter: @voter) unless pretend_vote?
+        div(class: "mountain-page-body") do
+          race_header
+          div(class: "mountain-layout") do
+            rating_panel
+            vote_panel
+          end
         end
       end
     end
@@ -141,6 +144,7 @@ class Views::Mountains::EditView < Views::ApplicationView
       button_to(included ? "Remove primary candidates" : "Include primary candidates",
                 primary_candidates_mountain_path(@race),
                 method: :patch,
+                form: { data: { turbo_frame: "mountain-editor", action: "submit->mountain-editor#submitAfterDraft" } },
                 params: { voter_id: @voter.id, included: included ? "0" : "1" },
                 class: "pill-button pill-button-outline")
     end
