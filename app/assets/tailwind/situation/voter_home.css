@@ -1,0 +1,12 @@
+.voter-summit {
+  .ascent-demo:hover { color: var(--brand-forest); background: var(--brand-ivory); }
+  .ascent-demo:focus-visible { outline-color: var(--brand-ivory); }
+}
+.voter-sky:has(input:focus-visible) { @apply outline-2 -outline-offset-4; outline-color: var(--brand-amber); }
+.voter-sky:has(input:not([hidden])) { @apply cursor-ew-resize; touch-action: pan-y pinch-zoom; }
+.voter-directory a:is(:focus-visible, :hover) { color: var(--brand-rope-deep); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .voter-directory a .icon:last-child { transition: translate 170ms ease; }
+  .voter-directory a:hover .icon:last-child { translate: 3px 0; }
+}

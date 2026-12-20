@@ -1,8 +1,14 @@
 class PagesController < ApplicationController
-  # Public pages, with no record to authorize.
+  # The personal home authorizes the ballot. Public pages have no record to authorize.
   skip_verify_authorized
 
   def home
+    if current_voter && params[:overview] != "true"
+      authorize! :ballot, to: :show?
+      no_store
+      return render Views::Pages::VoterHomeView.new(preview: BallotPreview.new(current_voter.ballot))
+    end
+
     render Views::Pages::HomeView.new(
       page: PageContent.load("home"),
       active_races: active_races,

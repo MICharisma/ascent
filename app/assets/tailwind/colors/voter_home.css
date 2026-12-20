@@ -1,0 +1,36 @@
+.voter-summit {
+  background: var(--brand-forest);
+  color: var(--brand-ivory);
+  .ascent-kicker { color: var(--brand-amber); }
+  .ascent-kicker::before { background: currentColor; }
+  h1 em { color: var(--brand-parchment); }
+  .ascent-demo { color: var(--brand-basalt); background: var(--brand-summit); }
+  .ascent-link { color: var(--brand-ivory); }
+}
+
+.voter-sky {
+  background: radial-gradient(ellipse 49% 38% at 48% 53%, color-mix(in srgb, var(--brand-amber) 18%, transparent), transparent);
+  mask-image: linear-gradient(to right, transparent, black 13%), linear-gradient(transparent, black 12%);
+  mask-composite: intersect;
+  canvas {
+    color: var(--brand-amber);
+    mix-blend-mode: screen;
+    mask-image: linear-gradient(transparent, black 26%), linear-gradient(90deg, transparent, black 27%);
+    mask-composite: intersect;
+  }
+  &::before {
+    background: radial-gradient(ellipse 5.25% 10.5% at var(--light-x, 39%) 29%,
+      var(--brand-parchment) 10%, var(--brand-amber) 92%, transparent 94%);
+  }
+  input { @apply opacity-0; }
+}
+
+.voter-directory {
+  a { color: var(--brand-forest); }
+  .voter-progress span, .voter-race-meta, .voter-race-state { color: var(--brand-moss); }
+  .ballot-preview, .voter-race, .voter-explore > div, .voter-explore a { border-color: var(--brand-stone); }
+  .voter-explore a .icon:first-child { color: var(--brand-rope-deep); }
+  .voter-race .voter-race-state::before { background: var(--brand-gravel); }
+  [data-progress="started"] .voter-race-state::before { background: var(--brand-rope); }
+  [data-progress="saved"] .voter-race-state::before { background: var(--brand-summit-deep); }
+}

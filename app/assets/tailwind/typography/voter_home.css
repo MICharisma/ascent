@@ -1,0 +1,31 @@
+.voter-summit {
+  h1 {
+    font-size: clamp(3rem, 5.5vw, 5.5rem);
+    overflow-wrap: anywhere;
+  }
+  .voter-intro p:not(.ascent-kicker) {
+    @apply leading-relaxed text-pretty;
+    font-size: clamp(1rem, 1.3vw, 1.25rem);
+  }
+}
+
+.voter-directory {
+  h2 {
+    @apply font-bold leading-none tracking-tight;
+    font-size: clamp(2rem, 2.75vw, 2.75rem);
+  }
+  h3 { @apply text-xl sm:text-2xl leading-tight font-bold text-balance; overflow-wrap: anywhere; }
+  a { @apply no-underline; }
+  .voter-progress span {
+    @apply text-sm font-semibold;
+    font-family: var(--font-metric), monospace;
+  }
+  .voter-race-meta { @apply text-sm; }
+  .voter-race-meta time { @apply whitespace-nowrap; }
+  .voter-race-state { @apply text-xs sm:text-sm font-semibold; }
+  .voter-explore a { @apply text-lg font-bold; }
+}
+
+@media (max-width: 849px) {
+  .voter-summit h1 { font-size: clamp(2.5rem, 12.7vw, 4.5rem); }
+}

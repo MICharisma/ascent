@@ -3,6 +3,7 @@
 pin "application"
 pin "ahoy", to: "ahoy.js"
 pin "analytics", to: "analytics.js"
+pin "light-study", to: "light_study.js", preload: false # Light Study transport.js @ c525e22
 pin "@hotwired/turbo-rails", to: "turbo.min.js"
 pin "@hotwired/stimulus", to: "stimulus.min.js"
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"

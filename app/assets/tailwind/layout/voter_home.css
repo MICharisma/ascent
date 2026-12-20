@@ -1,0 +1,45 @@
+/* Keep the compact menu in the flow before the navigation observer runs. */
+body:has(.voter-home) {
+  .main-navigation { @apply sticky; }
+  .voter-greeting { @apply hidden; }
+}
+
+.voter-summit {
+  @apply isolate overflow-hidden;
+  .ascent-width { @apply relative flex items-center; }
+  .voter-intro { @apply relative z-10; }
+  h1 em { @apply block; }
+  .ascent-actions { @apply flex-row items-center justify-start; }
+}
+
+.voter-sky {
+  @apply absolute bottom-0 select-none;
+  img, canvas, input, &::before { @apply absolute inset-0; }
+  &::before { content: ""; }
+  canvas { @apply -z-10; }
+  input { @apply pointer-events-none; }
+}
+
+.voter-directory { @apply grid items-start; }
+.voter-progress { @apply flex flex-wrap items-center justify-between; }
+.voter-race, .voter-explore a { @apply flex items-center; }
+.voter-race div { @apply grow min-w-0; }
+.voter-seat, .voter-race-meta time { @apply block sm:inline-block; }
+@media (min-width: 640px) {
+  .voter-seat::before, .voter-race-meta time::before { content: "· "; }
+}
+.voter-race-state, .voter-home .icon { @apply shrink-0; }
+.voter-race-state { @apply inline-flex items-center; }
+.voter-race-state::before { content: ""; }
+.voter-explore a .icon:last-child { @apply ml-auto; }
+.voter-explore:only-child > div { @apply grid sm:grid-cols-2 lg:grid-cols-4; }
+
+@media (min-width: 850px) {
+  .voter-directory { grid-template-columns: minmax(0, 1.8fr) minmax(18rem, 1fr); }
+  .voter-explore:only-child { @apply col-span-full; }
+}
+
+@media (max-width: 849px) {
+  .voter-summit .ascent-width { @apply flex-col items-start; }
+  .voter-sky { @apply relative self-center; }
+}

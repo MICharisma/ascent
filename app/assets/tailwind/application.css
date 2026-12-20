@@ -23,6 +23,7 @@
 @import "./layout/map.css";
 @import "./layout/dimension_ratings.css";
 @import "./layout/home.css";
+@import "./layout/voter_home.css";
 
 /* Layer 2: Spacing/Size */
 @import "./sizing/scaffold.css";
@@ -41,6 +42,7 @@
 @import "./sizing/map.css";
 @import "./sizing/dimension_ratings.css";
 @import "./sizing/home.css";
+@import "./sizing/voter_home.css";
 
 /* Layer 3: Typography & Colors */
 @import "./typography/fonts.css";
@@ -60,6 +62,7 @@
 @import "./typography/map.css";
 @import "./typography/dimension_ratings.css";
 @import "./typography/home.css";
+@import "./typography/voter_home.css";
 
 /* Layer 3: Colors */
 @import "./colors/main.css";
@@ -79,6 +82,7 @@
 @import "./colors/map.css";
 @import "./colors/dimension_ratings.css";
 @import "./colors/home.css";
+@import "./colors/voter_home.css";
 
 /* Layer 4: State */
 @import "./situation/scaffold.css";
@@ -97,4 +101,5 @@
 @import "./situation/butterfly.css";
 @import "./situation/dimension_ratings.css";
 @import "./situation/home.css";
+@import "./situation/voter_home.css";
 @import "./situation/motion.css";

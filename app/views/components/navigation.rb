@@ -48,7 +48,7 @@ class Views::Components::Navigation < Views::ApplicationView
   # Voting links lead; reference pages and the public data follow in menus.
   def render_default_navigation
     add_section("Reference") do |section|
-      section.link("Overview", root_path, :layout_dashboard)
+      section.link("Overview", current_voter ? root_path(overview: true) : root_path, :layout_dashboard)
       section.link("Shout-outs", feed_path, :megaphone)
       section.link("Slates", tier_lists_path, :list_ordered)
       section.link("About Approval Voting", approval_voting_path, :circle_check_big)

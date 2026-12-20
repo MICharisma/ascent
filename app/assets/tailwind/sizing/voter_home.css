@@ -1,0 +1,57 @@
+body:has(.voter-home) { @apply pt-0; }
+
+.voter-summit {
+  .ascent-width { min-height: clamp(25rem, 35vw, 34rem); }
+  .voter-intro { width: 44%; padding-block: clamp(2rem, 3.5vw, 3.75rem); }
+  h1 { @apply mt-5 mb-6; }
+  .voter-intro p:not(.ascent-kicker) { max-width: 38ch; }
+  .ascent-actions { @apply mt-7 gap-x-6 gap-y-2; }
+  .ascent-demo { @apply min-h-13; }
+}
+
+.voter-sky {
+  right: -7%;
+  width: 65%;
+  aspect-ratio: 2;
+  img, canvas, input { @apply size-full; }
+  .ascent-flight { @apply left-[6%] top-[22%] w-[12%]; }
+  .ascent-butterfly { @apply w-1/2; }
+}
+
+.voter-directory {
+  gap: clamp(2rem, 7vw, 7.5rem);
+  padding-block: clamp(2.5rem, 4vw, 4.5rem);
+  .icon { @apply size-5; }
+  h2 { @apply m-0; }
+  .ascent-link { @apply mt-4; }
+}
+
+.voter-progress { @apply gap-3; }
+.ballot-preview, .voter-explore > div { @apply mt-5 border-t; }
+.voter-race, .voter-explore a { @apply gap-4 border-b; }
+.voter-race {
+  @apply py-5;
+  h3 { @apply mb-1; }
+  .voter-seat { @apply max-w-full; }
+  .voter-race-state { @apply gap-2; }
+  .voter-race-state::before { @apply size-2 rounded-full; }
+}
+.voter-explore {
+  a { @apply min-h-16; }
+  a .icon:first-child { @apply size-6; }
+  a .icon:last-child { @apply size-4; }
+  &:only-child > div { @apply gap-x-8; }
+}
+
+@media (max-width: 1079px) {
+  .voter-summit .voter-intro { @apply w-1/2; }
+  .voter-sky { @apply -right-[4.6%] w-[60%]; }
+}
+
+@media (max-width: 849px) {
+  .voter-summit .voter-intro { @apply w-full pt-10 pb-0; }
+  .voter-sky { @apply right-0 mt-3 w-screen; max-width: 42rem; }
+  .voter-summit .ascent-actions { @apply mt-5 gap-x-4; }
+  .voter-directory { @apply gap-7; }
+  .voter-race { @apply gap-2 py-4; }
+}
