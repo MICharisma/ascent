@@ -1,0 +1,59 @@
+body:has(.home-page) {
+  .main-navigation {
+    background: var(--brand-ivory);
+    border-color: var(--brand-stone);
+    box-shadow: none;
+  }
+  .brand-link, .nav-primary-link { color: var(--brand-forest); }
+  .nav-menu-toggle { background: transparent; border-color: var(--brand-gravel); }
+  .main-navigation[data-menu-open="true"] .nav-menu-toggle { background: var(--brand-stone); }
+  .site-footer { background: var(--brand-ivory); }
+  .nav-group-header { background: var(--brand-ivory); border-color: var(--brand-stone); }
+  .nav-group-header:is(:hover, [aria-expanded="true"]) {
+    color: var(--brand-forest);
+    background: var(--brand-stone);
+    border-color: var(--brand-scree);
+  }
+}
+
+.home-page { background: var(--brand-ivory); color: var(--brand-forest); }
+.ascent-landscape { background: var(--brand-parchment); }
+.ascent-trail {
+  fill: none;
+  stroke: var(--brand-forest);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+  opacity: 0.66;
+}
+
+.ascent-kicker { color: var(--brand-rope-deep); }
+.ascent-kicker::before { background: var(--brand-rope); }
+.ascent-intro { color: var(--brand-basalt); }
+.ascent-demo { background: var(--brand-forest); color: var(--brand-ivory); }
+.ascent-link { color: var(--brand-forest); }
+
+.ascent-directory {
+  background: var(--brand-forest);
+  a { color: var(--brand-ivory); border-color: color-mix(in srgb, currentColor 24%, transparent); }
+  span { color: var(--brand-mist); }
+  .icon { color: var(--brand-summit); }
+}
+
+.ascent-pillars {
+  .icon { color: var(--brand-rope-deep); }
+  p { color: var(--brand-slate); }
+}
+.ascent-races {
+  border-color: var(--brand-stone);
+  .story-election-card { background: var(--brand-lichen); }
+  .story-election-context { color: var(--brand-rope-deep); }
+}
+.ascent-support { background: var(--brand-stone); }
+
+@media (max-width: 1079px) {
+  .ascent-summit { mask-image: linear-gradient(to right, transparent 15%, currentColor 68%); }
+}
+@media (max-width: 767px) {
+  .ascent-summit { mask-image: linear-gradient(transparent, currentColor 25%); }
+}

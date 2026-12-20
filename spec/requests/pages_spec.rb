@@ -6,10 +6,25 @@ RSpec.describe "Pages", type: :request do
       get root_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Elections without spoiled plans")
+      expect(response.parsed_body.at_css("main h1").text).to eq("Elections without spoiled plans")
       expect(response.body).to include("For Philanthropic Partners")
       expect(response.body).to include("About Approval Voting")
       expect(response.body).to include("Expressive Voting turns elections into a collaboration.")
+    end
+
+    it "links the demo and the project counts to their destinations" do
+      create(:election, :completed)
+      create(:election, :active)
+      get root_path
+
+      home = response.parsed_body.at_css("main")
+      expect(home.at_css("a[href='#{mountains_path}']").text).to include("Explore the Mountain Demo")
+      election_link = home.at_css("nav a[href='#{elections_path}']")
+      expect(election_link.at_css("strong").text).to eq("2")
+      expect(election_link.text).to include("Elections")
+      expect(home.at_css("a[href='#{offices_path}']").text).to include("Offices modeled")
+      expect(home.at_css("a[href='#{topics_path}']").text).to include("Topics tracked")
+      expect(home.at_css("a[href='#{issues_path}']").text).to include("Issues connected")
     end
 
     it "shows active race previews when data exists" do
@@ -21,7 +36,9 @@ RSpec.describe "Pages", type: :request do
       get root_path
 
       expect(response.body).to include(election.name)
-      expect(response.body).to include("Open Mountain")
+      home = response.parsed_body.at_css("main")
+      expect(home.at_css("a[href='#{mountain_path(race)}']").text).to eq("Open Mountain")
+      expect(home.at_css("a[href='#{race_path(race)}']").text).to eq("See Race Data")
     end
   end
 

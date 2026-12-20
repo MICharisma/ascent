@@ -3,32 +3,24 @@
 class Views::Components::StoryRaces < Views::ApplicationView
   prop :races, ActiveRecord::Relation
   prop :content, Hash
-  prop :inline, _Boolean, default: false
 
   def view_template
     if @races.any?
       div(class: "story-election-grid") { @races.each { |race| preview race } }
-    elsif @inline
-      browse_links
     else
-      article(class: "story-callout") do
-        h3(class: "story-callout-title") { @content.fetch(:empty).fetch(:title) }
-        p(class: "story-callout-copy") { @content.fetch(:empty).fetch(:copy).squish }
-        browse_links
-      end
+      browse_links
     end
   end
 
   private
 
   def preview(race)
-    article(class: ["story-election-card", ("story-election-card-inline" if @inline)].compact.join(" ")) do
+    article(class: "story-election-card") do
       p(class: "story-election-context") { race.office.name }
       h3(class: "story-election-title") { race.election.name }
-      p(class: "story-election-summary") { race.description.presence || race.election.description } unless @inline
       div(class: "story-card-actions") do
         link_to @content.fetch(:mountain_link), mountain_path(race), class: "btn-primary"
-        link_to @content.fetch(:race_link), race_path(race), class: "btn-secondary" unless @inline
+        link_to @content.fetch(:race_link), race_path(race), class: "btn-secondary" if @content.key?(:race_link)
       end
     end
   end

@@ -6,7 +6,7 @@ class PagesController < ApplicationController
     render Views::Pages::HomeView.new(
       page: PageContent.load("home"),
       active_races: active_races,
-      metrics: project_metrics
+      metrics: project_metrics.merge(elections: Election.count)
     )
   end
 
@@ -26,7 +26,7 @@ class PagesController < ApplicationController
     render Views::Pages::SupportersView.new(
       page: PageContent.load("supporters"),
       active_races: active_races,
-      metrics: project_metrics
+      metrics: project_metrics.merge(active_elections: Election.active.count)
     )
   end
 
@@ -41,12 +41,11 @@ class PagesController < ApplicationController
   private
 
   def active_races
-    @active_races ||= Race.active.with_naming_details.recent.limit(3)
+    @active_races ||= Race.active.with_naming_details.recent.limit(3).load
   end
 
   def project_metrics
     @project_metrics ||= {
-      active_elections: Election.active.count,
       offices: Office.count,
       topics: Topic.count,
       issues: Issue.count

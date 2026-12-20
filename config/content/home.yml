@@ -5,68 +5,43 @@ meta:
 
 hero:
   kicker: Expressive Approval Voting
-  title: Elections without spoiled plans
-  lead:
-    - This site implements Expressive Voting - each voter is allowed to support multiple candidates.
-    - >
-      The hard part is deciding where to draw the line.  Ascent helps: you draw a
-      “mountain” with your favorites at the top, then raise your baseline until
-      you’re happy with your mix of Yes and No.
+  title: Elections without
+  emphasis: spoiled plans
+  lead: Place the candidates on your mountain, then raise your baseline. Everyone above the line gets your vote.
   mountains_link: Explore the Mountain Demo
   approval_voting_link: About Approval Voting
-  supporters_link: For Philanthropic Partners
 
+directory: Explore the election data
 metrics:
-  active_elections: Active elections
+  elections: Elections
   offices: Offices modeled
   topics: Topics tracked
   issues: Issues connected
 
 pillars:
-  kicker: Three Ways that
+  kicker: Three ways to look at it
   title: Expressive Voting turns elections into a collaboration.
   items:
     - title: Assent
-      copy: >
-        The process is focused on agreement, not compromise.  You can be specific about where you stand.
+      icon: circle_check_big
+      copy: You can vote for everyone you’d welcome into office, even when you have a clear favorite.
     - title: Ascent
-      copy: >
-        Candidates who work hard can climb to the top, even without a head start.
+      icon: mountain
+      copy: A challenger can earn your vote without asking you to give up your first choice.
     - title: The Scent
-      copy: >
-        Politicians can finally see, almost in exact detail, which of their ideas are truly popular.
-        And with that reassurance, they are able to be precise when saying what they'd change.
-
-trust:
-  kicker: Designed for cross-partisan scrutiny
-  title: The framing stays civic and practical, not partisan.
-  items:
-    - title: Voter agency
-      copy: >
-        People can express layered preferences instead of being forced into a
-        single strategic choice.
-    - title: Institutional fit
-      copy: >
-        The system links policy claims back to real offices and jurisdictions,
-        which helps keep promises legible.
-    - title: Transparent experimentation
-      copy: >
-        Mock elections and simulation data let communities explore reforms without
-        pretending theory is enough.
-    - title: Local usefulness
-      copy: >
-        The data model is structured around places, offices, and residents, which
-        keeps the project grounded in administration.
+      icon: radio
+      copy: Candidates can follow the trail of support back to the issues and ideas that matter to voters.
 
 active_races:
-  kicker: Current workspace
-  title: Active election spaces ready for exploration.
+  kicker: Election data
+  title: Explore active races
   mountain_link: Open Mountain
   race_link: See Race Data
   empty:
-    title: No active races are loaded yet.
-    copy: >
-      Browse election and jurisdiction records, or open a mountain once an active
-      race is available.
+    title: Explore elections by place
     elections_link: Browse Election Data
     jurisdictions_link: Review Jurisdictions
+
+supporters:
+  copy: Help communities try new ways to vote.
+  link: For Philanthropic Partners

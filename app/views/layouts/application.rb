@@ -56,7 +56,10 @@ class Views::Layouts::Application < Views::ApplicationView
   end
 
   def navigation
-    @authentication ? account_header : Navigation()
+    return account_header if @authentication
+
+    template(data: { butterfly_target: "template" }) { Butterfly() }
+    Navigation()
   end
 
   def content

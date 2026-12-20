@@ -22,6 +22,10 @@
   --brand-rope-deep: #A8400B;
   --brand-stone: #E6E1D6;
   --brand-hatch: #EEF1EA;
+  --brand-forest: #163C31;
+  --brand-ivory: #FFFCF3;
+  --brand-parchment: #FCE9C5;
+  --brand-amber: #FFAB39;
 
   /* Earlier names, kept so existing rules follow the reboot. */
   --brand-ink: var(--brand-basalt);

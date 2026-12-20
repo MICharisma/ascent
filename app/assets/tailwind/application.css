@@ -2,6 +2,7 @@
 @import "../stylesheets/leaflet.css";
 
 @import "./variables/colors.css";
+@import "./variables/fonts.css";
 
 /* Scaffold CSS - Four Layer Architecture */
 /* Layer 1: Layout */
@@ -21,6 +22,7 @@
 @import "./layout/authentication.css";
 @import "./layout/map.css";
 @import "./layout/dimension_ratings.css";
+@import "./layout/home.css";
 
 /* Layer 2: Spacing/Size */
 @import "./sizing/scaffold.css";
@@ -38,6 +40,7 @@
 @import "./sizing/authentication.css";
 @import "./sizing/map.css";
 @import "./sizing/dimension_ratings.css";
+@import "./sizing/home.css";
 
 /* Layer 3: Typography & Colors */
 @import "./typography/fonts.css";
@@ -56,6 +59,7 @@
 @import "./typography/authentication.css";
 @import "./typography/map.css";
 @import "./typography/dimension_ratings.css";
+@import "./typography/home.css";
 
 /* Layer 3: Colors */
 @import "./colors/main.css";
@@ -74,6 +78,7 @@
 @import "./colors/authentication.css";
 @import "./colors/map.css";
 @import "./colors/dimension_ratings.css";
+@import "./colors/home.css";
 
 /* Layer 4: State */
 @import "./situation/scaffold.css";
@@ -91,4 +96,5 @@
 @import "./situation/authentication.css";
 @import "./situation/butterfly.css";
 @import "./situation/dimension_ratings.css";
+@import "./situation/home.css";
 @import "./situation/motion.css";

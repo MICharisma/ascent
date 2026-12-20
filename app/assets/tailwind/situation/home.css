@@ -1,0 +1,37 @@
+.home-page {
+  a:focus-visible { @apply outline-2 outline-offset-4; }
+  .ascent-demo:focus-visible { outline-color: var(--brand-forest); }
+  .ascent-demo:hover { color: var(--brand-ivory); background: var(--brand-basalt); }
+  .ascent-link:hover { @apply underline underline-offset-4; }
+  .ascent-directory a:is(:hover, :focus-visible) strong { color: var(--brand-summit); }
+}
+
+.ascent-flight .ascent-butterfly { rotate: 26deg; }
+body:has(.navigation-butterfly.flying) .ascent-flight .ascent-butterfly { visibility: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ascent-flight .ascent-butterfly { animation: ascent-land 1.65s cubic-bezier(.2,.7,.25,1) both; }
+  .ascent-flight .butterfly-wing { animation: butterfly-beat 310ms ease-in-out 6; }
+  .ascent-landscape:has(.ascent-demo:is(:hover,:focus-visible)) .butterfly-wing {
+    animation: butterfly-beat 310ms ease-in-out 6, ascent-stir 245ms ease-in-out 3;
+  }
+  .ascent-demo, .ascent-link .icon, .ascent-directory .icon { transition: translate 180ms ease; }
+  .ascent-demo:hover, .ascent-directory a:hover .icon { translate: 0 -3px; }
+  .ascent-link:hover .icon { translate: 2px -2px; }
+  body:has(.home-page) .brand-link:hover .brand-mark-rope { animation: ascent-pluck 480ms ease-out; }
+}
+
+@keyframes ascent-land {
+  0% { transform: translate(-140%, 200%) rotate(-45deg); }
+  50% { transform: translate(-42%, 38%) rotate(24deg); }
+  75% { transform: translate(-15%, -12%) rotate(-10deg); }
+}
+
+@keyframes ascent-stir {
+  45% { transform: scaleX(.48) rotate(-4deg); }
+}
+
+@keyframes ascent-pluck {
+  25% { transform: translateY(4px); }
+  65% { transform: translateY(-2px); }
+}

@@ -1,0 +1,85 @@
+body:has(.home-page) {
+  .main-content, .home-page { @apply max-w-none p-0 gap-0; }
+  .nav-container, .ascent-width { width: min(87.6%, 84rem); }
+  .nav-container { @apply px-0 py-4 gap-x-5 gap-y-3; }
+  .nav-topbar { @apply mb-0; }
+  .nav-menu-toggle, .nav-primary-link { @apply min-h-11; }
+  .brand-mark { @apply size-11; }
+}
+
+.ascent-landscape .ascent-width { min-height: clamp(34rem, 45.5vw, 48rem); }
+.ascent-summit { @apply size-full; object-position: 46% 18%; }
+.ascent-heading { @apply w-full py-16; }
+.ascent-heading h1 { @apply mt-6 mb-7; }
+.ascent-heading em { @apply mt-1; }
+.ascent-flight { width: clamp(7rem, 12vw, 12.5rem); left: 44%; top: 9%; }
+.ascent-flight .ascent-butterfly { width: 39%; }
+.ascent-intro { max-width: min(21em, 46%); }
+.ascent-kicker { @apply gap-3; }
+.ascent-kicker::before { @apply w-9 h-0.5; }
+.ascent-actions { @apply mt-9 gap-x-6 gap-y-3; }
+.ascent-link { @apply min-h-11 gap-1; }
+.ascent-link .icon { @apply size-4; }
+.ascent-demo { @apply rounded-full px-6 gap-2.5 min-h-14; }
+.ascent-demo .icon { @apply size-5; }
+
+.ascent-directory {
+  .ascent-width { @apply py-7; }
+  a { @apply gap-x-5 gap-y-2 px-2 py-1; }
+  a + a { @apply border-l; }
+  .icon { @apply size-8; stroke-width: 1.5; }
+}
+
+.ascent-voting { padding-block: clamp(3.5rem, 6vw, 6.25rem); }
+.ascent-voting h2, .ascent-races h2 { @apply mt-4; }
+.ascent-voting h2 { max-width: 23em; }
+.ascent-pillars {
+  @apply mt-12 gap-10 lg:gap-16;
+  .icon { @apply size-9 mb-4; stroke-width: 1.75; }
+  h3 { @apply mb-2; }
+}
+.ascent-races { @apply border-t py-14 gap-7; }
+.ascent-support .ascent-width { @apply py-9 gap-4; }
+
+@media (max-width: 1079px) {
+  body:has(.home-page) :is(.nav-container, .ascent-width) { @apply w-11/12; }
+  .ascent-summit { object-position: 59% center; }
+  .ascent-directory a { @apply gap-x-3; }
+  .ascent-directory .icon { @apply size-6; }
+  .ascent-actions { @apply flex-col items-start gap-y-2; }
+  .ascent-flight { @apply top-[6%] left-[45%]; }
+}
+
+@media (max-width: 768px) {
+  body:has(.home-page) .main-navigation {
+    max-height: 100dvh;
+    .nav-menus { @apply gap-1.5; }
+    .nav-primary-link { @apply gap-1 px-1 py-2.5; }
+    .nav-group-header { @apply w-full min-h-10; }
+    .nav-group-content { @apply mb-2; }
+    .nav-group-content .nav-link { @apply px-2 min-h-10; }
+  }
+}
+
+@media (max-width: 767px) {
+  body:has(.home-page) {
+    .nav-container { @apply py-2.5; }
+    .brand-mark { @apply size-9; }
+  }
+  .ascent-landscape .ascent-width { min-height: 0; padding-bottom: min(71vw, 26rem); }
+  .ascent-heading { @apply pt-12 pb-0; }
+  .ascent-heading h1 { @apply mt-4 mb-5; }
+  .ascent-summit { height: min(77vw, 28rem); object-position: 95% bottom; }
+  .ascent-intro { max-width: min(24em, 94%); }
+  .ascent-actions { @apply items-center mt-6 gap-1; }
+  .ascent-demo { @apply min-h-12; }
+  .ascent-flight { left: 0; top: auto; bottom: min(39vw, 14.5rem); width: min(27vw, 8rem); }
+  .ascent-flight .ascent-butterfly { @apply w-1/2; }
+  .ascent-directory .ascent-width { @apply py-5 gap-y-5; }
+  .ascent-directory a { @apply gap-y-1; }
+  .ascent-directory a:nth-child(odd) { @apply border-l-0; }
+  .ascent-pillars { @apply mt-9 gap-8; }
+  .ascent-pillars .icon { @apply size-7 mb-2; }
+  .ascent-races { @apply py-10; }
+  .ascent-support .ascent-width { @apply gap-y-1; }
+}

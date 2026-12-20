@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Butterfly Navigation Controller
 // Connects to data-controller="butterfly"
 export default class extends Controller {
-  static targets = ["container"]
+  static targets = ["template", "perch"]
   static values = { 
     level: String,
     enabled: { type: Boolean, default: true },
@@ -49,13 +49,8 @@ export default class extends Controller {
     this.butterfly.setAttribute("data-turbo-temporary", "")
     this.butterfly.id = `butterfly-${Date.now()}`
     
-    // Create butterfly structure
-    this.butterfly.innerHTML = `
-      <div class="butterfly-body"></div>
-      <div class="butterfly-wing-left"></div>
-      <div class="butterfly-wing-right"></div>
-    `
-    
+    this.butterfly.setAttribute("aria-hidden", "true")
+    this.butterfly.append(this.templateTarget.content.cloneNode(true))
     document.body.appendChild(this.butterfly)
 
     // Set initial position to avoid it appearing at (0,0)
@@ -182,14 +177,14 @@ export default class extends Controller {
       return
     }
     
+    clearTimeout(this.landingTimer)
+    const start = this.getCurrentPosition()
     this.isFlying = true
-    this.showButterfly()
     
     // Update butterfly level styling
     this.butterfly.className = `navigation-butterfly flying level-${level}`
     
     // Calculate flight path (bezier curve for natural movement)
-    const start = this.getCurrentPosition()
     const controlPoint = this.calculateControlPoint(start, destination)
     
     this.info('[Butterfly] Starting flight', {
@@ -207,15 +202,15 @@ export default class extends Controller {
   }
 
   getCurrentPosition() {
-    if (!this.butterfly) return { x: window.innerWidth / 2, y: window.innerHeight / 2 }
-    
-    const rect = this.butterfly.getBoundingClientRect()
-    
-    // Use viewport coordinates for fixed positioning
-    return {
-      x: rect.left + rect.width / 2,
-      y: rect.top + rect.height / 2
+    if (this.butterfly && !this.butterfly.classList.contains("hidden")) {
+      return this.getDestinationPosition(this.butterfly)
     }
+
+    if (this.hasPerchTarget) {
+      const perch = this.getDestinationPosition(this.perchTarget.querySelector(".ascent-butterfly"))
+      if (perch.y > 0 && perch.y < window.innerHeight) return perch
+    }
+    return { x: window.innerWidth / 2, y: window.innerHeight / 2 }
   }
 
   calculateControlPoint(start, end) {
@@ -236,6 +231,7 @@ export default class extends Controller {
   animateAlongPath(start, control, end, level) {
     const duration = 1200 // 1.2 seconds
     const startTime = performance.now()
+    let lastSparkle = startTime
     
     const animate = (currentTime) => {
       const elapsed = currentTime - startTime
@@ -258,7 +254,8 @@ export default class extends Controller {
       }
       
       // Create sparkle trail
-      if (progress > 0.1 && progress < 0.9) {
+      if (progress > 0.1 && progress < 0.9 && currentTime - lastSparkle > 70) {
+        lastSparkle = currentTime
         this.createTrailSparkle(position)
       }
       
@@ -285,7 +282,7 @@ export default class extends Controller {
     
     // Add some flutter variation
     const flutter = Math.sin(progress * Math.PI * 8) * 5
-    return angle + flutter
+    return angle + 90 + flutter
   }
 
   createTrailSparkle(position) {
@@ -317,18 +314,8 @@ export default class extends Controller {
   finishFlight(level) {
     this.isFlying = false
     
-    if (this.butterfly) {
-      // Celebration animation
-      this.butterfly.classList.add('arrived')
-      
-      setTimeout(() => {
-        if (this.butterfly) {
-          this.butterfly.classList.remove('arrived')
-          this.hideButterfly()
-        }
-      }, 1000)
-    }
-    
+    this.butterfly?.classList.add("arrived")
+    this.landingTimer = setTimeout(() => this.hideButterfly(), 500)
     this.info("[Butterfly] Arrived at", level)
   }
 
@@ -348,26 +335,13 @@ export default class extends Controller {
     }
   }
 
-  showButterfly() {
-    if (this.butterfly) {
-      this.butterfly.classList.remove('hidden')
-      this.butterfly.classList.add('flying')
-    }
-  }
-
   hideButterfly() {
-    if (this.butterfly) {
-      this.butterfly.classList.remove('flying')
-      // Stay visible longer to appreciate the animation
-      setTimeout(() => {
-        if (this.butterfly) {
-          this.butterfly.classList.add('hidden')
-        }
-      }, 3000) // Hide after 3 seconds
-    }
+    this.butterfly?.classList.remove("flying", "arrived")
+    this.butterfly?.classList.add("hidden")
   }
 
   cleanup() {
+    clearTimeout(this.landingTimer)
     this.listeners?.abort()
     cancelAnimationFrame(this.flight)
     if (window.butterflyControllerInstance === this) delete window.butterflyControllerInstance
@@ -389,7 +363,7 @@ export default class extends Controller {
   // Public methods for external control
   enable() {
     this.enabledValue = true
-    if (!this.butterfly) {
+    if (!this.butterfly && this.hasTemplateTarget) {
       this.createButterfly()
     }
   }
@@ -539,8 +513,8 @@ export default class extends Controller {
     this.butterfly.style.visibility = 'visible'
     this.butterfly.style.opacity = '1'
     this.butterfly.style.zIndex = '9999'
-    this.butterfly.style.backgroundColor = 'red'
-    this.butterfly.style.border = '3px solid blue'
+    this.butterfly.style.backgroundColor = 'var(--brand-ivory)'
+    this.butterfly.style.border = '3px solid var(--brand-rope)'
     
     this.info('[Butterfly] Forced visible with debug styling')
     this.debugButterflyState('after force visible')

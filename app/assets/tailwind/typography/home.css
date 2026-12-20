@@ -1,0 +1,64 @@
+.home-page {
+  font-family: var(--font-body), system-ui, sans-serif;
+  h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; }
+  h1 {
+    @apply font-extrabold;
+    font-size: clamp(3.5rem, 6vw, 6.4rem);
+    line-height: 0.98;
+    letter-spacing: -0.018em;
+    font-stretch: 89%;
+  }
+  h1 em {
+    font-family: var(--font-editorial);
+    font-weight: normal;
+    letter-spacing: -0.047em;
+    font-size: 1.07em;
+  }
+}
+
+.ascent-kicker {
+  font-family: var(--font-metric), monospace;
+  @apply text-xs font-semibold uppercase leading-relaxed tracking-widest;
+}
+.ascent-intro {
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  @apply leading-relaxed text-pretty;
+}
+.ascent-demo, .ascent-link { @apply text-base font-bold no-underline; }
+
+.ascent-directory {
+  a { @apply no-underline; }
+  strong {
+    font-family: var(--font-metric), monospace;
+    font-size: clamp(1.45rem, 2.1vw, 2.2rem);
+    @apply font-medium leading-none tracking-tight;
+  }
+  span { @apply text-sm font-medium; }
+}
+
+.ascent-voting h2, .ascent-races h2 {
+  font-size: clamp(2rem, 3.75vw, 3.75rem);
+  @apply text-balance leading-[1.05] font-bold tracking-tight;
+}
+.ascent-races h2 { font-size: clamp(1.875rem, 2.5vw, 2.5rem); }
+.ascent-pillars {
+  h3 { @apply text-3xl font-bold tracking-tight; }
+  p { @apply text-lg leading-relaxed text-pretty; }
+}
+.ascent-support p { @apply text-2xl font-semibold tracking-tight; }
+
+@media (max-width: 768px) {
+  body:has(.home-page) .main-navigation {
+    .nav-group-header { @apply text-sm tracking-normal normal-case; }
+    .nav-link, .nav-primary-link { @apply text-[0.8125rem] leading-tight; }
+  }
+}
+
+@media (max-width: 767px) {
+  .home-page h1 { font-size: clamp(2.25rem, 11.4vw, 4.4rem); }
+  .ascent-kicker { @apply text-[0.64rem]; }
+  .ascent-intro { @apply text-base text-balance; }
+  .ascent-directory strong { @apply text-xl; }
+  .ascent-directory span { @apply text-xs; }
+  .ascent-actions a { @apply text-[0.9375rem]; }
+}

@@ -38,14 +38,12 @@
 }
 
 .story-card-copy,
-.story-election-summary,
 .story-callout-copy,
 .story-election-context {
   @apply font-['Bricolage_Grotesque'] text-base leading-7;
 }
 
 .story-callout-copy,
-.story-election-summary,
 .story-card-copy {
   @apply text-[1.02rem];
 }

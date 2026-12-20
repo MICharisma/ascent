@@ -1,229 +1,57 @@
-/* Butterfly Navigation Effect - Layer 4: Interactive States */
+.ascent-butterfly {
+  @apply block w-full;
+  fill: var(--brand-basalt);
+  .feelers, .veins {
+    fill: none;
+    stroke: var(--brand-basalt);
+    stroke-linecap: round;
+    stroke-width: 1.8;
+  }
+  .forewing { fill: var(--brand-rope); }
+  .hindwing { fill: var(--brand-amber); }
+  .spots { fill: var(--brand-ivory); }
+  .butterfly-wing { transform-origin: 0 42px; }
+}
 
-/* Butterfly container */
-.navigation-butterfly {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  width: 60px;
-  height: 60px;
-  pointer-events: none;
+.navigation-butterfly, .butterfly-trail {
+  @apply fixed pointer-events-none;
   z-index: 1000;
-  @apply transition-all duration-1000 ease-out;
-  transform: translate(-50%, -50%);
-
 }
 
-/* Butterfly visibility states */
-.navigation-butterfly.hidden {
-  opacity: 0;
-  @apply scale-0;
+.navigation-butterfly {
+  @apply w-11;
+  &.level-country { @apply w-10; }
+  &.level-state { @apply w-9; }
+  &.level-municipality { @apply w-8; }
+  &.level-topic { @apply w-7; }
+  &.level-issue { @apply w-6; }
+  &.level-approach { @apply w-5; }
 }
 
-.navigation-butterfly.flying {
-  opacity: 1;
-  @apply scale-100;
-}
-
-/* Butterfly body */
-.butterfly-body {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 10%; /* 6px / 60px */
-  height: 66%; /* 40px / 60px */
-  background: linear-gradient(to bottom, #0891b2, #0e7490);
-  @apply rounded-full;
-  transform: translate(-50%, -50%);
-}
-
-/* Butterfly wings - left wing */
-.butterfly-wing-left {
-  position: absolute;
-  top: 13.3%; /* 8px / 60px */
-  left: -20%;  /* -12px / 60px */
-  width: 40%;   /* 24px / 60px */
-  height: 53.3%;/* 32px / 60px */
-  background: radial-gradient(ellipse at center, #0891b2, transparent 70%);
-  border-radius: 60% 40% 40% 60%;
-  transform-origin: right center;
-  @apply transition-transform duration-300;
-}
-
-/* Butterfly wings - right wing */
-.butterfly-wing-right {
-  position: absolute;
-  top: 13.3%; /* 8px / 60px */
-  right: -20%; /* -12px / 60px */
-  width: 40%;  /* 24px / 60px */
-  height: 53.3%;/* 32px / 60px */
-  background: radial-gradient(ellipse at center, #0891b2, transparent 70%);
-  border-radius: 40% 60% 60% 40%;
-  transform-origin: left center;
-  @apply transition-transform duration-300;
-}
-
-/* Wing flapping animation */
-.navigation-butterfly.flying .butterfly-wing-left {
-  animation: flap-left 0.3s ease-in-out infinite alternate;
-}
-
-.navigation-butterfly.flying .butterfly-wing-right {
-  animation: flap-right 0.3s ease-in-out infinite alternate;
-}
-
-@keyframes flap-left {
-  0% { transform: rotateY(0deg) rotateZ(-5deg); }
-  100% { transform: rotateY(-20deg) rotateZ(-15deg); }
-}
-
-@keyframes flap-right {
-  0% { transform: rotateY(0deg) rotateZ(5deg); }
-  100% { transform: rotateY(20deg) rotateZ(15deg); }
-}
-
-/* Butterfly trail effect */
 .butterfly-trail {
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 999;
-  @apply transition-opacity duration-500;
+  @apply size-1.5 rounded-full;
+  background: var(--brand-amber);
 }
 
-.butterfly-trail.sparkle {
-  background: radial-gradient(circle, var(--butterfly-primary, var(--entity-topic)), transparent);
-  opacity: 0.8;
-  animation: sparkle-fade 1s ease-out forwards;
+@media (prefers-reduced-motion: no-preference) {
+  .navigation-butterfly.flying .butterfly-wing { animation: butterfly-beat 210ms ease-in-out infinite; }
+  .navigation-butterfly.arrived { animation: butterfly-settle 480ms ease-out forwards; }
+  .butterfly-trail { animation: butterfly-fade 420ms ease-out forwards; }
 }
 
-@keyframes sparkle-fade {
-  0% { 
-    opacity: 0.8; 
-    transform: scale(1); 
-  }
-  100% { 
-    opacity: 0; 
-    transform: scale(0.2); 
-  }
+@media (prefers-reduced-motion: reduce) {
+  .navigation-butterfly, .butterfly-trail { @apply hidden; }
 }
 
-/* Butterfly color themes for different navigation levels */
-.navigation-butterfly.level-topic {
-  --butterfly-primary: var(--entity-topic);
-  --butterfly-secondary: var(--entity-topic-bg);
+@keyframes butterfly-beat {
+  45% { transform: scaleX(.3) rotate(6deg); }
+  85% { transform: scaleX(.96); }
 }
 
-.navigation-butterfly.level-issue {
-  --butterfly-primary: var(--entity-issue);
-  --butterfly-secondary: var(--entity-issue-bg);
+@keyframes butterfly-settle {
+  to { opacity: 0; scale: .7; }
 }
 
-.navigation-butterfly.level-approach {
-  --butterfly-primary: var(--entity-candidate);
-  --butterfly-secondary: var(--entity-candidate-bg);
-}
-
-.navigation-butterfly.level-country {
-  --butterfly-primary: var(--entity-country);
-  --butterfly-secondary: var(--entity-country-bg);
-}
-
-.navigation-butterfly.level-state {
-  --butterfly-primary: var(--entity-state);
-  --butterfly-secondary: var(--entity-state-bg);
-}
-
-.navigation-butterfly.level-municipality {
-  --butterfly-primary: var(--entity-municipality);
-  --butterfly-secondary: var(--entity-municipality-bg);
-}
-
-/* Apply theme colors to wings */
-.navigation-butterfly.level-topic .butterfly-wing-left,
-.navigation-butterfly.level-topic .butterfly-wing-right {
-  background: radial-gradient(ellipse at center, var(--butterfly-primary), transparent 70%);
-}
-
-.navigation-butterfly.level-issue .butterfly-wing-left,
-.navigation-butterfly.level-issue .butterfly-wing-right {
-  background: radial-gradient(ellipse at center, var(--butterfly-primary), transparent 70%);
-}
-
-.navigation-butterfly.level-approach .butterfly-wing-left,
-.navigation-butterfly.level-approach .butterfly-wing-right {
-  background: radial-gradient(ellipse at center, var(--butterfly-primary), transparent 70%);
-}
-
-.navigation-butterfly.level-country .butterfly-wing-left,
-.navigation-butterfly.level-country .butterfly-wing-right {
-  background: radial-gradient(ellipse at center, var(--butterfly-primary), transparent 70%);
-}
-
-.navigation-butterfly.level-state .butterfly-wing-left,
-.navigation-butterfly.level-state .butterfly-wing-right {
-  background: radial-gradient(ellipse at center, var(--butterfly-primary), transparent 70%);
-}
-
-.navigation-butterfly.level-municipality .butterfly-wing-left,
-.navigation-butterfly.level-municipality .butterfly-wing-right {
-  background: radial-gradient(ellipse at center, var(--butterfly-primary), transparent 70%);
-}
-
-/* Butterfly size variations for different levels */
-.navigation-butterfly.level-country {
-  width: 32px;
-  height: 32px;
-}
-
-.navigation-butterfly.level-state {
-  width: 28px;
-  height: 28px;
-}
-
-.navigation-butterfly.level-municipality {
-  width: 24px;
-  height: 24px;
-}
-
-.navigation-butterfly.level-topic {
-  width: 20px;
-  height: 20px;
-}
-
-.navigation-butterfly.level-issue {
-  width: 18px;
-  height: 18px;
-}
-
-.navigation-butterfly.level-approach {
-  width: 16px;
-  height: 16px;
-}
-
-/* Flutter effect when hovering over clickable elements */
-.navigation-target:hover ~ .navigation-butterfly,
-.navigation-target.hovered .navigation-butterfly {
-  animation: flutter 0.6s ease-in-out;
-}
-
-@keyframes flutter {
-  0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
-  25% { transform: translate(-50%, -50%) rotate(-3deg) translateY(-2px); }
-  75% { transform: translate(-50%, -50%) rotate(3deg) translateY(-2px); }
-}
-
-/* Approach indicator - when butterfly reaches a destination */
-.navigation-butterfly.arrived {
-  animation: celebration 1s ease-in-out;
-}
-
-@keyframes celebration {
-  0% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
-  25% { transform: translate(-50%, -50%) scale(1.2) rotate(90deg); }
-  50% { transform: translate(-50%, -50%) scale(1.1) rotate(180deg); }
-  75% { transform: translate(-50%, -50%) scale(1.2) rotate(270deg); }
-  100% { transform: translate(-50%, -50%) scale(1) rotate(360deg); }
+@keyframes butterfly-fade {
+  to { opacity: 0; scale: .25; translate: 0 8px; }
 }

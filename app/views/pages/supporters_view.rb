@@ -31,7 +31,7 @@ class Views::Pages::SupportersView < Views::Pages::StoryPage
 
   def footprint(content)
     callout(content, copy: content.fetch(:copy).squish % @metrics) do
-      StoryRaces(races: @active_races, content: content, inline: true)
+      StoryRaces(races: @active_races, content: content)
     end
   end
 end

@@ -1,0 +1,75 @@
+/* On the cover the three voting links lead. The reference menus still open from Menu. */
+@media (width > 768px) {
+  body:has(.home-page) .main-navigation {
+    .nav-container { @apply grid items-center; grid-template-columns: auto 1fr auto auto; }
+    .nav-topbar, .nav-links { @apply contents; }
+    .nav-primary { @apply flex-row justify-center flex-wrap; grid-area: 1 / 2; }
+    .nav-auth { grid-area: 1 / 3; }
+    .nav-menu-toggle { @apply inline-flex items-center; grid-area: 1 / 4; }
+    .nav-menus { @apply col-span-full; }
+
+    &:not([data-menu-open="true"]) :is(.nav-menus, .nav-menu-close-icon),
+    &[data-menu-open="true"] .nav-menu-open-icon { @apply hidden; }
+
+    @media (width < 1080px) {
+      .nav-primary { grid-area: 2 / 1 / 3 / -1; }
+      &:not([data-menu-open="true"]) .nav-primary { @apply hidden; }
+    }
+
+    &:has(.voter-greeting) {
+      .nav-primary { grid-area: 2 / 1 / 3 / -1; }
+      &:not([data-menu-open="true"]) .nav-primary { @apply hidden; }
+      .devise-links { @apply flex-wrap justify-end; }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  body:has(.home-page) .main-navigation {
+    @apply overflow-y-auto;
+    .nav-primary { @apply grid grid-cols-3; }
+    .nav-primary-link { @apply flex-col justify-start text-center; }
+    .nav-menus { @apply grid grid-cols-2 sm:grid-cols-3; }
+    /* The open panel takes its own row inside the scrollable header. */
+    .nav-group { @apply contents; }
+    .nav-group-header { @apply justify-between; }
+    .nav-group:not([data-dropdown-open="true"]) .nav-group-content { @apply hidden; }
+    .nav-group-content { @apply static grid grid-cols-2 col-span-full order-last basis-full; }
+  }
+}
+
+.ascent-width { @apply mx-auto; }
+
+.ascent-landscape {
+  @apply relative isolate overflow-hidden;
+  .ascent-width { @apply relative flex items-center; }
+}
+
+.ascent-summit { @apply absolute inset-0 -z-10 object-cover; }
+.ascent-heading em { @apply block; }
+.ascent-flight { @apply absolute pointer-events-none; }
+.ascent-flight .ascent-butterfly { @apply absolute top-0 right-0; }
+
+.ascent-kicker, .ascent-demo, .ascent-link { @apply inline-flex items-center; }
+.ascent-kicker::before { content: ""; }
+.ascent-actions { @apply flex items-center flex-wrap; }
+
+.ascent-directory .ascent-width { @apply grid grid-cols-2 md:grid-cols-4; }
+.ascent-directory a {
+  @apply grid items-center justify-center;
+  grid-template-columns: auto auto;
+  .icon { @apply row-span-2; }
+}
+
+.ascent-pillars { @apply grid md:grid-cols-3; }
+.ascent-races, .ascent-support .ascent-width { @apply flex flex-wrap items-center justify-between; }
+.ascent-races .story-election-grid { @apply w-full; overflow-wrap: anywhere; }
+
+@media (max-width: 767px) {
+  .ascent-heading { @apply text-center; }
+  .ascent-intro { @apply mx-auto; }
+  .ascent-actions { @apply flex-col justify-center; }
+  .ascent-summit { @apply top-auto; object-position: right bottom; }
+  .ascent-directory .icon { @apply hidden; }
+  .ascent-directory a { @apply grid-cols-1 text-center; }
+}
