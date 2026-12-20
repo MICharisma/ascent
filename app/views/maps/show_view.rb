@@ -50,6 +50,7 @@ class Views::Maps::ShowView < Views::ApplicationView
             label(class: "map-layer-toggle") do
               input(
                 type: "checkbox",
+                id: "map-layer-#{value}",
                 name: "layers[]",
                 value: value,
                 checked: @explorer.layers.include?(value),
@@ -68,7 +69,7 @@ class Views::Maps::ShowView < Views::ApplicationView
     section(class: "map-panel", aria: { label: "Interactive boundary map" },
       data: {
         controller: "boundary-map",
-        boundary_map_url_value: features_map_path(state_id: @explorer.state&.id, layers: @explorer.layers),
+        boundary_map_url_value: features_map_path(state_id: @explorer.state&.id, layers: @explorer.layers, v: @explorer.boundary_version),
         boundary_map_selected_state_value: !!@explorer.state
       }) do
       p(class: "map-status", role: "status", data: { boundary_map_target: "status" }) { "Explore using the map or the place links below." }
@@ -94,7 +95,7 @@ class Views::Maps::ShowView < Views::ApplicationView
 
   def render_legend
     ul(class: "map-legend", aria: { label: "Map layer legend" }) do
-      @explorer.layer_status.select { it[:selected] }.each do |entry|
+      @explorer.layer_status.each do |entry|
         li(class: [ "map-legend-item", ("is-unavailable" unless entry[:available]) ].compact.join(" ")) do
           span(class: "map-legend-swatch", style: { background: entry[:style][:fill], border_color: entry[:style][:color] })
           span { entry[:label] }

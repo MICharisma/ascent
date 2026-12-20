@@ -18,7 +18,7 @@ export default class extends Controller {
     const control = event.type === "submit" ? event.target : event.target.closest("a[href]")
     if (!this.isListControl(control, event.submitter)) return
 
-    this.paging = Boolean(control.closest(".pagination"))
+    this.scrollToStart = Boolean(control.closest(".pagination"))
     control.dataset.turboFrame = this.element.id
   }
 
@@ -35,7 +35,13 @@ export default class extends Controller {
 
   prepare({ detail: { newFrame } }) {
     const active = document.activeElement
-    if (newFrame.dataset.title) document.title = newFrame.dataset.title
+    const title = newFrame.dataset.title
+    if (title) {
+      // Switching states from deep in the place list should reveal the new map.
+      if (newFrame.id === "map-explorer") this.scrollToStart = title !== this.element.dataset.title
+      this.element.dataset.title = title
+      document.title = title
+    }
     // Keep the header mounted, but update its trail and counts when a filter changes them.
     const template = newFrame.querySelector("template[data-index-header]")
     if (template) {
@@ -54,8 +60,8 @@ export default class extends Controller {
     const field = this.focusId && document.getElementById(this.focusId)
     if (field) field.focus({ preventScroll: true })
     else this.focusList()
-    if (this.paging) this.element.firstElementChild?.scrollIntoView?.({ block: "start" })
-    this.paging = false
+    if (this.scrollToStart) this.element.firstElementChild?.scrollIntoView?.({ block: "start" })
+    this.scrollToStart = false
   }
 
   focusList() {

@@ -199,4 +199,36 @@ RSpec.describe "Map explorer", type: :request do
   ensure
     Rails.cache = previous_cache
   end
+
+  it "changes the feature URL when fresh boundaries supersede a cached empty map" do
+    state
+    url = lambda do
+      get map_path
+      response.parsed_body.at_css(".map-panel")["data-boundary-map-url-value"]
+    end
+    empty_map = url.call
+    expect(url.call).to eq(empty_map)
+    boundary(state.jurisdiction)
+    expect(url.call).not_to eq(empty_map)
+  end
+
+  it "counts the selected layers together without generating GeoJSON in the frame" do
+    boundary(county.jurisdiction)
+    district = create(:district, name: "NY-10", kind: "congressional district")
+    boundary(create(:jurisdiction, jurisdictionable: district, parent: state.jurisdiction))
+    reads = []
+    collect = lambda do |*, payload|
+      sql = payload[:sql]
+      reads << sql if sql.include?('FROM "jurisdiction_boundaries"')
+    end
+    ActiveSupport::Notifications.subscribed(collect, "sql.active_record") do
+      get map_path(state_id: state.id, layers: %w[counties congressional state_senate]), headers: { "Turbo-Frame" => "map-explorer" }
+    end
+
+    frame = response.parsed_body.at_css("#map-explorer")
+    expect(frame.css(".map-legend-count").map(&:text)).to eq([ "1 mapped", "1 mapped", "unavailable" ])
+    expect(frame.css(".map-place-links a").map(&:text)).to contain_exactly(county.name, district.name)
+    expect(reads.size).to eq(2) # One version check, one grouped count.
+    expect(reads.join).not_to include("ST_AsGeoJSON")
+  end
 end

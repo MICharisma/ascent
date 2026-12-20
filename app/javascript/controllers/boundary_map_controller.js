@@ -13,6 +13,8 @@ export default class extends Controller {
     this.maps = []
     this.selectedLayer = null
     this.request = new AbortController()
+    this.canvasTarget.hidden = true
+    if (this.hasInsetsTarget) this.insetsTarget.hidden = true
     this.statusTarget.textContent = "Loading map. You can also use the place links below."
     const signal = this.request.signal
     try {
@@ -23,10 +25,6 @@ export default class extends Controller {
       const data = await response.json()
       if (signal.aborted || !this.element.isConnected) return
 
-      this.leaflet = leaflet
-      this.canvasTarget.hidden = false
-      if (this.hasInsetsTarget) this.insetsTarget.hidden = false
-      this.draw(data)
       const count = data.features.length
       this.statusTarget.textContent = count
         ? `${count} ${this.selectedStateValue ? "areas" : "states"} mapped. Select a shape to explore.`
@@ -34,6 +32,12 @@ export default class extends Controller {
       this.vintageTarget.textContent = data.vintages.length
         ? `Boundary ${data.vintages.length === 1 ? "vintage" : "vintages"}: ${data.vintages.join(", ")}`
         : "No boundary vintage recorded."
+      if (!count && !data.outline) return
+
+      this.leaflet = leaflet
+      this.canvasTarget.hidden = false
+      if (this.hasInsetsTarget) this.insetsTarget.hidden = false
+      this.draw(data)
     } catch (error) {
       if (signal.aborted) return
       this.statusTarget.textContent = "The map could not load. You can still explore using the place links below."

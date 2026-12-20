@@ -22,6 +22,7 @@ class MapExplorer
   def initialize(state: nil, layer: nil, layers: nil, on: Date.current)
     @state = state
     @on = on
+    @records_by_layer = {}
     @layers = normalize_layers(layer, layers)
   end
 
@@ -36,7 +37,7 @@ class MapExplorer
   def records_for(layer_key)
     return states unless state
 
-    case layer_key
+    @records_by_layer[layer_key] ||= case layer_key
     when "counties" then County.where(state: state).order(:name, :id)
     else District.of_chamber(layer_key).in_state(state).order(:name, :id)
     end
@@ -60,40 +61,32 @@ class MapExplorer
   def layer_status
     return [] unless state
 
-    LAYERS.keys.map do |key|
-      places = records_for(key)
-      mapped = features_for(places, tolerance: 0.002, layer_key: key)
-      {
-        key: key,
-        label: LAYERS.fetch(key),
-        selected: layers.include?(key),
-        record_count: places.size,
-        feature_count: mapped.size,
-        available: mapped.any?,
-        style: LAYER_STYLES.fetch(key)
-      }
+    @layer_status ||= begin
+      counts = boundaries_for(records).group("jurisdictions.jurisdictionable_type", "jurisdictions.jurisdictionable_id").count
+      layers.map do |key|
+        places = records_for(key)
+        count = places.sum { |place| counts.fetch([ place.class.polymorphic_name, place.id ], 0) }
+        { key: key, label: LAYERS.fetch(key), feature_count: count, available: count.positive?, style: LAYER_STYLES.fetch(key) }
+      end
     end
   end
 
   def unavailable_layers
-    layer_status.select { |entry| entry[:selected] && !entry[:available] }
+    layer_status.reject { it[:available] }
   end
 
   def feature_collection
     Rails.cache.fetch(cache_key, expires_in: 12.hours) { build_feature_collection }
   end
 
-  def cache_key
-    [
-      "map_explorer/v2",
-      state&.id || "us",
-      layers.join(","),
-      @on.iso8601,
-      JurisdictionBoundary.count,
-      JurisdictionBoundary.maximum(:updated_at)&.utc&.iso8601(6)
-    ]
+  # Leaflet fetches a publicly cached URL. Keep its version in step with the Rails cache.
+  def boundary_version
+    @boundary_version ||= "#{@on.iso8601}/#{JurisdictionBoundary.all.cache_key_with_version}"
   end
 
+  def cache_key
+    [ "map_explorer/v2", state&.id || "us", layers.join(","), boundary_version ]
+  end
 
   private
 
@@ -125,7 +118,9 @@ class MapExplorer
         type: "FeatureCollection",
         features: features,
         layers: layer_groups,
-        unavailable_layers: unavailable_layers.map { it.slice(:key, :label, :record_count, :feature_count) },
+        unavailable_layers: layer_groups.reject { it[:available] }.map { |group|
+          group.slice(:key, :label).merge(record_count: records_for(group[:key]).size, feature_count: 0)
+        },
         legend: layer_groups.map { |group|
           group.slice(:key, :label, :style, :available).merge(feature_count: group[:features].size)
         },
@@ -146,14 +141,17 @@ class MapExplorer
     end
   end
 
+  def boundaries_for(places)
+    JurisdictionBoundary.effective_on(@on)
+      .where(jurisdiction: Jurisdiction.where(jurisdictionable: places)).joins(:jurisdiction)
+  end
+
   def features_for(places, tolerance:, layer_key: nil)
     places = places.to_a
     return [] if places.empty?
 
     by_id = places.index_by(&:id)
-    boundaries = JurisdictionBoundary.effective_on(@on)
-      .where(jurisdiction: Jurisdiction.where(jurisdictionable: places)).joins(:jurisdiction)
-    boundaries.order(:jurisdiction_id).pluck(
+    boundaries_for(places).order(:jurisdiction_id).pluck(
       "jurisdictions.jurisdictionable_id",
       :valid_from,
       Arel.sql("ST_AsGeoJSON(ST_SimplifyPreserveTopology(jurisdiction_boundaries.geometry, #{tolerance}))")

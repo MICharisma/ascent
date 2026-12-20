@@ -10,6 +10,7 @@
     animation: alpine-wait 750ms 160ms ease-in-out infinite alternate;
   }
 
+  .map-canvas:not([hidden]), .map-insets:not([hidden]),
   .flash-messages, .claim-errors, .form-errors,
   .listing-tab.is-current, .filter-chip.is-current, .claim-summary, .map-panel .map-status {
     animation: alpine-arrive 300ms cubic-bezier(.16,1,.3,1);

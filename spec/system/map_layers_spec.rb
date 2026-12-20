@@ -21,6 +21,7 @@ RSpec.describe "Map layers", type: :system do
     expect(page).to have_content("1 areas mapped.")
     check "Congressional districts"
     expect(page).to have_content("2 areas mapped.")
+    expect(page).to have_css("#map-layer-congressional:focus")
     expect(page).to have_css('main[data-mounted="yes"]')
     expect(page).to have_css(".map-legend", text: "Congressional districts")
     page.execute_script <<~JS
@@ -41,5 +42,21 @@ RSpec.describe "Map layers", type: :system do
     page.go_back
     expect(page).to have_css('path[role="link"][aria-label="Kings County (Counties)"]', count: 1)
     expect(page).to have_checked_field("Congressional districts")
+  end
+
+  it "keeps place links usable without a blank canvas when no outlines exist" do
+    country = create(:country, code: "US", name: "United States")
+    state = create(:state, :with_jurisdiction, code: "NY", name: "New York", country: country)
+    county = create(:county, :with_jurisdiction, name: "Kings County", state: state)
+
+    visit map_path
+    expect(page).to have_css(".map-status", text: "No selectable boundaries")
+    expect(page).to have_no_css(".map-canvas, .map-insets", visible: true)
+    page.execute_script "document.querySelector('main').dataset.mounted = 'yes'"
+    within(".map-place-links") { click_link "New York" }
+    expect(page).to have_current_path(map_path(state_id: state.id))
+    expect(page).to have_css("main[data-mounted='yes'] .map-status", text: "No selectable boundaries")
+    expect(page).to have_no_css(".map-canvas", visible: true)
+    expect(page).to have_link("Kings County", href: county_path(county))
   end
 end
