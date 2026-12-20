@@ -20,7 +20,8 @@ class Views::Invites::IndexView < Views::ApplicationView
           span(class: "list-row-meta") { pluralize(influencer.invite_count, "connected voter") }
         end
         div(class: "list-row-badges") do
-          InfluencerConnection(influencer: influencer, connected: @connected_ids.include?(influencer.id), source: "leaderboard")
+          InfluencerConnection(influencer: influencer, connected: @connected_ids.include?(influencer.id),
+            source: "leaderboard", page: (@pagy.page if @pagy.page > 1))
         end
       end
     end

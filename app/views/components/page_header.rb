@@ -12,6 +12,7 @@ class Views::Components::PageHeader < Views::ApplicationView
   prop :current, _Nilable(String)
   prop :eyebrow, _Nilable(String)
   prop :lede, _Nilable(String)
+  prop :lede_id, _Nilable(String)
   prop :record, _Nilable(ActiveRecord::Base)
   prop :icon_for, _Any?
   prop :modifier, _Nilable(String)
@@ -24,7 +25,7 @@ class Views::Components::PageHeader < Views::ApplicationView
       eyebrow if @eyebrow
       h1(class: "display-title", style: title_transition) { @title }
       div(class: "page-header-chips") { @chips.call } if @chips
-      p(class: "ballot-lede") { @lede } if @lede
+      p(class: "ballot-lede", id: @lede_id) { @lede } if @lede
       div(class: "place-actions", &actions) if actions
       ActionBar(record: @record) if @record.is_a?(Engagements::Engageable)
     end

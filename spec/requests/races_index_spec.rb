@@ -33,6 +33,17 @@ RSpec.describe "Races Index", type: :request do
       end
     end
 
+    it "paginates the filtered frame using the existing race status counts" do
+      counts = []
+      collect = ->(*, payload) { counts << payload[:sql] if payload[:sql].match?(/SELECT COUNT\(.*FROM "races"/i) }
+      ActiveSupport::Notifications.subscribed(collect, "sql.active_record") do
+        get races_path(q: "mayor", status: "active"), headers: { "Turbo-Frame" => "races-list" }
+      end
+
+      expect(response.parsed_body.at_css("#races-list")["data-analytics-result-count"]).to eq("1")
+      expect(counts.size).to eq(1)
+    end
+
     it "lists races with their offices and candidates" do
       get races_path
 

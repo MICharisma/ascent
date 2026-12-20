@@ -4,6 +4,7 @@ class Election < ApplicationRecord
 
   # Statuses in which voters can still build mountains for the election's races.
   OPEN_STATUSES = %w[upcoming active].freeze
+  FINISHED_STATUSES = %w[completed cancelled].freeze
 
   # The tabs of the elections list, and the kinds its chips filter by.
   LISTING_TABS = %w[upcoming past mock historical all].freeze
@@ -35,7 +36,7 @@ class Election < ApplicationRecord
   scope :open_to_rating, -> { where(status: OPEN_STATUSES) }
   scope :created_by, ->(voter) { where(creator: voter) }
   scope :in_jurisdictions, ->(jurisdictions) { where(jurisdiction_id: jurisdictions.select(:id)) }
-  scope :finished, -> { where(status: %w[completed cancelled]) }
+  scope :finished, -> { where(status: FINISHED_STATUSES) }
   scope :of_kind, ->(group) { where(kind: KIND_GROUPS.fetch(group)) }
   scope :soonest_first, -> { order(:election_date, :name) }
   scope :latest_first, -> { order(election_date: :desc, name: :asc) }
@@ -78,6 +79,22 @@ class Election < ApplicationRecord
     when "historical" then historical.latest_first
     else latest_first
     end
+  end
+
+  # Count the filtered calendar once. Mock and historical can overlap, while
+  # only real elections (both flags false) appear under Upcoming or Past.
+  def self.listing_counts
+    counts = LISTING_TABS.index_with(0)
+    group(:is_mock, :is_historical, :status).count.each do |(mock, historical, status), size|
+      counts["all"] += size
+      counts["mock"] += size if mock
+      counts["historical"] += size if historical
+      next unless mock == false && historical == false
+
+      counts["upcoming"] += size if OPEN_STATUSES.include?(status)
+      counts["past"] += size if FINISHED_STATUSES.include?(status)
+    end
+    counts
   end
 
   def open_to_rating?

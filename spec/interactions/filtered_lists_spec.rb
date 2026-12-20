@@ -5,11 +5,15 @@ RSpec.describe "Filtering the ballot and public lists" do
 
   it "applies search and status tabs without replacing the race heading" do
     create_race_for office_in(port_merritt, "Mayor"), :active
+    create_race_for office_in(port_merritt, "Treasurer"), :active
     visit races_path
+    expect(page).to have_css(".index-header .ballot-lede", text: "2 races, 2 still open")
     evaluate_script "document.querySelector('.index-header').dataset.mounted = 'yes'"
     fill_in "q", with: "Mayor"
     click_button "Apply"
     expect(page).to have_css(".list-row", text: "Mayor")
+    expect(page).to have_css(".index-header .ballot-lede", text: "1 race, 1 still open")
+    expect(evaluate_script("document.querySelector('#races-list').firstElementChild.tagName")).not_to eq("TEMPLATE")
     expect(page).to have_css('.index-header[data-mounted="yes"]')
 
     find(".listing-tab", text: "Upcoming").click
@@ -20,15 +24,63 @@ RSpec.describe "Filtering the ballot and public lists" do
     expect(page).to have_css(".list-row", text: "Mayor")
   end
 
+  it "keeps the town heading, breadcrumbs and browser title in sync when the county changes" do
+    visit municipalities_path(county_id: alder_county.jurisdictionable.id)
+    expect(page).to have_css("h1", text: "Cities and towns in Alder County")
+    evaluate_script "document.querySelector('main').dataset.mounted = 'yes'"
+    find(".filter-actions a").click
+    expect(page).to have_css(".index-header h1", text: "Municipalities")
+    expect(page).to have_css(".index-header .breadcrumb a", text: "States")
+    expect(evaluate_script("document.title")).to include("Municipalities")
+    select "Alder County · #{state.jurisdictionable.code}", from: "County"
+    expect(page).to have_css(".index-header .breadcrumb a", text: "Alder County")
+    expect(evaluate_script("document.title")).to include("Cities and towns in Alder County")
+    expect(page).to have_css('main[data-mounted="yes"]')
+  end
+
+  it "previews local towns from the state page and keeps Find for the full results" do
+    create :municipality, name: "Port Outside"
+    visit state_path(state.jurisdictionable)
+    fill_in "town-search", with: "Port"
+    expect(page).to have_css("#town-matches a", text: "Port Merritt")
+    expect(page).not_to have_css("#town-matches a", text: "Port Outside")
+    expect(page).to have_current_path(state_path(state.jurisdictionable))
+    fill_in "town-search", with: "Unmatched"
+    expect(page).to have_css("#town-matches", text: "No matching cities or towns.")
+    fill_in "town-search", with: "Port"
+    click_button "Find"
+    expect(page).to have_css(".list-row", text: "Port Merritt")
+    expect(page).to have_field("q", with: "Port")
+    expect(page).not_to have_css(".list-row", text: "Port Outside")
+  end
+
   it "searches the election calendar in place and supports a direct visit to the result" do
+    create(:election, name: "City election", jurisdiction: port_merritt, status: "upcoming")
     visit elections_path
+    expect(page).to have_css(".elections-header .ballot-lede", text: "1 election open")
     evaluate_script "document.querySelector('.elections-header').dataset.mounted = 'yes'"
     fill_in "election-search", with: "No such election"
     click_button "Search"
     expect(page).to have_content("No elections match")
+    expect(page).to have_css(".elections-header .ballot-lede", text: "0 elections open")
     expect(page).to have_css('.elections-header[data-mounted="yes"]')
     refresh
     expect(page).to have_field("election-search", with: "No such election")
+  end
+
+  it "restores the calendar, search and count together on Back" do
+    create(:election, name: "City election", jurisdiction: port_merritt, status: "upcoming")
+    visit elections_path
+    fill_in "election-search", with: "Unmatched"
+    click_button "Search"
+    expect(page).to have_content("No elections match")
+    go_back
+    expect(page).to have_css(".elections-header .ballot-lede", text: "1 election open")
+    expect(page).to have_no_css("#elections-list[busy]")
+    expect(page).to have_field("election-search", with: "")
+    go_forward
+    expect(page).to have_field("election-search", with: "Unmatched")
+    expect(page).to have_content("No elections match")
   end
 
   it "keeps a reviewer in the pending queue after a decision" do

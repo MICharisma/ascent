@@ -16,8 +16,7 @@ class Views::Elections::IndexView < Views::ApplicationView
 
   def view_template
     div(class: "elections-page") do
-      elections_header
-      ResultsFrame(frame: "elections-list", count: @pagy&.count || @elections.size) do
+      ResultsFrame(frame: "elections-list", count: @pagy&.count || @elections.size, heading: method(:elections_header)) do
         your_elections
         listing_tabs
         listing_filters

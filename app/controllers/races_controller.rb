@@ -11,8 +11,10 @@ class RacesController < ApplicationController
 
     races_scope = filtered(races_scope)
     status_counts = races_scope.except(:includes, :order).group(:status).count
-    races_scope = races_scope.where(status: filters["status"]) if filters["status"].present?
-    @pagy, @races = pagy(races_scope.order(id: :asc))
+    status = filters["status"].presence
+    races_scope = races_scope.where(status: status) if status
+    count = status ? status_counts.fetch(status, 0) : status_counts.values.sum
+    @pagy, @races = pagy(races_scope.order(id: :asc), count: count)
     render Views::Races::IndexView.new(races: @races, pagy: @pagy, filters: filters, scope: listing_scope,
       scope_record: scope_record, status_counts: status_counts, states: State.order(:name), years: years, kinds: kinds)
   end

@@ -2,11 +2,15 @@ class ElectionsController < ApplicationController
   before_action :set_election, only: %i[ show edit update destroy ]
 
   def index
-    elections = filtered(Election.listing(listing_filters[:tab]))
-    @pagy, @elections = pagy(elections.includes(races: { office: :position }, jurisdiction: :jurisdictionable))
+    tab = listing_filters[:tab]
+    matches = filtered(Election.all)
+    tab_counts = matches.listing_counts
+    elections = matches.listing(tab)
+    @pagy, @elections = pagy(elections.includes(races: { office: :position }, jurisdiction: :jurisdictionable),
+      count: tab_counts.fetch(tab))
     render Views::Elections::IndexView.new(
       elections: @elections, pagy: @pagy, filters: listing_filters,
-      tab_counts: Election::LISTING_TABS.index_with { filtered(Election.listing(it)).count },
+      tab_counts: tab_counts,
       day_counts: elections.where(election_date: @elections.map(&:election_date)).reorder(nil).group(:election_date).count
     )
   end

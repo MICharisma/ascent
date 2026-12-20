@@ -5,7 +5,7 @@ class Views::Influencers::ShowView < Views::ApplicationView
   def view_template
     div(class: "index-page") do
       PageHeader(title: @influencer.full_name, eyebrow: "Influencer", trail: [ [ "Invites leaderboard", invites_path ] ],
-        lede: pluralize(@influencer.invites.count, "connected voter"), record: @influencer)
+        lede: pluralize(@influencer.invites.count, "connected voter"), lede_id: "influencer-count", record: @influencer)
       profile_links
       statements
       connection
@@ -45,8 +45,10 @@ class Views::Influencers::ShowView < Views::ApplicationView
 
   def connection
     section(class: "place-section") do
-      p { "Connect to this influencer. You can stay connected to other influencers too." }
-      InfluencerConnection(influencer: @influencer, connected: @connected, source: "influencer")
+      p(id: "connection-message", role: "status") { "Connect to this influencer. You can stay connected to other influencers too." }
+      div(id: "influencer-connection") do
+        InfluencerConnection(influencer: @influencer, connected: @connected, source: "influencer")
+      end
     end
   end
 

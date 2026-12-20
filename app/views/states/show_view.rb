@@ -74,20 +74,28 @@ class Views::States::ShowView < Views::ApplicationView
     races_within(races_path(state_id: @state.id))
   end
 
-  # Too many towns to list, so a compact search that opens the towns list narrowed to this state.
+  # Offer a few matches here. Find opens all the results scoped to this state.
   def town_finder
     return if town_count.zero?
 
-    section(class: "place-town-finder") do
+    section(class: "place-town-finder", data: {
+      controller: "town-finder",
+      action: "keydown->town-finder#navigate turbo:before-cache@document->town-finder#clear"
+    }) do
       div(class: "place-town-finder-heading") do
         h2(class: "place-town-finder-title") { "Cities and towns" }
         span(class: "place-section-subtitle") { delimited(town_count) }
       end
-      form(action: municipalities_path, method: "get", role: "search", class: "place-town-finder-form") do
+      form(action: municipalities_path, method: "get", role: "search", class: "place-town-finder-form",
+        data: { town_finder_target: "form", action: "submit->town-finder#clear" }) do
         input(type: "hidden", name: "state_id", value: @state.id)
         label(for: "town-search", class: "visually-hidden") { "Find a city or town in #{@state.name}" }
-        input(id: "town-search", type: "search", name: "q", placeholder: "Find a city or town", class: "place-town-finder-input")
+        input(id: "town-search", type: "search", name: "q", placeholder: "Find a city or town", class: "place-town-finder-input",
+          autocomplete: "off", aria: { controls: "town-matches" }, data: { town_finder_target: "query", action: "input->town-finder#search" })
         button(type: "submit", class: "place-town-finder-submit") { "Find" }
+      end
+      turbo_frame_tag "town-matches", target: "_top", hidden: true, aria: { live: "polite" },
+        data: { town_finder_target: "matches", action: "turbo:frame-load->town-finder#show" } do
       end
     end
   end

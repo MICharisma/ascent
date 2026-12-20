@@ -32,7 +32,22 @@ class InvitesController < ApplicationController
       track_analytics "connection_created", connection_id: connection.id, inviter_id: inviter.id,
         source: params[:source] == "influencer" ? "influencer" : "leaderboard"
     end
-    destination = params[:source] == "influencer" ? influencer_path(token: inviter.invite_token) : invites_path
-    redirect_to destination, notice: "You are now connected to this influencer.", status: :see_other
+    notice = "You are now connected to this influencer."
+    if params[:source] == "influencer"
+      respond_to do |format|
+        format.turbo_stream do
+          badge = Views::Components::InfluencerConnection.new(influencer: inviter, connected: true, source: "influencer")
+          render turbo_stream: [
+            turbo_stream.update("influencer-count", helpers.pluralize(inviter.invites.count, "connected voter")),
+            turbo_stream.update("connection-message", notice),
+            turbo_stream.update("influencer-connection", badge)
+          ]
+        end
+        format.html { redirect_to influencer_path(token: inviter.invite_token), notice: notice, status: :see_other }
+      end
+    else
+      # The new connection may change the order, even moving this row to a different page.
+      redirect_to invites_path(params.permit(:page)), notice: notice, status: :see_other
+    end
   end
 end

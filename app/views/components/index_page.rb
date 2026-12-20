@@ -22,9 +22,7 @@ class Views::Components::IndexPage < Views::ApplicationView
 
   def view_template(&row)
     div(class: "index-page #{@frame}-page") do
-      PageHeader(title: @title, trail: @trail, eyebrow: @eyebrow, lede: @lede, icon_for: @records.model, modifier: "index-header", &(proc { @actions.call } if @actions))
-      @aside&.call
-      ResultsFrame(frame: @frame, count: @pagy&.count || @records.size) do
+      ResultsFrame(frame: @frame, count: @pagy&.count || @records.size, title: @title, heading: method(:heading), aside: @aside) do
         FlashMessages() if view_context.turbo_frame_request?
         @tabs&.call
         div(class: "index-filters") { @filters.call } if @filters
@@ -34,6 +32,11 @@ class Views::Components::IndexPage < Views::ApplicationView
   end
 
   private
+
+  def heading
+    PageHeader(title: @title, trail: @trail, eyebrow: @eyebrow, lede: @lede, icon_for: @records.model,
+      modifier: "index-header", &(proc { @actions.call } if @actions))
+  end
 
   def results(&row)
     p(class: "index-count", role: "status") { "#{delimited(@pagy&.count || @records.size)} #{@noun.pluralize(@pagy&.count || @records.size)}" }

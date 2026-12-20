@@ -14,6 +14,25 @@ RSpec.describe "Elections listing", type: :request do
   end
   let!(:mayor) { create(:race, election: city_election, office: create(:office, position: create(:position, title: "Mayor"), jurisdiction: port_merritt)) }
 
+  it "counts every tab and sizes the results together, even for overlapping election types" do
+    create(:election, :mock, jurisdiction: port_merritt, status: "active", is_historical: true)
+    create(:election, jurisdiction: port_merritt, status: "cancelled")
+    expected = Election::LISTING_TABS.map { |tab| Election.listing(tab).count.to_s }
+    counts = []
+    collect = lambda do |*, payload|
+      sql = payload[:sql]
+      counts << sql if sql.match?(/SELECT COUNT\(.*FROM "elections"/i) && !sql.include?('GROUP BY "elections"."election_date"')
+    end
+    ActiveSupport::Notifications.subscribed(collect, "sql.active_record") do
+      get elections_path(tab: "all"), headers: { "Turbo-Frame" => "elections-list" }
+    end
+
+    frame = response.parsed_body.at_css("#elections-list")
+    expect(frame.css(".listing-tab-count").map(&:text)).to eq(expected)
+    expect(frame["data-analytics-result-count"]).to eq(expected.last)
+    expect(counts.size).to eq(1)
+  end
+
   it "groups elections under their day with how many fall on it" do
     get elections_path
 
