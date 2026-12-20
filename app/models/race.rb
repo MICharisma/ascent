@@ -42,7 +42,7 @@ class Race < ApplicationRecord
   scope :with_full_details, -> { includes(:office, :candidates, :candidacies) }
   scope :with_candidacy_details, -> { includes(candidacies: [ :citizen, :ratings ]) }
   scope :with_office_context, -> { includes(office: :position) }
-  scope :with_naming_details, -> { includes(election: :year, office: [ :position, { jurisdiction: :jurisdictionable } ]) }
+  scope :with_naming_details, -> { includes(election: :year, office: Office::NAMING_DETAILS) }
 
   scope :in_state, ->(state) {
     state.jurisdiction ? joins(:office).where(offices: { jurisdiction_id: state.jurisdiction.self_and_descendants.select(:id) }) : none

@@ -28,8 +28,7 @@ class District < ApplicationRecord
 
   # The state the district is drawn in, when it sits directly within one.
   def state
-    parent = jurisdiction&.parent&.jurisdictionable
-    parent if parent.is_a?(State)
+    jurisdiction&.parent_state
   end
 
   # What sets the district apart within its state, without the state and kind its name repeats:

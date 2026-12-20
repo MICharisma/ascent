@@ -2,7 +2,7 @@ class OfficesController < ApplicationController
   before_action :set_office, only: %i[ show edit update destroy ]
 
   def index
-    offices_scope = Office.preload(:position, jurisdiction: :jurisdictionable, races: [ :election, :candidacies ])
+    offices_scope = Office.preload(Office::NAMING_DETAILS, races: [ :election, :candidacies ])
       .joins(:position).order("positions.title", :id)
     offices_scope = offices_scope.matching(filters["q"]) if filters["q"].present?
     offices_scope = offices_scope.in_state(State.includes(:jurisdiction).find(filters["state_id"])) if filters["state_id"].present?

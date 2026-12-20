@@ -17,10 +17,11 @@ module AscentMcp
     end
 
     def candidacy(row)
-      office = row.office
+      office = row.race.office
+      election = row.race.election
       { candidacy_id: row.id, name: row.citizen.display_name, office: office.name, seat: office.seat_label,
-        jurisdiction: office.jurisdiction.name, election: row.election.name, election_kind: row.election.kind,
-        election_date: row.election.election_date.iso8601, status: row.status }.compact
+        jurisdiction: office.jurisdiction.name, election: election.name, election_kind: election.kind,
+        election_date: election.election_date.iso8601, status: row.status }.compact
     end
 
     def find_approaches(query:, offset: 0)
@@ -29,10 +30,21 @@ module AscentMcp
         .or(Approach.where(issue_id: Issue.titled_like(query).select(:id)))
         .or(Approach.where(issue_id: Issue.where(topic_id: Topic.titled_like(query).select(:id)).select(:id)))
         .or(Approach.where(id: matching_policies.select(:approach_id)))
-      page(rows.includes(issue: :topic).order(:title, :id), offset) do |row|
-        policies = Policy.where(approach: row).order(Policy.arel_table[:title].matches("%#{Policy.sanitize_sql_like(query.strip)}%").desc, :title, :id).limit(10)
-        approach(row).merge(description: row.description, policies: policies.map { |p| { id: p.id, title: p.title, status: p.status } })
+      page_of_records(rows.includes(issue: :topic).order(:title, :id), offset) do |approaches|
+        policies = policies_by_approach(approaches, query)
+        approaches.map do |row|
+          matches = policies.fetch(row.id, [])
+          approach(row).merge(description: row.description, policies: matches.map { |p| { id: p.id, title: p.title, status: p.status } })
+        end
       end
+    end
+
+    # Keep the ten-policy limit per approach, with direct title matches first.
+    def policies_by_approach(approaches, query)
+      pattern = "%#{Policy.sanitize_sql_like(query.strip)}%"
+      rank = Arel.sql("ROW_NUMBER() OVER (PARTITION BY approach_id ORDER BY title ILIKE ? DESC, title, id) AS policy_rank", pattern)
+      ranked = Policy.where(approach: approaches).select(:id, :approach_id, :title, :status, rank)
+      Policy.from(ranked, :policies).where("policy_rank <= 10").order(:approach_id, :policy_rank).group_by(&:approach_id)
     end
 
     def approach(row)
@@ -66,9 +78,13 @@ module AscentMcp
       item.slice(:id, :kind, :title, :published_on, :url, :archived_url, :availability, :summary)
     end
 
-    def page(scope, offset)
+    def page(scope, offset, &render)
+      page_of_records(scope, offset) { |records| records.map(&render) }
+    end
+
+    def page_of_records(scope, offset)
       rows = scope.offset(offset).limit(11).to_a
-      { results: rows.first(10).map { yield it }, next_offset: (offset + 10 if rows.size > 10) }.compact
+      { results: yield(rows.first(10)), next_offset: (offset + 10 if rows.size > 10) }.compact
     end
   end
 end

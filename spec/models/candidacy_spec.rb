@@ -52,8 +52,16 @@ RSpec.describe Candidacy, type: :model do
     end
 
     describe '.with_election_context' do
-      it 'includes election, office, and position details' do
-        expect(Candidacy.with_election_context.includes_values).to include(race: [ :election, { office: :position } ])
+      it "loads election and office names without another query per candidacy" do
+        rows = Candidacy.with_election_context.order(:id).to_a
+        reads = []
+        collect = ->(*, payload) { reads << payload[:sql] if payload[:sql].include?("SELECT") }
+        names = ActiveSupport::Notifications.subscribed(collect, "sql.active_record") do
+          rows.map { |row| [ row.race.election.name, row.race.office.name ] }
+        end
+
+        expect(names).to include([ active_candidacy.election.name, active_candidacy.office.name ])
+        expect(reads).to be_empty
       end
     end
   end

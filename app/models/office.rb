@@ -19,6 +19,9 @@ class Office < ApplicationRecord
 
   before_validation :assign_governing_body_from_chamber
 
+  SEAT_DETAILS = [ :position, { jurisdiction: [ :jurisdictionable, { parent: :jurisdictionable } ] } ].freeze
+  NAMING_DETAILS = [ *SEAT_DETAILS, :nominating_organization, { nominee_for: SEAT_DETAILS } ].freeze
+
   scope :active, -> { where(is_active: true) }
   scope :nominations, -> { where.not(nominee_for_office_id: nil) }
   scope :with_elections_and_candidates, -> { includes(:position, races: :candidates) }
@@ -85,9 +88,10 @@ class Office < ApplicationRecord
   private
 
   def district_name(district)
-    return "#{position.title} in #{district.name}" unless district.state
+    state = jurisdiction.parent_state
+    return "#{position.title} in #{district.name}" unless state
 
-    "#{position.title} in #{place_with_article(district.state.name)}, #{district.label}"
+    "#{position.title} in #{place_with_article(state.name)}, #{district.label}"
   end
 
   # Places named as a union or a district take "the": the United States, the District of Columbia.

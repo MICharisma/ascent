@@ -20,6 +20,11 @@ class Jurisdiction < ApplicationRecord
 
   delegate :name, to: :jurisdictionable
 
+  def parent_state
+    place = parent&.jurisdictionable
+    place if place.is_a?(State)
+  end
+
   scope :covering, ->(longitude, latitude, on: Date.current) {
     joins(:boundaries).merge(JurisdictionBoundary.effective_on(on))
       .where("ST_Covers(jurisdiction_boundaries.geometry, ST_SetSRID(ST_MakePoint(?, ?), 4326))", longitude, latitude)

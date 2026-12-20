@@ -3,7 +3,7 @@ class CandidaciesController < ApplicationController
   before_action :set_candidacy, only: %i[ show edit update destroy ]
 
   def index
-    candidacies_scope = Candidacy.includes(:citizen, :ballot_lines, race: [ :election, { office: [ :position, { jurisdiction: :jurisdictionable } ] } ])
+    candidacies_scope = Candidacy.with_election_context.preload(:citizen, :ballot_lines)
       .unhidden(current_voter).joins(race: :election).order("elections.election_date DESC", :id)
     candidacies_scope = candidacies_scope.where(citizen_id: params[:citizen_id]) if params[:citizen_id]
     candidacies_scope = candidacies_scope.where(race_id: params[:race_id]) if params[:race_id]

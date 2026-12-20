@@ -181,6 +181,25 @@ RSpec.describe "Ascent research MCP", type: :request do
       params: { review_action: action, revision: revision, status: "pending", reason: "Checked speaker and source" }, as: :json
   end
 
+  it "fetches the ten best matching policies per approach in one query" do
+    other = create(:approach, issue: approach.issue, title: "Reduce bridge traffic")
+    [ approach, other ].each do |proposal|
+      11.times { |n| create(:policy, approach: proposal, title: "Access %02d" % n) }
+      create(:policy, approach: proposal, title: "West bridge")
+    end
+
+    reads = []
+    collect = ->(*, payload) { reads << payload[:sql] if payload[:sql].include?('FROM "policies"') }
+    result = ActiveSupport::Notifications.subscribed(collect, "sql.active_record") do
+      result_of("find_approaches", { query: "bridge" })
+    end
+    expect(result["results"].pluck("approach_id")).to contain_exactly(approach.id, other.id)
+    result["results"].each do |row|
+      expect(row["policies"].pluck("title")).to eq([ "West bridge", *("Access 00".."Access 08") ])
+    end
+    expect(reads.size).to eq(2) # Search the titles, then load the page's ranked policies.
+  end
+
   it "distinguishes elections and discovers a topic through its enacted policy" do
     other = create(:candidacy, citizen: candidate.citizen)
     create(:policy, title: "Crossing Charges Act", approach: approach, status: "enacted")

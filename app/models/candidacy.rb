@@ -34,10 +34,10 @@ class Candidacy < ApplicationRecord
   scope :not_from_primaries, -> { where(primary_candidacy_id: nil) }
 
   scope :with_rating_details, -> { includes(:citizen, :ratings, :ballot_lines) }
-  scope :with_election_context, -> { includes(race: [ :election, { office: :position } ]) }
+  scope :with_election_context, -> { preload(race: [ :election, { office: Office::NAMING_DETAILS } ]) }
 
   def name
-    "#{citizen.display_name} for #{office.position.title}"
+    "#{citizen.display_name} for #{race.office.position.title}"
   end
 
   # The printed labels, in ballot order, for display.

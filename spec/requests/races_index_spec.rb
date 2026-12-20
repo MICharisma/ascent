@@ -11,6 +11,28 @@ RSpec.describe "Races Index", type: :request do
   let!(:candidacy) { create(:candidacy, race: mayor_race, citizen: create(:citizen, first_name: "Karen", middle_name: nil, last_name: "Bass")) }
 
   describe "GET /races" do
+    it "names the districts on a page with one set of jurisdiction and state lookups" do
+      position = create(:position, title: "State Senator")
+      races = (1..4).map do |number|
+        district = create(:district, kind: "state senate district", name: "California Senate District #{number}")
+        jurisdiction = create(:jurisdiction, jurisdictionable: district, parent: state.jurisdiction)
+        race = create_race_for(create(:office, position: position, jurisdiction: jurisdiction))
+        create(:candidacy, race: race)
+        race
+      end
+
+      [ races_path, candidacies_path ].each do |path|
+        reads = Hash.new(0)
+        collect = ->(*, payload) { reads[payload[:sql][/FROM "(\w+)"/, 1]] += 1 }
+        ActiveSupport::Notifications.subscribed(collect, "sql.active_record") { get path }
+
+        races.each { |race| expect(response.parsed_body.text).to include(race.office.name) }
+        expect(reads["jurisdictions"]).to be <= 2
+        expect(reads["offices"]).to eq(1)
+        expect(reads["positions"]).to eq(1)
+      end
+    end
+
     it "lists races with their offices and candidates" do
       get races_path
 
@@ -21,9 +43,9 @@ RSpec.describe "Races Index", type: :request do
 
     it "combines the selected filters and preserves their values" do
       city.jurisdiction.update!(parent: state.jurisdiction)
-      mayor_race.election.update!(year: create(:year, year: 2026), kind: "general")
+      mayor_race.election.update!(kind: "general")
 
-      get races_path, params: { q: "mayor", state_id: state.id, year: 2026, status: "active", kind: "general" }
+      get races_path, params: { q: "mayor", state_id: state.id, year: mayor_race.year.year, status: "active", kind: "general" }
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(%(id="list_item_race_#{mayor_race.id}"))
