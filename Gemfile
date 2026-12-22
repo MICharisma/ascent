@@ -170,3 +170,5 @@ gem "rgeo-geojson", "~> 2.2"
 gem "ahoy_matey", "~> 5.5"
 
 gem "postshiba", git: "https://github.com/postshiba/postshiba-ruby.git", ref: "87c93924549c136c94b0285c8e0ffc7c07c4624c"
+
+gem "stage_direction", git: "https://github.com/MICharisma/stage_direction.git", ref: "b7b4400ad06fa302111bfef8be4b3d02c0fa904e"

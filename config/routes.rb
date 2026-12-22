@@ -1,4 +1,6 @@
 Rails.application.routes.draw do
+  mount StageDirection::Engine => "/admin/reports" if StageDirection::Staging.enabled?
+
   resources :roll_calls, path: "roll-call", only: [:index, :create, :show] do
     member do
       post :answer
