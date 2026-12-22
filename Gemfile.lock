@@ -84,8 +84,8 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/stage_direction.git
-  revision: b7b4400ad06fa302111bfef8be4b3d02c0fa904e
-  ref: b7b4400ad06fa302111bfef8be4b3d02c0fa904e
+  revision: 77719ff905e3c30fd5cff2ea88e08313554626df
+  ref: 77719ff905e3c30fd5cff2ea88e08313554626df
   specs:
     stage_direction (0.1.0)
       actionpack (~> 8.1)

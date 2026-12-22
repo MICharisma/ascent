@@ -1,0 +1,27 @@
+:root {
+  --sd-page: #f2f4ee;
+  --sd-panel: #ffffff;
+  --sd-ink: #15201b;
+  --sd-muted: #57645c;
+  --sd-line: #d6dbd2;
+  --sd-field: #57645c;
+  --sd-link: #4a6600;
+  --sd-hover: #eaf7c2;
+  --sd-accent: #15201b;
+  --sd-on-accent: #c5ee3f;
+  --sd-radius: 10px;
+  --sd-control: 7px;
+  --sd-font: system-ui, sans-serif;
+  --sd-display: "Bricolage Grotesque", "Avenir Next", sans-serif;
+}
+
+.site-name::before {
+  content: "";
+  display: inline-block;
+  width: 1.4em;
+  height: .9em;
+  margin-right: .3em;
+  background: linear-gradient(150deg, #c5ee3f 50%, #4a6600 50%);
+  clip-path: polygon(0 100%, 48% 0, 68% 46%, 80% 24%, 100% 100%);
+}
+.metric { border-top: 4px solid #c5ee3f; }
