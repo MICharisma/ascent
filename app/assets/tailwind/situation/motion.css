@@ -1,8 +1,44 @@
 .index-results[busy], .residence-claim[busy], .mountain-editor[busy] { cursor: progress; }
 
+/* The logo comes to life over a page or a list that's slow to arrive. It is
+   hidden rather than absent until then, so it's already here when the network isn't. */
+body::after {
+  content: "";
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  margin: auto;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 22%;
+  background: url("/loader.svg") center / contain;
+  box-shadow: var(--shadow-floating);
+  pointer-events: none;
+  visibility: hidden;
+}
+html[aria-busy="true"]:not([data-turbo-preview]) body::after,
+body:has(.index-results[busy], .residence-claim[busy], .mountain-editor[busy])::after {
+  visibility: visible;
+  animation: loader-in 240ms 450ms ease-out backwards;
+}
+@keyframes loader-in { from { opacity: 0; } }
+.turbo-progress-bar { background: var(--brand-rope); }
+
+/* A required answer that was left out is a dashed slot, waiting to be filled. */
+:root { --missing: var(--brand-rope-deep); }
+:is(input, select, textarea):user-invalid:not([type="radio"], [type="checkbox"]), fieldset:has([type="radio"]:user-invalid) {
+  outline: 2px dashed var(--missing);
+  outline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root) { animation: alpine-leave 170ms ease-in both; }
   ::view-transition-new(root) { animation: alpine-arrive 340ms cubic-bezier(.16,1,.3,1) both; }
+
+  /* Going back retraces the way here. */
+  html[data-turbo-visit-direction="back"]::view-transition-old(root) { animation: alpine-arrive 170ms ease-out reverse both; }
+  html[data-turbo-visit-direction="back"]::view-transition-new(root) { animation: alpine-leave 340ms cubic-bezier(.7,0,.84,0) reverse both; }
+  form[aria-busy="true"] button:disabled { animation: submitting 700ms 300ms ease-in-out infinite alternate; }
 
   .index-results[busy] :is(.list-rows, .day-groups, .map-panel, .suggestion-grid),
   .mountain-editor[busy] .save-bar,
@@ -25,6 +61,11 @@
   .approved-check, .save-bar.is-dirty .save-bar-title { animation: summit-mark 380ms ease-out; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  body::after { background-image: url("/icon.svg"); }
+}
+
+@keyframes submitting { to { opacity: .5; } }
 @keyframes alpine-arrive { from { opacity: .25; transform: translateY(15px); } }
 @keyframes alpine-leave { to { opacity: 0; transform: translateY(-8px); } }
 @keyframes alpine-wait { to { opacity: .62; } }

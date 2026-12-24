@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="512" height="512">
+  <!-- The icon with the logo lab's Approved: the summit flashes and echoes as the rope settles. -->
+  <style>
+    .summit { animation: flash 1.6s ease-out infinite; }
+    .echo { transform-origin: 22px 12px; opacity: 0; animation: echo 1.6s ease-out infinite; }
+    .echo + .echo { animation-delay: .3s; }
+    .rope { animation: twang 1.6s ease-in-out infinite; }
+    @keyframes flash { 12% { fill: #F7FFD0; } 50% { fill: #C5EE3F; } }
+    @keyframes echo { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(2.7); opacity: 0; } }
+    @keyframes twang {
+      6% { transform: translateY(-1.1px); }
+      13% { transform: translateY(.8px); }
+      20% { transform: translateY(-.5px); }
+      28%, 100% { transform: none; }
+    }
+  </style>
+  <clipPath id="tile"><rect width="40" height="40" rx="9"/></clipPath>
+  <g clip-path="url(#tile)">
+    <path fill="#15201B" d="M0 0h40v40H0z"/>
+    <g fill="none" stroke="#C5EE3F" stroke-width=".9" stroke-linejoin="round">
+      <path class="echo" d="M16.64 16 22 6l5.36 10Z"/>
+      <path class="echo" d="M16.64 16 22 6l5.36 10Z"/>
+    </g>
+    <path fill="#F2F4EE" d="M7 34 22 6l15 28Z"/>
+    <path class="summit" fill="#C5EE3F" d="M16.64 16 22 6l5.36 10Z"/>
+    <path class="rope" stroke="#E05A12" stroke-width="3" stroke-linecap="round" d="M2 16h36"/>
+  </g>
+</svg>

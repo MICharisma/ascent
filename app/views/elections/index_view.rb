@@ -164,7 +164,7 @@ class Views::Elections::IndexView < Views::ApplicationView
   def election_row(election)
     li(class: "election-row#{" is-yours" if yours?(election)}") do
       div(class: "election-row-main") do
-        link_to election.name, election, class: "election-row-name"
+        link_to election.name, election, class: "election-row-name", style: "view-transition-name: #{dom_id(election, :title)}"
         span(class: "election-row-place") { [ election.jurisdiction.name, election.kind&.humanize ].compact.join(" · ") }
         span(class: "election-row-ballot") { ballot_preview(election) }
       end

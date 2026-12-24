@@ -63,6 +63,15 @@ export default class extends Controller {
     ], { duration: 560, easing: "ease-out" })
   }
 
+  // Nudges each required answer that was left out.
+  point({ target: field }) {
+    if (this.prefersReducedMotion()) return
+    const answer = field.type === "radio" ? field.closest("fieldset") : field
+    answer.animate?.([
+      { translate: "0" }, { translate: "-6px" }, { translate: "5px" }, { translate: "-3px" }, { translate: "0" }
+    ], { duration: 340, easing: "ease-out" })
+  }
+
   redirect(event) {
     const { response } = event.detail
     if (!response.redirected || new URL(response.url).origin !== location.origin) return

@@ -46,7 +46,7 @@ class Views::Layouts::Application < Views::ApplicationView
   def shell
     body(class: ("auth-page" if @authentication), data: {
       controller: "butterfly motion",
-      action: "turbo:frame-render->motion#reveal turbo:before-stream-render@document->motion#feedback turbo:frame-missing->motion#redirect",
+      action: "turbo:frame-render->motion#reveal invalid->motion#point:capture turbo:before-stream-render@document->motion#feedback turbo:frame-missing->motion#redirect",
       butterfly_level_value: @level,
       butterfly_enabled_value: (!@authentication).to_s,
       butterfly_log_level_value: "debug"
