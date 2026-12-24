@@ -20,6 +20,23 @@ RSpec.describe "ShoutOuts integration", type: :request do
     expect(button["href"]).to eq(new_shout_out_draft_path)
   end
 
+  it "starts a shout-out from a citizen's page and a topic's page, with each already chosen" do
+    sign_in voter
+
+    { citizen_path(real_citizen) => real_citizen.display_name, topic_path(topic) => topic.title }.each do |page, name|
+      get page
+      get response.parsed_body.at_css("a.shout-out-button")["href"]
+      expect(response.parsed_body.at_css(".draft-selected").text).to include(name)
+    end
+  end
+
+  it "has no button on the page of a citizen invented for a mock election" do
+    get citizen_path(fictional_citizen)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.at_css("a.shout-out-button")).to be_nil
+  end
+
   describe "GET /feed/drafts/new" do
     it "redirects signed-out visitors to sign in" do
       get new_shout_out_draft_path

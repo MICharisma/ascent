@@ -193,3 +193,10 @@ html:root {
   --tier-badge: var(--brand-summit);
   --tier-on-badge: var(--brand-basalt);
 }
+
+/* The shout_outs gem's megaphone button. */
+:root {
+  --shout-out-button-ground: var(--brand-basalt);
+  --shout-out-button-ink: var(--brand-ivory);
+  --shout-out-button-glow: var(--brand-summit);
+}

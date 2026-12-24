@@ -11,6 +11,7 @@ class Views::Citizens::ShowView < Views::ApplicationView
         PageHeader(title: @citizen.display_name, trail: trail_for(@citizen), eyebrow: eyebrow, lede: lede, record: @citizen,
           chips: method(:chips)) do
           PillLink(label: "Latest candidacy", path: candidacy_path(latest), icon: :badge_check) if latest
+          render ShoutOuts::ShoutOutButton.new(target: @citizen) unless @citizen.fictional
         end
         ProfilePortrait(citizen: @citizen, image: images.first)
       end

@@ -9,7 +9,9 @@ class Views::Topics::ShowView < Views::ApplicationView
 
   def view_template
     div(class: "record-page policy-page", id: dom_id(@topic, :show)) do
-      PageHeader(title: @topic.title, trail: trail_for(@topic), eyebrow: "Topic", lede: lede, record: @topic, icon_for: @topic)
+      PageHeader(title: @topic.title, trail: trail_for(@topic), eyebrow: "Topic", lede: lede, record: @topic, icon_for: @topic) do
+        render ShoutOuts::ShoutOutButton.new(target: @topic)
+      end
       PolicyPath(topic: @topic, current: :topic)
       RecordColumns do |columns|
         columns.primary do
