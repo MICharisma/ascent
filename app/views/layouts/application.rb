@@ -18,7 +18,7 @@ class Views::Layouts::Application < Views::ApplicationView
 
   def view_template
     doctype
-    html { yield }
+    html(lang: "en") { yield }
   end
 
   def metadata(analytics)
@@ -51,6 +51,7 @@ class Views::Layouts::Application < Views::ApplicationView
       butterfly_enabled_value: (!@authentication).to_s,
       butterfly_log_level_value: "debug"
     }) do
+      a(href: "#main-content", class: "skip-link") { "Skip to main content" }
       yield
     end
   end
@@ -63,7 +64,7 @@ class Views::Layouts::Application < Views::ApplicationView
   end
 
   def content
-    main(class: @authentication ? "auth-main" : "main-content", id: "main-content") do
+    main(class: @authentication ? "auth-main" : "main-content", id: "main-content", tabindex: -1) do
       FlashMessages()
       yield
     end

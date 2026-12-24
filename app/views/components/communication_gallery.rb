@@ -24,7 +24,12 @@ class Views::Components::CommunicationGallery < Views::ApplicationView
         embed_player(communication)
       elsif communication.video_file?
         video(class: "communication-player", src: communication.url, controls: true, playsinline: true, preload: "none",
-          aria: { label: communication.name }) { "Your browser cannot play this video. Open the source below." }
+          aria: { label: communication.name }) do
+          if communication.captions_src.present?
+            track(kind: "captions", src: communication.captions_src, srclang: communication.language.presence || "en", label: "Captions", default: true)
+          end
+          plain "Your browser cannot play this video. Open the source below."
+        end
       end
       div(class: "communication-card-body") do
         span(class: "communication-meta") do
@@ -32,6 +37,12 @@ class Views::Components::CommunicationGallery < Views::ApplicationView
         end
         h3(class: "communication-title") { communication.name }
         p(class: "card-text") { communication.summary } if communication.summary.present?
+        if communication.transcript.present?
+          details(class: "communication-transcript") do
+            summary(class: "communication-transcript-toggle") { "Transcript" }
+            p(class: "communication-transcript-body") { communication.transcript }
+          end
+        end
         if communication.availability == "removed"
           p(class: "communication-unavailable") { "The original publication is no longer available." }
         end

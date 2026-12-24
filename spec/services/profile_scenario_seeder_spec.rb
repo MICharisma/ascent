@@ -17,6 +17,10 @@ RSpec.describe ProfileScenarioSeeder do
     expect(housing.uniq.size).to eq(3)
     expect(election.candidates.find_by!(first_name: "Marisol").images.sole.url).to end_with("marisol-vega.png")
     expect(election.candidates.find_by!(first_name: "Marisol").images.sole.file).to be_attached
+    intro_video = Communication.find_by!(url: "https://ascent.test/media/marisol-vega-introduction.mp4")
+    expect(intro_video.captions_src).to eq("/media/marisol-vega-introduction.vtt")
+    expect(intro_video.transcript).to include("Marisol Vega")
+    expect(Rails.root.join("public/media/marisol-vega-introduction.vtt").read).to start_with("WEBVTT")
 
     expect { described_class.new.seed! }.not_to change { [ Election.count, Citizen.count, Candidacy.count, Stance.count, Communication.count, Channel.count,
       Image.count, ImagePlacement.count, ActiveStorage::Blob.count, ActiveStorage::Attachment.count ] }

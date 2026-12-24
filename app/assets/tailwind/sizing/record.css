@@ -61,6 +61,14 @@
   @apply w-10 h-10;
 }
 
+.communication-transcript {
+  @apply rounded-xl border px-3 py-2;
+}
+
+.communication-transcript-body {
+  @apply mt-2 mb-0;
+}
+
 .stance-groups {
   @apply gap-5;
 }

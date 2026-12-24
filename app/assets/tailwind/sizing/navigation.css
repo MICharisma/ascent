@@ -4,6 +4,10 @@
   @apply border-b;
 }
 
+.skip-link {
+  @apply px-4 py-2.5 rounded-lg border;
+}
+
 .nav-container {
   @apply px-6 pt-4 pb-3;
 }

@@ -9,6 +9,12 @@
   color: var(--brand-color);
 }
 
+.skip-link {
+  background-color: var(--brand-basalt, #15201b);
+  color: #ffffff;
+  border-color: var(--brand-summit, #c5ee3f);
+}
+
 .nav-group-header,
 .nav-auth-link {
   color: var(--nav-group-label-color);

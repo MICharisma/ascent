@@ -6,6 +6,15 @@
   z-index: 50;
 }
 
+.skip-link {
+  @apply fixed left-4 -top-20 inline-flex items-center;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  @apply top-3;
+}
+
 .nav-container {
   @apply w-full max-w-7xl mx-auto;
   @apply flex flex-col;

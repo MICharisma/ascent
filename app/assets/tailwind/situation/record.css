@@ -22,3 +22,12 @@ a.policy-path-name:focus-visible {
   @apply outline-2 outline-offset-[-4px];
   outline-color: var(--brand-rope);
 }
+
+.communication-transcript-toggle {
+  @apply cursor-pointer;
+}
+
+.communication-transcript-toggle:focus-visible {
+  outline: 2px solid var(--brand-rope);
+  outline-offset: 2px;
+}

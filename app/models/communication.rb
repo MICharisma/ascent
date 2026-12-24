@@ -5,6 +5,7 @@ class Communication < ApplicationRecord
   KINDS = %w[video post ad speech debate interview platform press_release mailer other].freeze
   AVAILABILITY = %w[available edited removed].freeze
   WEB_ADDRESS = %r{\Ahttps?://\S+\z}
+  CAPTIONS_ADDRESS = %r{\A(?:https?://\S+|/\S+\.vtt)\z}
 
   belongs_to :channel, optional: true
   has_many :communication_features, dependent: :destroy
@@ -16,6 +17,7 @@ class Communication < ApplicationRecord
   validates :published_on, presence: true
   validates :url, presence: true, uniqueness: true, format: { with: WEB_ADDRESS }
   validates :archived_url, format: { with: WEB_ADDRESS }, allow_blank: true
+  validates :captions_url, format: { with: CAPTIONS_ADDRESS }, allow_blank: true
   validates :duration_seconds, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 
   scope :for_profile, ->(citizen, candidacies) {
@@ -60,5 +62,15 @@ class Communication < ApplicationRecord
     availability != "removed" && URI.parse(url).path.match?(/\.(mp4|webm|ogv)\z/i)
   rescue URI::InvalidURIError
     false
+  end
+
+  def captions_src
+    return if captions_url.blank? || availability == "removed"
+    return captions_url if captions_url.start_with?("/")
+
+    uri = URI.parse(captions_url)
+    uri.host&.downcase == "ascent.test" ? uri.request_uri : captions_url
+  rescue URI::InvalidURIError
+    nil
   end
 end

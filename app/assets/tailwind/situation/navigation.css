@@ -41,6 +41,11 @@
   outline-offset: 2px;
 }
 
+.skip-link:focus-visible {
+  outline: 3px solid var(--brand-rope, #ea580c);
+  outline-offset: 2px;
+}
+
 .nav-group-content {
   @apply transition-all duration-200 ease-out;
 }

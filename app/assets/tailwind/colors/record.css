@@ -19,6 +19,12 @@
   background-color: var(--brand-snow);
 }
 
+.communication-transcript {
+  border-color: var(--brand-contour);
+  background-color: var(--brand-lichen);
+  color: var(--brand-basalt);
+}
+
 .stance-group-title,
 .communication-meta,
 .privacy-line,

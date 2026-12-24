@@ -50,6 +50,10 @@
   @apply flex flex-col items-center justify-center;
 }
 
+.communication-transcript {
+  @apply block;
+}
+
 .stance-groups,
 .stance-group,
 .communication-list,

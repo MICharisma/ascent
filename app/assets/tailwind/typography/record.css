@@ -22,6 +22,14 @@
   @apply text-xs font-normal;
 }
 
+.communication-transcript-toggle {
+  @apply font-['Bricolage_Grotesque'] text-sm font-semibold;
+}
+
+.communication-transcript-body {
+  @apply text-sm leading-relaxed;
+}
+
 .stance-group-title {
   @apply font-['Martian_Mono'] text-xs font-semibold uppercase tracking-[0.08em];
 }

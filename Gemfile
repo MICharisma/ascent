@@ -47,7 +47,7 @@ end
 if ENV["MIXING_BOARD_PATH"] && !ENV["MIXING_BOARD_PATH"].empty?
   gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH")
 else
-  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "e0a3fa09ec8d9e9fd3890d843aab4a36c3b6a132"
+  gem "mixing_board", git: "https://github.com/MICharisma/mixing_board.git", ref: "4d4d07d524a0c4031182f82ed3f0b577cc4e591a"
 end
 
 if ENV["LOUD_SPEAKING_MODULE_PATH"] && !ENV["LOUD_SPEAKING_MODULE_PATH"].empty?
@@ -59,7 +59,7 @@ end
 if ENV["TIER_LISTS_PATH"] && !ENV["TIER_LISTS_PATH"].empty?
   gem "tier_lists", path: ENV.fetch("TIER_LISTS_PATH")
 else
-  gem "tier_lists", git: "https://github.com/MICharisma/tier_lists.git", ref: "038150fa0db9b7effa1857a7176524dfa62e5ebf"
+  gem "tier_lists", git: "https://github.com/MICharisma/tier_lists.git", ref: "bf8f4e6567358befc8925ba722b2034ddcbb276e"
 end
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"

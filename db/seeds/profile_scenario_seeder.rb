@@ -87,6 +87,9 @@ class ProfileScenarioSeeder
     social.update!(owner: candidacy.citizen, official: true, url: "https://bsky.app/profile/marisolvega.example")
     video = Communication.find_or_initialize_by(url: "https://ascent.test/media/marisol-vega-introduction.mp4")
     video.update!(channel: website, kind: "video", title: "Meet Marisol Vega", published_on: Date.new(2026, 10, 15),
+      language: "en",
+      captions_url: "https://ascent.test/media/marisol-vega-introduction.vtt",
+      transcript: File.read(Rails.root.join("public/media/marisol-vega-introduction.txt")).strip,
       summary: "A campaign introduction covering housing, school funding, and primary care. A generated portrait with synthesized narration for this invented candidate.")
     video.communication_features.find_or_create_by!(candidacy: candidacy)
     demonstration = Communication.find_or_initialize_by(url: "https://www.youtube.com/watch?v=M7lc1UVf-VE")

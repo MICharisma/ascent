@@ -5,6 +5,10 @@
   @apply no-underline;
 }
 
+.skip-link {
+  @apply font-['Bricolage_Grotesque'] text-sm font-semibold no-underline;
+}
+
 .brand-wordmark {
   @apply font-extrabold leading-none tracking-tight;
   font-stretch: 75%;

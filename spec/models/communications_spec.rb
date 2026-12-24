@@ -42,6 +42,15 @@ RSpec.describe "Campaign communications" do
 
       expect(post).to be_valid
     end
+
+    it "validates captions_url and serves ascent.test caption URLs as relative paths" do
+      video = build(:communication, url: "https://ascent.test/media/intro.mp4", captions_url: "https://ascent.test/media/intro.vtt")
+      expect(video).to be_valid
+      expect(video.captions_src).to eq("/media/intro.vtt")
+      expect(build(:communication, url: "https://ascent.test/media/intro.mp4", captions_url: "/media/intro.vtt").captions_src).to eq("/media/intro.vtt")
+      expect(build(:communication, url: "https://ascent.test/media/intro.mp4", captions_url: "https://ascent.test/media/intro.vtt", availability: "removed").captions_src).to be_nil
+      expect(build(:communication, captions_url: "not-a-url")).not_to be_valid
+    end
   end
 
   describe Channel do
