@@ -42,7 +42,7 @@ end
 if ENV["SHOUT_OUTS_PATH"] && !ENV["SHOUT_OUTS_PATH"].empty?
   gem "shout_outs", path: ENV.fetch("SHOUT_OUTS_PATH")
 else
-  gem "shout_outs", git: "https://github.com/MICharisma/shout_outs.git", ref: "f9029c1da7ad5176d6a7e931073c758f5a5341dc"
+  gem "shout_outs", git: "https://github.com/MICharisma/shout_outs.git", ref: "8eb4c2c13274fb07d6886590e876edced9e6d9b8"
 end
 if ENV["MIXING_BOARD_PATH"] && !ENV["MIXING_BOARD_PATH"].empty?
   gem "mixing_board", path: ENV.fetch("MIXING_BOARD_PATH")

@@ -102,6 +102,9 @@
 .main-content:has(> .shout-out-page-header) {
   --color-feed: var(--brand-rope);
   --color-line: var(--brand-mist);
+  --shout-out-button-ground: var(--brand-basalt);
+  --shout-out-button-ink: var(--brand-ivory);
+  --shout-out-button-glow: var(--brand-summit);
 
   :is(.shout-out-card, .account-input, .tool-button, .shout-out-reaction) {
     background-color: var(--brand-snow);
