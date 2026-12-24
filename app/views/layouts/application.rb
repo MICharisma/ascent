@@ -39,7 +39,7 @@ class Views::Layouts::Application < Views::ApplicationView
     link(rel: "apple-touch-icon", href: "/icon.png")
     load_google_fonts
     tailwind_stylesheet
-    stylesheet_link_tag("shout_outs/feed", "shout_outs/effects", "mixing_board_theme", "engagements", "data-turbo-track": "reload")
+    stylesheet_link_tag("shout_outs/feed", "shout_outs/effects", "shout_out_styles", "mixing_board_theme", "engagements", "data-turbo-track": "reload")
     javascript_importmap_tags
   end
 

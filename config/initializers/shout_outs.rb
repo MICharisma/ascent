@@ -1,6 +1,8 @@
 ShoutOuts.account_class_name = "Voter"
 ShoutOuts.controller_class_name = "ShoutOutsBaseController"
 ShoutOuts.funding_mode = :unfunded
+ShoutOuts.blasts = %w[plain daybreak signpost granite baseline broadside]
+ShoutOuts.booms = %w[still trail butterfly contours]
 ShoutOuts.post_extension_name = "MixingBoard::ShoutOutExtension"
 ShoutOuts.report_adapter = -> { MixingBoard::ShoutOutReportAdapter }
 ShoutOuts.web_adapter = -> { AscentShoutOutWeb }

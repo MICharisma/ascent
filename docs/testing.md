@@ -21,6 +21,7 @@ Some quick rules for choosing:
 - If a page shows different things by role, account, setting or state, record each permutation as an interface snapshot (see below) rather than scattering `include` and `not_to include` checks.
 - Write a system spec only when the assertion needs a real browser: geometry, computed style, or pointer and touch gestures such as dragging a candidate on a mountain. System specs live in `spec/system/<area>_layout_spec.rb` (gestures in `<feature>_gestures_spec.rb`) and hold no other behavior checks. They use the helpers in `spec/support/layout.rb`:
   - `phone_viewport`
+  - `prefer_reduced_motion`
   - `expect_pages_to_fit(*paths)`, which visits each page, confirms it rendered, and checks for sideways scrolling in light and dark themes
   - `expect_no_horizontal_overflow`
   - `rect(selector)`

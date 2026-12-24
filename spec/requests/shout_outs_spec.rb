@@ -38,6 +38,14 @@ RSpec.describe "ShoutOuts integration", type: :request do
   end
 
   describe "GET /feed/drafts/new" do
+    it "offers Ascent's own blasts and booms" do
+      sign_in voter
+      get new_shout_out_draft_path
+
+      expect(response.parsed_body.css(".blast-option .shout-out-message-text").map(&:text)).to eq([ "Plain", "Daybreak", "Trail sign", "Granite", "Baseline", "Broadside" ])
+      expect(response.parsed_body.css(".boom-swatch").map(&:text)).to eq(%w[Still Trail Butterfly Contours])
+    end
+
     it "redirects signed-out visitors to sign in" do
       get new_shout_out_draft_path
       expect(response).to redirect_to(new_voter_session_path)

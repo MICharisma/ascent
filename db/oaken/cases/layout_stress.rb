@@ -25,7 +25,7 @@ section :shout_outs do
   messages = [ "!", layout::UNBROKEN, layout::EMOJI_DENSE, layout::LONG_PARAGRAPH,
     "شكراً لترشحك. نحتاج إلى حافلات أكثر في الصباح الباكر.", "感谢您参选。请多关注社区公园和图书馆的开放时间。",
     "आपके प्रचार के लिए धन्यवाद। बस सेवा पर ध्यान दें।", "Thank you" ]
-  styles = ShoutOuts::Style::BLASTS.product(ShoutOuts::Style::BOOMS).shuffle(random: corpus.random)
+  styles = ShoutOuts.blasts.product(ShoutOuts.booms).shuffle(random: corpus.random)
   people.zip(messages, styles).each_with_index do |(author, message, (blast, boom)), index|
     draft = ShoutOutDraft.create!(author: author, targets: targets.rotate(index).first(index.even? ? 1 : 3),
       message: message, blast: blast, boom: boom)

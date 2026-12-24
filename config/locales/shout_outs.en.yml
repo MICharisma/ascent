@@ -1,0 +1,33 @@
+en:
+  shout_out_drafts:
+    form:
+      blast_hint: How your words look.
+      blasts:
+        plain:
+          name: Plain
+          hint: Just the words
+        daybreak:
+          name: Daybreak
+          hint: The sun comes up behind it
+        signpost:
+          name: Trail sign
+          hint: Routed into the signpost
+        granite:
+          name: Granite
+          hint: Cut into the rock
+        baseline:
+          name: Baseline
+          hint: Peaks rise above the line
+        broadside:
+          name: Broadside
+          hint: Tacked up at the town hall
+      booms:
+        trail:
+          name: Trail
+          hint: The route climbs to a flag
+        butterfly:
+          name: Butterfly
+          hint: One lands on the edge
+        contours:
+          name: Contours
+          hint: The map drifts underneath

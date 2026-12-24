@@ -5,6 +5,10 @@ module LayoutHelpers
     page.driver.browser.execute_cdp "Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 1, mobile: false
   end
 
+  def prefer_reduced_motion
+    page.driver.browser.execute_cdp "Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ]
+  end
+
   def expect_no_horizontal_overflow
     expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true), "#{page.current_path} scrolls sideways"
   end
@@ -48,6 +52,9 @@ RSpec.configure do |config|
   config.include Devise::Test::IntegrationHelpers, type: :system
   config.include LayoutHelpers, type: :system
   config.after(type: :system) do
-    page.driver.browser.execute_cdp "Emulation.clearDeviceMetricsOverride" if page.driver.browser.respond_to?(:execute_cdp)
+    if page.driver.browser.respond_to?(:execute_cdp)
+      page.driver.browser.execute_cdp "Emulation.clearDeviceMetricsOverride"
+      page.driver.browser.execute_cdp "Emulation.setEmulatedMedia", features: []
+    end
   end
 end

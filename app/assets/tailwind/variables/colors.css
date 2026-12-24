@@ -200,3 +200,15 @@ html:root {
   --shout-out-button-ink: var(--brand-ivory);
   --shout-out-button-glow: var(--brand-summit);
 }
+
+/* Shout-out lettering, drawn in stylesheets/shout_out_styles.css. */
+:root {
+  --daybreak-sky-high: #FFF3D6;
+  --daybreak-sky-low: #F8D79C;
+  --signpost-paint: #1F5041;
+  --granite-lit: #C9CCC2;
+  --granite-shaded: #A9AFA5;
+  --granite-cut: #37423B;
+  --broadside-aged: #FBEBCB;
+  --broadside-tack: #FFB184;
+}

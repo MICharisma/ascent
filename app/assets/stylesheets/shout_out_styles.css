@@ -1,0 +1,403 @@
+/* Ascent's own blasts (lettering) and booms (card motion) for shout-outs.
+   Propshaft serves this after the gem's shout_outs/effects and fingerprints the drawings it uses. */
+
+@property --granite-sun { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --baseline-peak { syntax: "<number>"; inherits: false; initial-value: .9; }
+@property --trail-climbed { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+
+.main-content:has(> .shout-out-page-header) {
+  .shout-out-message { text-wrap: balance; }
+  .shout-out-card:not([data-blast="plain"]) .shout-out-message { margin-block: 1.5rem; }
+
+  /* Daybreak: the sun comes up behind the words */
+  [data-blast="daybreak"] .shout-out-message {
+    --sun: 3.6em;
+    isolation: isolate;
+    padding: .75em 5.2em 3.5em .9em;
+    overflow: hidden;
+    border-radius: .5em;
+    color: var(--brand-forest);
+    background:
+      url("shout_outs/fiber.svg") 0 0 / 220px,
+      linear-gradient(var(--daybreak-sky-high), var(--brand-parchment) 45%, var(--daybreak-sky-low));
+
+    .shout-out-message-text {
+      font-size: 1.75em;
+      font-weight: 800;
+      font-stretch: 78%;
+      line-height: 1.02;
+      letter-spacing: -.015em;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -2;
+      right: 1.1em;
+      bottom: 1.5em;
+      width: var(--sun);
+      height: var(--sun);
+      border-radius: 50%;
+      background: var(--brand-rope);
+      box-shadow:
+        0 0 0 .5em color-mix(in srgb, var(--brand-rope) 10%, transparent),
+        0 0 0 1.1em color-mix(in srgb, var(--brand-rope) 7%, transparent);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: auto 0 0;
+      height: 3.3em;
+      background:
+        url("shout_outs/ridges.svg") 100% 100% / auto 100% repeat-x,
+        linear-gradient(var(--brand-forest), var(--brand-forest)) 0 100% / 100% 2px no-repeat;
+    }
+  }
+
+  /* Trail sign: routed into a painted board, leaf shade moving over it */
+  [data-blast="signpost"] .shout-out-message {
+    --point: 1.5em;
+    width: fit-content;
+    padding: .7em calc(var(--point) + .9em) .75em 1.5em;
+    line-height: 1.12;
+    color: var(--brand-ivory);
+    background:
+      url("shout_outs/wood.svg") 0 0 / 600px 160px,
+      linear-gradient(var(--signpost-paint), var(--brand-forest));
+    clip-path: polygon(
+      .35em 0, calc(100% - var(--point)) 0, 100% 50%, calc(100% - var(--point)) 100%,
+      .35em 100%, 0 calc(100% - .35em), 0 .35em
+    );
+
+    .shout-out-message-text {
+      font-size: 1.35em;
+      font-weight: 700;
+      letter-spacing: .01em;
+      text-shadow: 0 -.05em .02em rgb(5 20 15 / .9), 0 .03em 0 rgb(255 255 255 / .18);
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle, var(--brand-mist) .1em, var(--brand-scree-edge) .12em .17em, transparent .2em) .35em 50% / .8em .8em no-repeat,
+        linear-gradient(rgb(255 255 255 / .2), transparent .12em calc(100% - .12em), rgb(0 0 0 / .4));
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      opacity: .38;
+      mix-blend-mode: soft-light;
+      background: url("shout_outs/dapple.svg") 0 0 / 420px 240px;
+    }
+  }
+
+  /* Granite: cut into the rock, the sun crossing it */
+  [data-blast="granite"] .shout-out-message {
+    padding: 1.05em 1.3em 1.1em;
+    overflow: hidden;
+    border-radius: .3em;
+    text-align: center;
+    text-transform: uppercase;
+    background:
+      url("shout_outs/lichen.svg") 0 0 / 420px 220px,
+      url("shout_outs/granite.svg") 0 0 / 260px,
+      linear-gradient(160deg, var(--granite-lit), var(--granite-shaded));
+    box-shadow: inset 0 .1em 0 rgb(255 255 255 / .5), inset 0 -.12em 0 rgb(0 0 0 / .22);
+
+    .shout-out-message-text {
+      font: 700 1.22em/1.3 var(--font-editorial);
+      letter-spacing: .055em;
+      color: var(--granite-cut);
+      text-shadow:
+        calc(var(--granite-sun) * .045em) .05em .01em rgb(255 255 255 / .85),
+        calc(var(--granite-sun) * -.03em) -.035em .02em rgb(10 20 15 / .75);
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 -60%;
+      background: linear-gradient(100deg, transparent 38%, rgb(255 246 214 / .42) 50%, transparent 62%);
+    }
+  }
+
+  /* Baseline: the words stand on the line, and lime peaks rise above it */
+  [data-blast="baseline"] .shout-out-message {
+    line-height: 1.42;
+    white-space: pre-line;
+
+    .shout-out-message-text {
+      padding: .1em .22em;
+      font-size: 1.8em;
+      font-weight: 800;
+      font-stretch: 86%;
+      letter-spacing: -.005em;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      background:
+        linear-gradient(0deg, transparent .27em, var(--brand-rope) 0 .36em, transparent 0),
+        url("shout_outs/peaks.svg") 0 calc(100% - .32em) / 5.4em calc(var(--baseline-peak) * 1em) repeat-x;
+    }
+  }
+
+  /* Broadside: wood type on parchment, tacked to the town notice board */
+  [data-blast="broadside"] .shout-out-message {
+    width: fit-content;
+    max-width: min(21em, 100%);
+    margin-inline: auto;
+    padding: 1.35em 1.6em 1.3em;
+    font-family: var(--font-editorial);
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.24;
+    text-align: center;
+    text-wrap: pretty;
+    color: var(--brand-basalt);
+    background:
+      url("shout_outs/fiber.svg") 0 0 / 220px,
+      linear-gradient(175deg, var(--brand-ivory), var(--broadside-aged));
+    box-shadow:
+      0 .05em .1em color-mix(in srgb, var(--brand-basalt) 30%, transparent),
+      0 .5em .9em -.35em color-mix(in srgb, var(--brand-basalt) 40%, transparent);
+    transform-origin: 50% .5em;
+
+    &::first-line {
+      font-family: var(--font-display);
+      font-size: 1.6em;
+      font-weight: 800;
+      font-stretch: 78%;
+      font-style: normal;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    .shout-out-message-text {
+      -webkit-mask: url("shout_outs/wood-type.svg") 0 0 / 200px;
+      mask: url("shout_outs/wood-type.svg") 0 0 / 200px;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: .42em;
+      border: .1em solid var(--brand-basalt);
+      outline: .03em solid var(--brand-basalt);
+      outline-offset: -.24em;
+      -webkit-mask: url("shout_outs/wood-type.svg") 60px 20px / 200px;
+      mask: url("shout_outs/wood-type.svg") 60px 20px / 200px;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: .16em;
+      left: calc(50% - .3em);
+      width: .6em;
+      height: .6em;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, var(--broadside-tack), var(--brand-rope) 45%, var(--brand-rope-deep));
+      box-shadow: .08em .16em .14em color-mix(in srgb, var(--brand-basalt) 45%, transparent);
+    }
+  }
+
+  /* Trail: the route climbs to the flag */
+  :is(.shout-out-card, .boom-swatch)[data-boom="trail"] {
+    --hills: 78px;
+    background-image: url("shout_outs/summit.svg");
+    background-position: 0 100%;
+    background-size: 100% var(--hills);
+    background-repeat: no-repeat;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: var(--hills);
+      pointer-events: none;
+      background: url("shout_outs/route.svg") 0 100% / 100% 100% no-repeat;
+      -webkit-mask: linear-gradient(90deg, #000 var(--trail-climbed), transparent calc(var(--trail-climbed) + 1.5%));
+      mask: linear-gradient(90deg, #000 var(--trail-climbed), transparent calc(var(--trail-climbed) + 1.5%));
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: calc(var(--hills) * .95);
+      left: calc(72.4% - 3px);
+      width: 21px;
+      height: 25px;
+      pointer-events: none;
+      background: url("shout_outs/flag.svg") 0 100% / contain no-repeat;
+      transform-origin: 15% 100%;
+    }
+  }
+  .shout-out-card[data-boom="trail"] { padding-bottom: 104px; }
+
+  /* Butterfly: Ascent's own, landing on the edge of the card */
+  :is(.shout-out-card, .boom-swatch)[data-boom="butterfly"] {
+    --wing: 25px;
+    --perch: 72px;
+    --flight: 1;
+
+    &::before, &::after {
+      content: "";
+      position: absolute;
+      z-index: 3;
+      top: calc(var(--wing) * -1.02);
+      right: var(--perch);
+      width: var(--wing);
+      height: calc(var(--wing) * 1.64);
+      pointer-events: none;
+      background: url("shout_outs/wing-right.svg") 0 50% / contain no-repeat;
+      transform-origin: 0 60%;
+      rotate: 16deg;
+    }
+
+    &::before {
+      right: calc(var(--perch) + var(--wing));
+      background: url("shout_outs/wing-left.svg") 100% 50% / contain no-repeat;
+      transform-origin: 100% 60%;
+    }
+  }
+
+  /* Contours: the map drifts underneath */
+  :is(.shout-out-card, .boom-swatch)[data-boom="contours"] {
+    isolation: isolate;
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: .5;
+      background: url("shout_outs/contours.svg") 0 0 / 640px 400px;
+    }
+  }
+
+  /* The composer's samples: lettering scales with its tile */
+  .draft-style-options {
+    --tile: 11rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--tile), 50% - .5rem), 1fr));
+    &:has(.boom-option) { --tile: 9rem; }
+  }
+
+  .blast-option {
+    container-type: inline-size;
+
+    .shout-out-message { margin-block: auto; }
+    &:not([data-blast="plain"]) .shout-out-message { font-size: min(9cqi, 1.125rem); }
+    &[data-blast="daybreak"] .shout-out-message { --sun: 2.8em; padding-right: 3em; }
+    &[data-blast="signpost"] .shout-out-message { padding-inline: 1.2em 2.1em; }
+  }
+
+  .boom-swatch {
+    height: 6.5rem;
+    align-items: center;
+
+    &[data-boom="trail"] {
+      --hills: 42px;
+      align-items: flex-start;
+      padding-top: 10px;
+      &::after { width: 15px; height: 18px; }
+    }
+    &[data-boom="butterfly"] { --wing: 20px; --perch: 16px; --flight: .42; }
+  }
+
+  @media (width < 40rem) {
+    .shout-out-card:not([data-blast="plain"]) .shout-out-message { font-size: 1.0625rem; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .main-content:has(> .shout-out-page-header) {
+    [data-blast="daybreak"] .shout-out-message::before { animation: daybreak-rise 9s cubic-bezier(.4, 0, .3, 1) infinite alternate; }
+
+    [data-blast="signpost"] .shout-out-message::after { animation: signpost-shade 16s ease-in-out infinite alternate; }
+
+    [data-blast="granite"] {
+      .shout-out-message-text { animation: granite-sun 10s ease-in-out infinite alternate; }
+      .shout-out-message::before { animation: granite-light 10s ease-in-out infinite alternate; }
+    }
+
+    [data-blast="baseline"] .shout-out-message-text { animation: baseline-rise 7s cubic-bezier(.5, 0, .2, 1) -3s infinite alternate; }
+
+    [data-blast="broadside"] .shout-out-message { animation: broadside-breeze 7s ease-in-out infinite; }
+
+    :is(.shout-out-card, .boom-swatch) {
+      &[data-boom="trail"]::before { animation: boom-trail 9s linear -2s infinite; }
+      &[data-boom="trail"]::after { animation: boom-flag 9s linear -2s infinite; }
+      &[data-boom="butterfly"]::before,
+      &[data-boom="butterfly"]::after { animation: boom-butterfly 11s linear -.5s infinite, boom-wings 11s linear -.5s infinite; }
+      &[data-boom="contours"]::before { animation: boom-contours 60s linear infinite; }
+    }
+  }
+}
+
+@keyframes daybreak-rise {
+  0%, 8% { transform: translateY(74%); }
+  80%, 100% { transform: translateY(-12%); }
+}
+@keyframes signpost-shade {
+  50% { background-position: 46px 14px; }
+  to { background-position: 18px 34px; }
+}
+@keyframes granite-sun {
+  from { --granite-sun: 1; }
+  to { --granite-sun: -1; }
+}
+@keyframes granite-light {
+  from { transform: translateX(-34%); }
+  to { transform: translateX(34%); }
+}
+@keyframes baseline-rise {
+  0%, 10% { --baseline-peak: .12; }
+  55% { --baseline-peak: .72; }
+  90%, 100% { --baseline-peak: 1; }
+}
+@keyframes broadside-breeze {
+  0%, 100% { transform: rotate(-.7deg); }
+  30% { transform: rotate(.5deg); }
+  52% { transform: rotate(-.25deg); }
+  74% { transform: rotate(.8deg); }
+}
+@keyframes boom-trail {
+  0% { --trail-climbed: 0%; }
+  58%, 100% { --trail-climbed: 74%; }
+}
+@keyframes boom-flag {
+  0%, 57% { transform: scale(0); }
+  60% { transform: scale(1.18) rotate(-6deg); }
+  63%, 72%, 81%, 90%, 97% { transform: rotate(0deg); }
+  67%, 76%, 86% { transform: rotate(4deg) skewY(-3deg); }
+  100% { transform: scale(0); }
+}
+@keyframes boom-butterfly {
+  0% { translate: calc(var(--flight) * -230px) calc(var(--flight) * 96px); rotate: 58deg; opacity: 0; }
+  4% { translate: calc(var(--flight) * -205px) calc(var(--flight) * 74px); rotate: 44deg; opacity: 1; }
+  9% { translate: calc(var(--flight) * -168px) calc(var(--flight) * 84px); rotate: 74deg; }
+  14% { translate: calc(var(--flight) * -128px) calc(var(--flight) * 46px); rotate: 28deg; }
+  19% { translate: calc(var(--flight) * -76px) calc(var(--flight) * 58px); rotate: 66deg; }
+  24% { translate: calc(var(--flight) * -30px) calc(var(--flight) * 14px); rotate: 34deg; }
+  28% { translate: calc(var(--flight) * 4px) calc(var(--flight) * -8px); rotate: 4deg; }
+  32%, 80% { translate: 0 0; rotate: 16deg; }
+  85% { translate: calc(var(--flight) * 16px) calc(var(--flight) * -13px); rotate: 34deg; opacity: 1; }
+  92%, 100% { translate: calc(var(--flight) * 40px) calc(var(--flight) * -10px); rotate: 62deg; opacity: 0; }
+}
+@keyframes boom-wings {
+  0%, 3%, 6%, 9%, 12%, 15%, 18%, 21%, 24%, 27%, 30% { scale: 1 1; }
+  1.5%, 4.5%, 7.5%, 10.5%, 13.5%, 16.5%, 19.5%, 22.5%, 25.5%, 28.5% { scale: .28 1; }
+  33%, 47%, 61%, 75% { scale: 1 1; }
+  40%, 54%, 68% { scale: .42 1; }
+  80%, 83%, 86%, 89%, 92%, 100% { scale: 1 1; }
+  81.5%, 84.5%, 87.5%, 90.5% { scale: .28 1; }
+}
+@keyframes boom-contours { to { background-position: -640px 400px; } }
