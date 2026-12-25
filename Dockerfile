@@ -8,7 +8,7 @@
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
-ARG RUBY_VERSION=4.0.10
+ARG RUBY_VERSION=4.1.0
 
 FROM scratch AS submodules
 ADD https://github.com/MICharisma/ascent_seed_data.git#085a4f81f97dd58fa47818085e975a279aa73118 /db/seeds/ascent_seed_data
