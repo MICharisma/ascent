@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_184754) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_154619) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -515,6 +515,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_184754) do
     t.check_constraint "parent_id <> id", name: "jurisdictions_cannot_parent_themselves"
   end
 
+  create_table "list_suggestions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "list_id", null: false
+    t.uuid "listed_item_id"
+    t.string "suggester_type", null: false
+    t.uuid "suggester_id", null: false
+    t.text "designation", null: false
+    t.text "expression"
+    t.string "embed_url"
+    t.string "content_type"
+    t.uuid "content_id"
+    t.integer "status", default: 0, null: false
+    t.datetime "decided_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["content_type", "content_id"], name: "index_list_suggestions_on_content"
+    t.index ["list_id"], name: "index_list_suggestions_on_list_id"
+    t.index ["listed_item_id"], name: "index_list_suggestions_on_listed_item_id"
+    t.index ["suggester_type", "suggester_id"], name: "index_list_suggestions_on_suggester"
+  end
+
   create_table "listed_items", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "list_id"
     t.text "designation"
@@ -546,6 +566,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_184754) do
     t.uuid "subject_id"
     t.boolean "standalone", default: false, null: false
     t.integer "moderation_revision", default: 1, null: false
+    t.boolean "suggestions_open", default: true, null: false
     t.index ["owner_type", "owner_id"], name: "index_lists_on_owner"
     t.index ["slug"], name: "index_lists_on_slug", unique: true
     t.index ["subject_type", "subject_id"], name: "index_lists_on_subject"
@@ -1481,6 +1502,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_184754) do
   add_foreign_key "issues", "topics"
   add_foreign_key "jurisdiction_boundaries", "jurisdictions"
   add_foreign_key "jurisdictions", "jurisdictions", column: "parent_id"
+  add_foreign_key "list_suggestions", "listed_items"
+  add_foreign_key "list_suggestions", "lists"
   add_foreign_key "listed_items", "lists"
   add_foreign_key "main_character_names", "citizens", on_delete: :cascade
   add_foreign_key "main_character_syncs", "citizens", on_delete: :cascade

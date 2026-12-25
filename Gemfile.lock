@@ -94,8 +94,8 @@ GIT
 
 GIT
   remote: https://github.com/MICharisma/tier_lists.git
-  revision: bf8f4e6567358befc8925ba722b2034ddcbb276e
-  ref: bf8f4e6567358befc8925ba722b2034ddcbb276e
+  revision: 31e45d77834ebf3f050a9ecdb07054b10419039d
+  ref: 31e45d77834ebf3f050a9ecdb07054b10419039d
   specs:
     tier_lists (0.1.0)
       loud_speaking_module

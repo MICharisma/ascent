@@ -47,6 +47,32 @@ RSpec.describe "TierLists integration in Ascent", type: :request do
     expect(list.reload.privacy).to eq("published")
   end
 
+  it "takes a suggestion for someone else's slate through its owner to review" do
+    slate = TierLists::List.create!(name: "School board picks", owner: voter, privacy: :published)
+    neighbor = create(:voter, username: "maple_street", first_name: "Dana", last_name: "Whitfield")
+
+    sign_in neighbor
+    get tier_lists.list_path(slate)
+    expect(response.body).to include("+ Suggest an item")
+    get tier_lists.new_list_suggestion_path(slate)
+    expect(response.parsed_body.at_css("input[name='suggestion[designation]']")).to be_present
+    post tier_lists.list_suggestions_path(slate), params: { suggestion: { designation: "District 4 seat" } }
+    expect(response).to redirect_to(tier_lists.list_path(slate))
+    sign_out neighbor
+
+    sign_in voter
+    get tier_lists.list_path(slate)
+    inbox = response.parsed_body.at_css("#tier-suggestions").text
+    expect(inbox).to include("District 4 seat", "from @maple_street")
+    expect(inbox).not_to include("Dana", "Whitfield", neighbor.email)
+    patch tier_lists.accept_suggestion_path(slate.suggestions.sole)
+    expect(response).to have_http_status(:see_other)
+
+    item = slate.listed_items.sole
+    expect(item).to have_attributes(designation: "District 4 seat", privacy: "unreviewed")
+    expect(MixingBoard::Queue.call(actor: moderator)).to include(item)
+  end
+
   it "removes a withdrawn source from slate pages and previews" do
     influencer = create(:voter, public_influencer: true)
     influencer.invites.create!(invitee: create(:voter))
