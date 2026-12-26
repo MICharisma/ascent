@@ -20,6 +20,9 @@ hero:
     member_summary: Save and revise your Mountains over time, claim a residence for your local ballot, share public Mountain links, rate Policies, and post Shout-Outs.
 beats:
 - key: mountain_baseline
+  onboarding_step: 1
+  category: First 30 seconds
+  kicker: Step 1 · The Mountain
   title:
     variants:
       a: Drag one horizontal line and watch the spoiler effect evaporate
@@ -28,7 +31,26 @@ beats:
     variants:
       a: Pure approval voting only asks yes or no, which kills spoilers fast even though human brains still love picking a favorite. So Ascent lets you hike every candidate up a 0 to 500 Mountain first. Then you raise or lower one horizontal Baseline. Everyone rising above that line gets your Yes, and your dream pick still stands tallest at the peak.
       b: Classic approval voting awards the seat to whoever earns the most Yes votes. Ascent adds a 0 to 500 rating so you can rank first, then set a Baseline threshold. Candidates above the line are approved.
+  try_it: Drag the live Baseline slider in the Mountain card to watch approvals flip.
+  artifact:
+    kind: mountain_slider
+    data:
+      baseline: 290
+      candidates:
+      - name: Vega
+        score: 435
+      - name: Okafor
+        score: 365
+      - name: Cho
+        score: 310
+      - name: Mercer
+        score: 230
+      - name: Briggs
+        score: 120
 - key: three_ideas
+  onboarding_step: 2
+  category: Core loop
+  kicker: Step 2 · Three quiet upgrades
   title:
     variants:
       a: Assent, Ascent, and The Scent explain the whole point in three words
@@ -37,7 +59,21 @@ beats:
     variants:
       a: Assent means voting for everyone you would trust with the keys, not solely your number one. Ascent means a fresh challenger can earn your vote without demanding you betray a frontrunner. And The Scent leaves a readable trail so candidates can see which concrete ideas earned your trust instead of inventing another shouting match.
       b: Three concepts run the page. Assent covers every acceptable candidate. Ascent lets new challengers gain support without splitting votes. The Scent ties ballot support back to specific issues and policies.
+  try_it: Compare two mock voters with different Baselines on the same race.
+  artifact:
+    kind: pillar_trio
+    data:
+      items:
+      - name: Assent
+        note: Say yes to everyone you would welcome into office
+      - name: Ascent
+        note: Back a challenger without dropping your favorite
+      - name: The Scent
+        note: Show which issues actually pulled you upward
 - key: no_red_no_blue
+  onboarding_step: 3
+  category: Core loop
+  kicker: Step 3 · Calmer palette
   title:
     variants:
       a: We confiscated red and blue so your eyes can read actual arguments
@@ -46,7 +82,27 @@ beats:
     variants:
       a: Half the misery of reading politics online is watching two jersey colors scream at each other before a sentence finishes. Ascent bans party red and party blue everywhere. Parties can even endorse more than one candidate at once, turning endorsements from a breathless coronation into something closer to an honest spectrum.
       b: Ascent uses basalt, lichen, summit lime, and rope orange across every chart and Mountain. Parties are never color-coded red or blue, and endorsements do not require picking one sole nominee.
+  try_it: Open a race page and notice how long it takes before you stop hunting for team jerseys.
+  artifact:
+    kind: palette_strip
+    data:
+      swatches:
+      - name: Basalt
+        hex: "#15201B"
+        role: Ink and peaks
+      - name: Lichen
+        hex: "#F2F4EE"
+        role: Calm ground
+      - name: Summit
+        hex: "#C5EE3F"
+        role: Above the line
+      - name: Rope
+        hex: "#E05A12"
+        role: Your Baseline
 - key: problem_chain
+  onboarding_step: 4
+  category: Deep cut
+  kicker: Step 4 · Data separated from egos
   title:
     variants:
       a: Keep the neighborhood pothole separate from the person promising to fix it
@@ -55,7 +111,23 @@ beats:
     variants:
       a: Most political sites shove every debate inside a candidate bio, so two rivals end up arguing about completely different questions. Ascent separates problems from politicians. Topics hold Issues, Issues hold concrete Approaches, and none of those name a candidate. A Stance is the bridge attaching one candidacy to one Approach with sourced evidence.
       b: The civic graph runs Topic to Issue to Approach without naming candidates. A Stance links one Candidacy to one Approach with sourced evidence and priority level. Policies and Official Codes also support dimension ratings.
+  try_it: Pick one Issue page and watch every candidate answer the exact same Approach list.
+  artifact:
+    kind: civic_chain
+    data:
+      links:
+      - kind: Topic
+        example: Parks and play
+      - kind: Issue
+        example: Aging playgrounds
+      - kind: Approach
+        example: Build one new playground per decade
+      - kind: Stance
+        example: One candidacy's sourced answer
 - key: geography_ballot
+  onboarding_step: 5
+  category: Deep cut
+  kicker: Step 5 · Maps & your ballot
   title:
     variants:
       a: Real county lines and 2026 races, ready for a mock election night
@@ -64,7 +136,23 @@ beats:
     variants:
       a: Ascent models real geography from Country to State to County to Municipality to District, complete with five-digit FIPS codes and SVG boundary outlines. Claim a residence to assemble the races sitting on your actual street, or spin up a mock election to road-test Expressive Voting with skeptical friends over dinner.
       b: Browse /map, 2026 gubernatorial and New York ballot races, and geographic boundaries backed by PostGIS and five-digit FIPS county codes. Residence claims filter /ballot down to your own districts.
+  try_it: Claim a test street or inspect a state map to see which offices overlap.
+  artifact:
+    kind: ballot_layers
+    data:
+      levels:
+      - level: Country
+        code: USA
+      - level: State
+        code: NY
+      - level: County
+        code: FIPS 36061
+      - level: District
+        code: Local ballot races
 - key: share_and_seeds
+  onboarding_step: 6
+  category: Money & rules
+  kicker: Step 6 · Open experiments & seeds
   title:
     variants:
       a: Share your Mountain link, rank Slates, or open a pull request for better facts
@@ -73,8 +161,19 @@ beats:
     variants:
       a: Keep practicing candidate names in Roll Call, rank your priorities in Slates at /slates, or flip a Mountain public when you want to trade screenshots instead of slogans. Want to add real sourced races or campaign statements? Fork MICharisma/ascent_seed_data and send a micharisma-seeds/v1 YAML pull request using stable uppercase codes.
       b: Reference data lives outside the app in MICharisma/ascent_seed_data as micharisma-seeds/v1 manifests keyed by uppercase codes, never database IDs. Simulated demo voters stay separate from reference seeds.
+  try_it: Browse /faq or /glossary when you want to inspect the manifest format.
+  artifact:
+    kind: seed_snippet
+    data:
+      filename: playgrounds_once_per_decade.yml
+      lines:
+      - 'format: micharisma-seeds/v1'
+      - 'code: TOPIC-PARKS_AND_PLAY'
+      - 'code: ISSUE-PARKS_AND_PLAY-AGING_PLAYGROUNDS'
+      - 'ref: APPROACH-...-ONE_PER_DECADE'
 faqs:
 - key: approval_vs_expressive
+  onboarding_step: 1
   category: First 30 seconds
   question:
     variants:
@@ -85,6 +184,7 @@ faqs:
       a: Classic approval voting is refreshingly simple, one yes or no box per name, and that alone wrecks the spoiler effect. Still, people instinctively want to say who sits at number one. The Mountain lets you rate from 0 to 500 first, then pull your Baseline across the slope so your favorite stands clear while every solid backup still gets approved.
       b: Plain approval voting has no ranking. Expressive Voting adds a 0 to 500 score per candidate before you set a Baseline cutoff. Everyone above the line counts as approved on the ballot.
 - key: beats_rcv
+  onboarding_step: 1
   category: Core loop
   question:
     variants:
@@ -95,6 +195,7 @@ faqs:
       a: Ranked-choice helps in lots of races, though it still forces voters to mentally run elimination rounds and can still squeeze similar candidates in tight three-way fights. Approval voting stays brutally easy to tally and poll. Two close allies can share support happily instead of tripping each other on the way down.
       b: Approval voting removes the need to simulate runoff eliminations. Most approvals wins, allowing similar campaigns to share overlapping support and making polls easier to read.
 - key: save_history
+  onboarding_step: 2
   category: Core loop
   question:
     variants:
@@ -105,6 +206,7 @@ faqs:
       a: Change your mind as much as you want. Ascent remembers earlier saved scores when you update a rating or clear one, so you can actually watch your own opinion shift over a season instead of pretending you always knew.
       b: Mountain rating history records previous saved scores on updates and retains the final saved score when cleared. Draft changes stay separate until you save.
 - key: missing_party_colors
+  onboarding_step: 3
   category: Core loop
   question:
     variants:
@@ -115,6 +217,7 @@ faqs:
       a: On purpose, promise. The palette borrows from trail maps, basalt stone, lichen paper, and rope orange so a candidate's label never hijacks your brain before you read their actual Approach. Parties do not even have to pick one single nominee in this model.
       b: Party red and blue are deliberately excluded. Ascent frames races as terrain and thresholds rather than a two-team jersey contest.
 - key: data_and_demo
+  onboarding_step: 5
   category: Deep cut
   question:
     variants:
@@ -125,6 +228,7 @@ faqs:
       a: Ascent separates the two layers sharply. Real geography, 2026 gubernatorial calendars, New York ballot lines, and sourced statements come from the reference seed repository. Fictional forum candidates, demo voters, and sample Mountains live strictly in simulated layers so nobody confuses a sandbox with a ballot.
       b: Reference data lives in db/seeds/ascent_seed_data and loads via db:seed. Simulated people, demo voters, and mock Mountains never run during normal setup.
 - key: contribute_data
+  onboarding_step: 6
   category: Money & rules
   question:
     variants:

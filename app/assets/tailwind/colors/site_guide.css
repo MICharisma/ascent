@@ -27,3 +27,27 @@
   & .visit-list { border-block-start: var(--sv-border-w) solid var(--sv-line); border-block-end: none; }
   & .guide-actions a:first-child { background: var(--sv-accent); color: var(--sv-accent-ink); border-color: var(--sv-accent); }
 }
+
+.site-guide {
+  & .layout-picker select, & .visit-list :is(.example,.paired,.quick-answer) {
+    background: var(--sv-card); border: var(--sv-border-w) solid var(--sv-line); border-radius: var(--sv-radius); color: var(--sv-ink);
+  }
+  & .visit-list li span:not(.step-number) { color: inherit; }
+  & .sample-row + .sample-row { border-top: 1px solid var(--sv-line); }
+  & .visit-list .paired, & .visit-list .quick-answer:nth-child(odd) { background: color-mix(in srgb, var(--sv-accent) 12%, var(--sv-card)); }
+  & .feature-copy .suggestion { color: var(--sv-accent-text); }
+  & .discovery span:not(:first-child) { background: var(--sv-line); }
+  & .discovery span.seen:not(:first-child), & button[aria-current="step"] { background: var(--sv-ink); color: var(--sv-bg); }
+  & progress, & input { accent-color: var(--sv-accent-text); }
+}
+.site-guide .peaks {
+  display: flex; position: relative; height: 9rem; gap: .2rem; margin: 1rem 0 2rem;
+  &::after { content: ""; position: absolute; width: 100%; bottom: var(--baseline, 58%); border-top: 2px dashed #e05a12; }
+  & div { flex: 1; position: relative; text-align: center; font-size: .75rem; }
+  & div::before { content: ""; position: absolute; inset: auto 0 0; height: var(--height); clip-path: polygon(0 100%,50% 0,100% 100%); background: var(--sv-line); }
+  & div.approved::before { background: var(--sv-accent); }
+  & span, & strong { position: absolute; left: 0; right: 0; }
+  & span { bottom: var(--height); }
+  & strong { top: 100%; }
+}
+.site-guide .example input[type="range"] { padding: 0; }

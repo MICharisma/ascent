@@ -17,3 +17,23 @@
   & :is(h2, h3, summary) + p { margin-top: .45rem; }
   & #questions { scroll-margin-top: 6rem; }
 }
+
+.site-guide {
+  &:not([data-layout="centered"]) { max-width: 62rem; }
+  & :is(.layout-picker,.tour-actions,.step-rail,.tour-controls label,.discovery) { margin-bottom: .75rem; }
+  & .layout-picker select { padding: .55rem; max-width: 100%; }
+  & .step-rail button { padding-inline: .125rem; }
+  & .tour-controls input { width: 1.15rem; min-height: auto; height: 1.15rem; }
+  & progress { width: 100%; height: .55rem; margin-bottom: .75rem; }
+  & .discovery span:not(:first-child) { width: .55rem; height: .55rem; border-radius: 50%; }
+  & .visit-list :is(.example,.paired,.quick-answer) { padding: 1rem; }
+  & .sample-row { padding-block: .45rem; }
+  & .feature-copy .guide-label { margin-bottom: .4rem; }
+  & .feature-copy .suggestion { margin-top: .75rem; }
+  & .example button { margin: .4rem .25rem 0 0; }
+  & .example p { margin-top: .5rem; }
+  & .quick-answer { margin-block: .75rem; }
+  &[data-layout="spatial"] .quick-answer { margin-inline: 5%; }
+  &[data-layout="spatial"] .quick-answer:nth-child(8n+3) { margin-inline: 0 10%; }
+  &[data-layout="spatial"] .quick-answer:nth-child(8n+4) { margin-inline: 10% 0; }
+}

@@ -3,3 +3,10 @@
   & :is(a, button, summary):hover { text-decoration: underline; }
   & :focus-visible { outline: 3px solid var(--sv-accent-text); outline-offset: 3px; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-guide:is([data-layout="onboarding"],[data-layout="random"]):not(.still) .visit-list > li {
+    animation: guide-fade .45s ease-out;
+  }
+}
+@keyframes guide-fade { from { opacity: 0; } to { opacity: 1; } }

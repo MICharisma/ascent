@@ -11,3 +11,9 @@
   & .guide-actions a, & button { font: 700 .9rem/1.35 system-ui, sans-serif; text-decoration: none; cursor: pointer; }
   & input { font-size: 1rem; }
 }
+
+.site-guide {
+  & .layout-picker, & .tour-controls, & .example, & .example p { font: 600 .9rem/1.45 system-ui, sans-serif; }
+  & .visit-list li span:not(.step-number) { font: inherit; text-transform: none; letter-spacing: normal; }
+  & .feature-copy .suggestion { font-weight: 650; }
+}
