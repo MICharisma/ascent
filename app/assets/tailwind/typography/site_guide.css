@@ -1,0 +1,13 @@
+.site-guide {
+  text-align: left;
+  overflow-wrap: anywhere;
+  & :is(h1,h2,h3) { font-family: var(--sv-font-display); text-wrap: balance; letter-spacing: -.02em; }
+  & h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.05; font-weight: 800; text-transform: var(--sv-display-transform); }
+  & h2 { font-size: 1.45rem; line-height: 1.2; }
+  & h3 { font-size: 1.14rem; line-height: 1.25; font-weight: 750; }
+  & p { font-size: 1rem; line-height: 1.55; }
+  & .guide-label, & li span { font: 700 .8rem/1.6 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .055em; }
+  & summary { font-weight: 700; line-height: 1.4; }
+  & .guide-actions a, & button { font: 700 .9rem/1.35 system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+  & input { font-size: 1rem; }
+}

@@ -1,0 +1,29 @@
+.site-guide {
+  --sv-bg: #F2F4EE;
+  --sv-card: #FFFFFF;
+  --sv-ink: #15201B;
+  --sv-muted: #3A4740;
+  --sv-line: #CDD5C8;
+  --sv-accent: #C5EE3F;
+  --sv-accent-ink: #15201B;
+  --sv-accent-text: #4A6600;
+  --sv-radius: 12px;
+  --sv-border-w: 1px;
+  --sv-font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --sv-display-transform: none;
+  background: var(--sv-bg);
+  color: var(--sv-ink);
+  border-radius: var(--sv-radius);
+  & :is(h1,h2,h3,summary) { color: var(--sv-ink); }
+  & p { color: var(--sv-muted); }
+  & .guide-label, & li span { color: var(--sv-accent-text); }
+  & .access-grid section, & details, & .guide-actions a, & button, & input {
+    color: var(--sv-ink);
+    background: var(--sv-card);
+    border: var(--sv-border-w) solid var(--sv-line);
+    border-radius: var(--sv-radius);
+  }
+  & .visit-list, & .visit-list li { border-block-end: var(--sv-border-w) solid var(--sv-line); }
+  & .visit-list { border-block-start: var(--sv-border-w) solid var(--sv-line); border-block-end: none; }
+  & .guide-actions a:first-child { background: var(--sv-accent); color: var(--sv-accent-ink); border-color: var(--sv-accent); }
+}

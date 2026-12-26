@@ -1,0 +1,9 @@
+.site-guide {
+  & .guide-actions, & .question-tools { display: flex; flex-wrap: wrap; align-items: center; }
+  & .access-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  & .visit-list { list-style: none; }
+  & .visit-list li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); }
+  & [hidden] { display: none; }
+  & summary { list-style: inside disclosure-closed; cursor: pointer; }
+  & details[open] summary { list-style-type: disclosure-open; }
+}

@@ -1,0 +1,136 @@
+---
+site:
+  id: ascent
+  cta_primary: Open a Mountain
+  cta_secondary: Read about Approval Voting
+hero:
+  kicker: How Ascent works
+  headline:
+    variants:
+      a: Stop trading your favorite candidate away just to block your nightmare
+      b: Rate everyone 0 to 500, pull the line, approve above it
+  lead:
+    variants:
+      a: Ascent turns the ballot from a tense one-shot gamble into a map you can actually read. Put every candidate on a Mountain, slide your Baseline up or down, and leave a clear trail back to the ideas behind your vote.
+      b: Expressive Voting blends preference ratings with approval voting. Every peak above your Baseline counts as a Yes vote, removing the spoiler trap while keeping your first choice clear.
+  access:
+    guest_label: Without an account
+    guest_summary: Explore real 2026 races, maps, Topics, Issues, Approaches, Stances, and sample Mountains without logging in.
+    member_label: Signed in as a voter
+    member_summary: Save and revise your Mountains over time, claim a residence for your local ballot, share public Mountain links, rate Policies, and post Shout-Outs.
+beats:
+- key: mountain_baseline
+  title:
+    variants:
+      a: Drag one horizontal line and watch the spoiler effect evaporate
+      b: Build your ballot with a 0 to 500 scale and one cutoff
+  body:
+    variants:
+      a: Pure approval voting only asks yes or no, which kills spoilers fast even though human brains still love picking a favorite. So Ascent lets you hike every candidate up a 0 to 500 Mountain first. Then you raise or lower one horizontal Baseline. Everyone rising above that line gets your Yes, and your dream pick still stands tallest at the peak.
+      b: Classic approval voting awards the seat to whoever earns the most Yes votes. Ascent adds a 0 to 500 rating so you can rank first, then set a Baseline threshold. Candidates above the line are approved.
+- key: three_ideas
+  title:
+    variants:
+      a: Assent, Ascent, and The Scent explain the whole point in three words
+      b: Vote broadly, welcome challengers, and leave a visible trail
+  body:
+    variants:
+      a: Assent means voting for everyone you would trust with the keys, not solely your number one. Ascent means a fresh challenger can earn your vote without demanding you betray a frontrunner. And The Scent leaves a readable trail so candidates can see which concrete ideas earned your trust instead of inventing another shouting match.
+      b: Three concepts run the page. Assent covers every acceptable candidate. Ascent lets new challengers gain support without splitting votes. The Scent ties ballot support back to specific issues and policies.
+- key: no_red_no_blue
+  title:
+    variants:
+      a: We confiscated red and blue so your eyes can read actual arguments
+      b: Basalt, lichen, lime, and rope orange replace team colors
+  body:
+    variants:
+      a: Half the misery of reading politics online is watching two jersey colors scream at each other before a sentence finishes. Ascent bans party red and party blue everywhere. Parties can even endorse more than one candidate at once, turning endorsements from a breathless coronation into something closer to an honest spectrum.
+      b: Ascent uses basalt, lichen, summit lime, and rope orange across every chart and Mountain. Parties are never color-coded red or blue, and endorsements do not require picking one sole nominee.
+- key: problem_chain
+  title:
+    variants:
+      a: Keep the neighborhood pothole separate from the person promising to fix it
+      b: Topics lead to Issues to Approaches before any Stance appears
+  body:
+    variants:
+      a: Most political sites shove every debate inside a candidate bio, so two rivals end up arguing about completely different questions. Ascent separates problems from politicians. Topics hold Issues, Issues hold concrete Approaches, and none of those name a candidate. A Stance is the bridge attaching one candidacy to one Approach with sourced evidence.
+      b: The civic graph runs Topic to Issue to Approach without naming candidates. A Stance links one Candidacy to one Approach with sourced evidence and priority level. Policies and Official Codes also support dimension ratings.
+- key: geography_ballot
+  title:
+    variants:
+      a: Real county lines and 2026 races, ready for a mock election night
+      b: Browse jurisdictions by map, FIPS, or your claimed residence
+  body:
+    variants:
+      a: Ascent models real geography from Country to State to County to Municipality to District, complete with five-digit FIPS codes and SVG boundary outlines. Claim a residence to assemble the races sitting on your actual street, or spin up a mock election to road-test Expressive Voting with skeptical friends over dinner.
+      b: Browse /map, 2026 gubernatorial and New York ballot races, and geographic boundaries backed by PostGIS and five-digit FIPS county codes. Residence claims filter /ballot down to your own districts.
+- key: share_and_seeds
+  title:
+    variants:
+      a: Share your Mountain link, rank Slates, or open a pull request for better facts
+      b: Roll Call, Slates, public snapshots, and open YAML seed manifests
+  body:
+    variants:
+      a: Keep practicing candidate names in Roll Call, rank your priorities in Slates at /slates, or flip a Mountain public when you want to trade screenshots instead of slogans. Want to add real sourced races or campaign statements? Fork MICharisma/ascent_seed_data and send a micharisma-seeds/v1 YAML pull request using stable uppercase codes.
+      b: Reference data lives outside the app in MICharisma/ascent_seed_data as micharisma-seeds/v1 manifests keyed by uppercase codes, never database IDs. Simulated demo voters stay separate from reference seeds.
+faqs:
+- key: approval_vs_expressive
+  category: First 30 seconds
+  question:
+    variants:
+      a: Isn't approval voting just yes or no? Why bring a Mountain into it?
+      b: How is Expressive Voting different from plain approval voting?
+  answer:
+    variants:
+      a: Classic approval voting is refreshingly simple, one yes or no box per name, and that alone wrecks the spoiler effect. Still, people instinctively want to say who sits at number one. The Mountain lets you rate from 0 to 500 first, then pull your Baseline across the slope so your favorite stands clear while every solid backup still gets approved.
+      b: Plain approval voting has no ranking. Expressive Voting adds a 0 to 500 score per candidate before you set a Baseline cutoff. Everyone above the line counts as approved on the ballot.
+- key: beats_rcv
+  category: Core loop
+  question:
+    variants:
+      a: Wait, doesn't ranked-choice voting already stop spoilers?
+      b: Why build around approval instead of ranked-choice voting?
+  answer:
+    variants:
+      a: Ranked-choice helps in lots of races, though it still forces voters to mentally run elimination rounds and can still squeeze similar candidates in tight three-way fights. Approval voting stays brutally easy to tally and poll. Two close allies can share support happily instead of tripping each other on the way down.
+      b: Approval voting removes the need to simulate runoff eliminations. Most approvals wins, allowing similar campaigns to share overlapping support and making polls easier to read.
+- key: save_history
+  category: Core loop
+  question:
+    variants:
+      a: What happens when I change my mind about someone in October?
+      b: Does Ascent keep my old Mountain ratings or overwrite them?
+  answer:
+    variants:
+      a: Change your mind as much as you want. Ascent remembers earlier saved scores when you update a rating or clear one, so you can actually watch your own opinion shift over a season instead of pretending you always knew.
+      b: Mountain rating history records previous saved scores on updates and retains the final saved score when cleared. Draft changes stay separate until you save.
+- key: missing_party_colors
+  category: Core loop
+  question:
+    variants:
+      a: Did you break the stylesheet or is everything supposed to look like a trail map?
+      b: Why are there no red or blue party badges anywhere?
+  answer:
+    variants:
+      a: On purpose, promise. The palette borrows from trail maps, basalt stone, lichen paper, and rope orange so a candidate's label never hijacks your brain before you read their actual Approach. Parties do not even have to pick one single nominee in this model.
+      b: Party red and blue are deliberately excluded. Ascent frames races as terrain and thresholds rather than a two-team jersey contest.
+- key: data_and_demo
+  category: Deep cut
+  question:
+    variants:
+      a: Are the people in the forum real candidates or cardboard cutouts?
+      b: Which records are factual reference data versus demo scenarios?
+  answer:
+    variants:
+      a: Ascent separates the two layers sharply. Real geography, 2026 gubernatorial calendars, New York ballot lines, and sourced statements come from the reference seed repository. Fictional forum candidates, demo voters, and sample Mountains live strictly in simulated layers so nobody confuses a sandbox with a ballot.
+      b: Reference data lives in db/seeds/ascent_seed_data and loads via db:seed. Simulated people, demo voters, and mock Mountains never run during normal setup.
+- key: contribute_data
+  category: Money & rules
+  question:
+    variants:
+      a: Is this trying to rewrite election law tomorrow, and can I help fill gaps?
+      b: What is Ascent trying to prove, and how do I contribute records?
+  answer:
+    variants:
+      a: It is a working thesis, not a finished statute. The goal is letting voters, researchers, and curious officials play with real data and mock elections so the case can be examined out in the open. If you want to add sourced policies or stances, open a pull request at MICharisma/ascent_seed_data or write us at /inquiries.
+      b: Ascent is an open experiment for testing approval voting with visible race data. Submit sourced YAML or JSON manifests under manifests/contributions/ in MICharisma/ascent_seed_data, referencing existing uppercase codes.

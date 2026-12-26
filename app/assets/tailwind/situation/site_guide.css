@@ -1,0 +1,5 @@
+.site-guide {
+  & button[aria-pressed="true"] { background: var(--sv-ink); color: var(--sv-bg); }
+  & :is(a, button, summary):hover { text-decoration: underline; }
+  & :focus-visible { outline: 3px solid var(--sv-accent-text); outline-offset: 3px; }
+}

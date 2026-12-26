@@ -3,7 +3,14 @@
 class Views::Pages::FaqView < Views::Pages::StoryPage
   def view_template
     story "faq-page" do
-      StoryHero(hero: @page.fetch(:hero))
+      render Views::SiteGuide.new
+      hero = @page.fetch(:hero)
+      section(class: "story-hero") do
+        p(class: "story-kicker") { hero.fetch(:kicker) }
+        h2(class: "story-title") { hero.fetch(:title) }
+        p(class: "story-lead") { hero.fetch(:lead).squish }
+        StoryActions(actions: hero.fetch(:actions))
+      end
       @page.fetch(:sections).each do |content|
         case content.fetch(:type)
         when "faq" then questions content
