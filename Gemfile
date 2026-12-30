@@ -8,6 +8,7 @@ end
 
 gem "in_ear_monitor", git: "https://github.com/MICharisma/in_ear_monitor.git", ref: "8c5234ec4537fd89f16e2b5720b3e33ac128b611"
 gem "mcp", "~> 1.6"
+gem "terminalwire", "~> 2.0", require: "terminalwire/v2/rails"
 ruby "4.1.0"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"

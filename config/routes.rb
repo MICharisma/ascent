@@ -13,6 +13,9 @@ Rails.application.routes.draw do
   get ".well-known/oauth-protected-resource", to: "mcp/research#resource"
   get ".well-known/oauth-protected-resource/mcp", to: "mcp/research#resource"
   match "mcp", to: "mcp/research#handle", via: [ :get, :post, :delete, :options ]
+  get "mcp/terminal/client.json", to: "terminal_sessions#client"
+  get "mcp/terminal/callback", to: "terminal_sessions#callback"
+  get "mcp/terminal", to: Terminalwire::V2::Rails.terminal(ResearchTerminal, verbose: false)
 
   resource :map, only: :show, controller: "maps" do
     get :features
