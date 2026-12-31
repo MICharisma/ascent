@@ -90,6 +90,7 @@ Rails.application.routes.draw do
   resources :residences
   resources :candidacies
   resources :citizens, concerns: :dimension_rated
+  resources :people, controller: "citizens", only: %i[index show edit]
   resources :organizations, only: %i[index show]
   resources :parties, only: %i[index show]
   resources :endorsements, only: %i[index show]

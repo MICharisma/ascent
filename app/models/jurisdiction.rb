@@ -34,10 +34,15 @@ class Jurisdiction < ApplicationRecord
   # Jurisdictions whose boundary shares more than a sliver of the given jurisdiction's area today, such
   # as the districts a town falls in; shared edges and digitizing slivers don't count.
   scope :overlapping, ->(jurisdiction, at_least: 0.001, on: Date.current) {
-    town = JurisdictionBoundary.effective_on(on).where(jurisdiction_id: jurisdiction.id).select(:geometry).limit(1).to_sql
+    boundary = JurisdictionBoundary.effective_on(on).where(jurisdiction_id: jurisdiction.id).limit(1)
+    town = boundary.select(:geometry).to_sql
+    area = boundary.select("ST_Area(geometry)").to_sql
+
+    # Only one boundary per jurisdiction can be effective on a given date.
+    # Avoid DISTINCT so a limited page can stop after finding enough matches.
     joins(:boundaries).merge(JurisdictionBoundary.effective_on(on))
-      .where("ST_Area(ST_Intersection(jurisdiction_boundaries.geometry, (#{town}))) > ? * ST_Area((#{town}))", at_least)
-      .distinct
+      .where("ST_Intersects(jurisdiction_boundaries.geometry, (#{town}))")
+      .where("ST_Area(ST_Intersection(jurisdiction_boundaries.geometry, (#{town}))) > ? * (#{area})", at_least)
   }
 
   # The district jurisdictions that elect one chamber: congressional, state_senate or state_house.

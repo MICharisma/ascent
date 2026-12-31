@@ -428,6 +428,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_154619) do
     t.index ["jurisdiction_id"], name: "index_governing_bodies_on_jurisdiction_id"
   end
 
+  create_table "historical_record_ids", id: :uuid, default: nil, force: :cascade do |t|
+    t.string "source_table", null: false
+    t.bigint "legacy_id", null: false
+    t.index ["source_table", "legacy_id"], name: "index_historical_record_ids_on_source_table_and_legacy_id", unique: true
+  end
+
   create_table "image_placements", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "entity_code"
     t.string "subject_type", null: false

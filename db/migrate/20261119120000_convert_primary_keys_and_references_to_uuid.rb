@@ -14,6 +14,13 @@ require "securerandom"
 # excluded. Non-reference bigint columns (active_storage_blobs.byte_size and
 # rule_source_links.lu_unit_id) remain bigint.
 class ConvertPrimaryKeysAndReferencesToUuid < ActiveRecord::Migration[8.1]
+  # Only resources with bookmarkable pages. Keep user credentials and provider IDs out.
+  LINKED_TABLES = %w[
+    approaches area_of_concerns candidacies citizens counties countries districts elections
+    endorsements governance_types governing_bodies issues municipalities offices official_codes
+    organizations policies positions races stances states topics years
+  ].freeze
+
   EXCLUDED_TABLES = %w[schema_migrations ar_internal_metadata spatial_ref_sys].freeze
   EXCLUDED_TABLE_PREFIXES = %w[solid_queue_ solid_cache_ solid_cable_].freeze
 
@@ -77,6 +84,12 @@ class ConvertPrimaryKeysAndReferencesToUuid < ActiveRecord::Migration[8.1]
     tables.each do |table|
       add_column table, :uuid_id, :uuid
       backfill_table_uuids(table)
+      if LINKED_TABLES.include?(table)
+        execute <<~SQL
+          INSERT INTO historical_record_ids (id, source_table, legacy_id)
+          SELECT uuid_id, #{connection.quote(table)}, id FROM #{quote_table_name(table)}
+        SQL
+      end
       change_column_null table, :uuid_id, false
       change_column_default table, :uuid_id, from: nil, to: -> { "gen_random_uuid()" }
     end

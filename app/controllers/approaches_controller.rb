@@ -76,7 +76,7 @@ class ApproachesController < ApplicationController
   end
 
   def filtering_issue
-    Issue.find(request.path_parameters[:issue_id]) if request.path_parameters[:issue_id].present?
+    Issue.find(params.expect(:issue_id)) if request.path_parameters[:issue_id].present?
   end
 
     # Use callbacks to share common setup or constraints between actions.

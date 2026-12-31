@@ -30,7 +30,7 @@ class BoundaryOutlinesController < ApplicationController
     type = params.expect(:place_type)
     raise ActiveRecord::RecordNotFound unless BoundaryOutline::PLACE_TYPES.include?(type)
 
-    type.constantize.find(params.expect(:place_id))
+    type.constantize.find(HistoricalRecordId.resolve(type.tableize, params.expect(:place_id)))
   end
 
   def detail

@@ -36,6 +36,19 @@ RSpec.describe BoundaryNeighborhood do
     expect(neighborhood.svg).to include("is-selected", "is-neighbor")
   end
 
+  it "checks the exact overlap after narrowing the search to nearby boundaries" do
+    west = create(:county, :with_jurisdiction, state: state)
+    add_boundary(west.jurisdiction, "MULTIPOLYGON(((-74 42,-73 42,-73 43,-74 43,-74 42)))")
+    districts = [ -73.5, -73.0005, -73, -70 ].map do |x|
+      district = create(:district, kind: "congressional district")
+      jurisdiction = create(:jurisdiction, jurisdictionable: district, parent: state.jurisdiction)
+      add_boundary(jurisdiction, "MULTIPOLYGON(((#{x} 42,#{x + 1} 42,#{x + 1} 43,#{x} 43,#{x} 42)))")
+      district
+    end
+
+    expect(described_class.for(west).overlapping_other_types).to contain_exactly(districts.first)
+  end
+
   it "treats point-touching corners as adjacent" do
     a = create(:county, :with_jurisdiction, state: state, name: "Corner A")
     b = create(:county, :with_jurisdiction, state: state, name: "Corner B")

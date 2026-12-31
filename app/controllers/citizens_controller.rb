@@ -50,6 +50,7 @@ class CitizensController < ApplicationController
   private
 
   def redirect_merged_citizen
+    params[:id] = HistoricalRecordId.resolve("citizens", params[:id])
     merge = CitizenMerge.find_by(old_citizen_id: params[:id])
     return unless merge
 

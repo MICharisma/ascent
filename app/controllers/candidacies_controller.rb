@@ -53,6 +53,7 @@ class CandidaciesController < ApplicationController
   private
 
   def redirect_merged_candidacy
+    params[:id] = HistoricalRecordId.resolve("candidacies", params[:id])
     merge = CandidacyMerge.find_by(old_candidacy_id: params[:id])
     return unless merge
 

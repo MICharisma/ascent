@@ -26,6 +26,11 @@ RSpec.describe Seeds::CatalogContract do
     expect(entities.dig("Channel", "attributes")).not_to have_key("owner_type")
   end
 
+  it "keeps unpublished transcript and research fields out of contributor manifests" do
+    expect(contract.dig("entities", "Communication", "attributes").keys & %w[captions_url transcript]).to be_empty
+    expect(contract.dig("entities", "StanceEvidence", "attributes")).not_to have_key("interpretation")
+  end
+
   it "matches the contract published in the seed-data repository" do
     published = SeedDataPaths.primary_root.join("schemas/asc.contract.json")
     expect(published.read).to eq(JSON.pretty_generate(contract) + "\n")

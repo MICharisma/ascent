@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "rails_helper"
+require Rails.root.join("db/migrate/20261119115959_create_historical_record_ids")
 require Rails.root.join("db/migrate/20261119120000_convert_primary_keys_and_references_to_uuid")
 
 RSpec.describe "UUIDv7 primary keys" do
@@ -78,6 +79,8 @@ RSpec.describe "UUIDv7 primary keys" do
     conn.execute("CREATE SCHEMA #{schema}")
     previous_search_path = conn.schema_search_path
     conn.schema_search_path = schema
+    history = CreateHistoricalRecordIds.new
+    history.suppress_messages { history.migrate(:up) }
 
     conn.execute(<<~SQL)
       CREATE TABLE #{schema}.voters (
@@ -152,6 +155,12 @@ RSpec.describe "UUIDv7 primary keys" do
     cands = conn.select_rows("SELECT id, primary_candidacy_id FROM #{schema}.candidacies ORDER BY primary_candidacy_id NULLS FIRST")
     new_cand1_id, new_cand2_id = cands[0][0], cands[1][0]
 
+    mappings = conn.select_rows("SELECT source_table, legacy_id, id FROM #{schema}.historical_record_ids")
+    expect(mappings).to contain_exactly(
+      [ "citizens", citizen_id, new_citizen_id ],
+      [ "candidacies", cand1_id, new_cand1_id ],
+      [ "candidacies", cand2_id, new_cand2_id ]
+    )
     expect(new_voter_id).to match(ApplicationRecord::UUID_FORMAT)
     expect(cands[1][1]).to eq(new_cand1_id)
 

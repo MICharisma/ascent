@@ -49,7 +49,12 @@ module Seeds
     DERIVED_REFERENCES = { "Candidacy" => %w[primary_candidacy], "Election" => %w[creator] }.freeze
     # Columns Ascent fills itself, such as a mock election's invented candidates, or that the
     # published contract does not offer yet, like how a historical race was decided.
-    UNSEEDED_ATTRIBUTES = { "Citizen" => %w[fictional], "Race" => %w[decided_by] }.freeze
+    UNSEEDED_ATTRIBUTES = {
+      "Citizen" => %w[fictional],
+      "Communication" => %w[captions_url transcript],
+      "Race" => %w[decided_by],
+      "StanceEvidence" => %w[interpretation]
+    }.freeze
     EMPTY_REPORT = { created: [], unchanged: [], conflicts: [], aliases_added: [], ballot_lines_added: [], features_added: [], primary_candidates_added: [] }.freeze
 
     CITIZEN_DISAMBIGUATOR = /_[2-9][A-HJ-NP-Z]\z/
