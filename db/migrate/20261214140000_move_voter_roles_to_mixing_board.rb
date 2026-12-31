@@ -25,11 +25,13 @@ class MoveVoterRolesToMixingBoard < ActiveRecord::Migration[8.1]
       t.index [ :domain, :role ], where: "revoked_at IS NULL", name: "idx_moderation_role_assignments_active_roles"
     end
 
-    execute <<~SQL
-      INSERT INTO moderation_role_assignments (id, actor_type, actor_id, domain, role, reason, created_at, updated_at)
-      SELECT gen_random_uuid(), 'Voter', id, 'ascent', role, 'Moved from voters.role', NOW(), NOW()
-      FROM voters WHERE role IS NOT NULL
-    SQL
+    select_rows("SELECT id, role FROM voters WHERE role IS NOT NULL").each do |voter_id, role|
+      execute <<~SQL
+        INSERT INTO moderation_role_assignments (id, actor_type, actor_id, domain, role, reason, created_at, updated_at)
+        VALUES (#{quote(SecureRandom.uuid_v7)}, 'Voter', #{quote(voter_id)}, 'ascent', #{quote(role)},
+          'Moved from voters.role', NOW(), NOW())
+      SQL
+    end
 
     remove_column :voters, :role
   end
